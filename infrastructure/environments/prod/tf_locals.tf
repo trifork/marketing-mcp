@@ -23,7 +23,7 @@ locals {
     container_app             = "ca-marketing-mcp-${local.environment}"
     container_app_environment = "cae-marketing-${local.environment}"
     identity                  = "id-marketing-mcp-${local.environment}"
-    key_vault                 = "kv-marketing-${local.environment}"
+    key_vault                 = "kv-marketing-trifrk-${local.environment}" # Max 24 chars
     log_analytics             = "log-marketing-${local.environment}"
   }
 
