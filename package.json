@@ -1,0 +1,36 @@
+{
+  "name": "marketing-mcp",
+  "version": "0.1.0",
+  "module": "src/index.ts",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "bun run validate-env && bun run src/index.ts",
+    "dev": "bun run validate-env && bun --watch run src/index.ts",
+    "generate:corax-sdk": "openapi-ts",
+    "validate-env": "bun run validateEnv.ts",
+    "test": "bun test",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@cfworker/json-schema": "^4.1.1",
+    "@modelcontextprotocol/node": "^2.0.0-alpha.2",
+    "@modelcontextprotocol/sdk": "^1.29.0",
+    "zod": "^4.4.3"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@hey-api/openapi-ts": "^0.97.3",
+    "@types/bun": "latest",
+    "eslint": "^10.4.0",
+    "eslint-config-prettier": "^10.1.8",
+    "prettier": "^3.8.3",
+    "typescript-eslint": "^8.60.0"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  }
+}

@@ -1,0 +1,81 @@
+name: Tag and Create GitHub Release
+description: Commits version bump, creates Git tag, and opens a GitHub Release.
+inputs:
+  tag_name:
+    description: Name of the tag to create and release.
+    required: true
+  tag_message:
+    description: Message/body for the annotated tag.
+    required: true
+  release_name:
+    description: Title for the GitHub release.
+    required: true
+  release_body:
+    description: Markdown body for the release notes.
+    required: false
+    default: ""
+  github_token:
+    description: Token with repo scope to push tags and create releases.
+    required: true
+  new_version:
+    description: New version to set in the codebase (for commit message).
+    required: true
+  target_branch:
+    description: Branch to push the release commit to.
+    required: false
+    default: main
+runs:
+  using: composite
+  steps:
+    - name: Commit staged changes
+      shell: bash
+      run: |
+        if git diff --cached --quiet; then
+          echo "No staged changes to commit."
+        else
+          git commit -m "chore: bump version to ${NEW_VERSION}"
+        fi
+      env:
+        NEW_VERSION: ${{ inputs.new_version }}
+
+    - name: Rebase onto latest target branch
+      shell: bash
+      run: |
+        git fetch origin "$TARGET_BRANCH"
+        git pull --rebase origin "$TARGET_BRANCH"
+      env:
+        TARGET_BRANCH: ${{ inputs.target_branch }}
+
+    - name: Push branch
+      shell: bash
+      run: |
+        git push origin "$TARGET_BRANCH"
+      env:
+        TARGET_BRANCH: ${{ inputs.target_branch }}
+
+    - name: Create annotated tag
+      shell: bash
+      run: |
+        git tag -a "$TAG_NAME" -m "$TAG_MESSAGE"
+      env:
+        TAG_NAME: ${{ inputs.tag_name }}
+        TAG_MESSAGE: ${{ inputs.tag_message }}
+
+    - name: Push tag
+      shell: bash
+      run: |
+        git push origin "$TAG_NAME"
+      env:
+        TAG_NAME: ${{ inputs.tag_name }}
+
+    - name: Create GitHub release
+      shell: bash
+      run: |
+        gh release create "$TAG_NAME" \
+          --title "$RELEASE_NAME" \
+          --notes "$RELEASE_BODY"
+      env:
+        GH_TOKEN: ${{ inputs.github_token }}
+        TAG_NAME: ${{ inputs.tag_name }}
+        RELEASE_NAME: ${{ inputs.release_name }}
+        RELEASE_BODY: ${{ inputs.release_body }}

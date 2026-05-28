@@ -1,0 +1,21 @@
+name: Sanitize Branch Name
+description: Sanitizes a Git ref for use as a Docker image tag.
+inputs:
+  raw_ref:
+    description: Raw branch/ref name to sanitize.
+    required: true
+outputs:
+  sanitized:
+    description: Sanitized branch name safe for Docker tags.
+    value: ${{ steps.sanitize.outputs.sanitized }}
+runs:
+  using: composite
+  steps:
+    - name: Sanitize
+      id: sanitize
+      shell: bash
+      run: |
+        SANITIZED=$(echo "$RAW_REF" | sed 's/[^a-zA-Z0-9._-]/-/g' | sed 's/^-//;s/-$//' | cut -c1-128)
+        echo "sanitized=$SANITIZED" >> "$GITHUB_OUTPUT"
+      env:
+        RAW_REF: ${{ inputs.raw_ref }}
