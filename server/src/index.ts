@@ -10,14 +10,13 @@ import "./corax/setup";
 const log = createLogger("server");
 
 const PORT = 8809;
-const CAPABILITY_ID = "bc0bac86-13f5-4b31-a25e-544dd9160300";
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000; // 24 hours
 
 const cache = new TtlCache<string>(CACHE_TTL_MS);
 
 const brandService = new BrandGuidelinesService({
   cache,
-  capabilityId: CAPABILITY_ID,
+  capabilityId: process.env.EXTRACTION_CAPABILITY_ID!,
   pdfUrl: process.env.DESIGN_GUIDE_PDF_URL!,
   executeCapability: executeCapabilityV1CapabilitiesCapabilityIdExecutionsPost,
   fetchPdf: downloadPdf,
@@ -116,6 +115,7 @@ createServer(async (req: IncomingMessage, res: ServerResponse) => {
 }).listen(PORT, () => {
   const envStatus = {
     DESIGN_GUIDE_PDF_URL: !!process.env.DESIGN_GUIDE_PDF_URL,
+    EXTRACTION_CAPABILITY_ID: !!process.env.EXTRACTION_CAPABILITY_ID,
     CORAX_BASE_URL: !!process.env.CORAX_BASE_URL,
     CORAX_API_KEY: !!process.env.CORAX_API_KEY,
     MCP_API_KEY: !!process.env.MCP_API_KEY,

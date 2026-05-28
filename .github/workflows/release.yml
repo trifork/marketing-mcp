@@ -15,6 +15,9 @@ env:
 jobs:
   ci:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -68,7 +71,7 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./server
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ steps.sanitize_branch.outputs.sanitized }}-snapshot
@@ -105,9 +108,9 @@ jobs:
 
       - name: Determine release version
         run: |
-          CURRENT_VERSION=$(jq -r .version package.json)
+          CURRENT_VERSION=$(jq -r .version server/package.json)
           if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" = "null" ]; then
-            echo "Unable to determine version from package.json" >&2
+            echo "Unable to determine version from server/package.json" >&2
             exit 1
           fi
           echo "Current version: $CURRENT_VERSION"
@@ -122,7 +125,7 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
-          context: .
+          context: ./server
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ env.RELEASE_VERSION }}
@@ -130,8 +133,8 @@ jobs:
 
       - name: Bump package version for next release
         run: |
-          jq --arg v "${NEXT_DEV_VERSION}" '.version = $v' package.json > package.tmp && mv package.tmp package.json
-          git add package.json
+          jq --arg v "${NEXT_DEV_VERSION}" '.version = $v' server/package.json > server/package.tmp && mv server/package.tmp server/package.json
+          git add server/package.json
 
       - name: Tag and create release
         uses: ./.github/actions/create-release-with-tag
