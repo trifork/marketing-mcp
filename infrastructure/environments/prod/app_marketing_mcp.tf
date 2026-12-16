@@ -21,14 +21,11 @@ module "app_marketing_mcp" {
   }
 
   environment_variables = {
-    CORAX_BASE_URL           = "https://api.corax.app"
-    DESIGN_GUIDE_PDF_URL     = "https://brand.trifork.com/wp-content/uploads/2026/03/Design-Guide.pdf"
-    EXTRACTION_CAPABILITY_ID = "bc0bac86-13f5-4b31-a25e-544dd9160300"
+    # empty for now
   }
 
   secrets_from_keyvault = {
-    CORAX_API_KEY = module.secret_corax_api_key.versionless_id
-    MCP_API_KEY   = module.secret_mcp_api_key.versionless_id
+    # empty for now
   }
 
   ingress = {

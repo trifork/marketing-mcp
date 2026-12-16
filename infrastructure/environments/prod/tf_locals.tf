@@ -27,9 +27,6 @@ locals {
     log_analytics             = "log-marketing-${local.environment}"
   }
 
-  # ---------------------------------------------------------------------------
-  # Container image version (update here to deploy new versions)
-  # ---------------------------------------------------------------------------
-  version = "0.1.0"
+  version = "latest" # WARNING - TODO: Hardcode version later
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"
 }

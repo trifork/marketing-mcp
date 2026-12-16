@@ -1,9 +1,0 @@
-services:
-  mcp:
-    build: .
-    env_file: .env
-    ports:
-      - "8809:8809"
-    dns:
-      - 8.8.8.8
-      - 8.8.4.4
