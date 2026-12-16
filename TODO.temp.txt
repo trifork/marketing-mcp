@@ -1,19 +1,57 @@
 - CVI
   - Farver
   - Logoer
-  - Grid
+  - Typografi
+  - Grid / spacing
+  - Ikoner
+  - Billeder
 - Tone-of-voice
+- Templates
+  - Slides
+  - Social posts (LinkedIn)
 
 Tools:
+- get_trifork_tone_of_voice
+  - Voice, vocabulary, and punctuation rules for writing as Trifork.
 - get_trifork_colors
+  - Palette with hex values and usage rules.
+- get_trifork_typography
+  - Poppins type scale, roles, and font files.
+- get_trifork_layout (erstatter get_trifork_grid)
+  - Spacing scale, grid, radii, and slide canvas.
+- get_trifork_design_tokens
+  - Copy-paste CSS tokens (tokens.css) for HTML output.
 - get_trifork_logos (returnerer links til logoer)
+  - Logo SVGs, usage rules, and download links.
   - For digital use: https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logos-For-digital-RGB.zip
   - For print (CMYK): https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logo-For-print-CMYK.zip
   - For print (pantone): https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logo-For-print-Pantone.zip
-- get_trifork_grid
-- get_trifork_tone_of_voice
+- get_trifork_icons
+  - Icon rules and list; returns one icon's SVG by name.
+- get_trifork_imagery
+  - Photography rules and links to approved photos.
+- get_trifork_components
+  - HTML snippets for buttons, tags, cards, quotes, and slide chrome.
+- get_trifork_slide_template
+  - Slide layouts; returns one layout's HTML by name.
+- get_trifork_social_post_guidelines
+  - LinkedIn post rules, formats, and card types.
+- check_trifork_copy (later, if needed)
+  - Flags tone-of-voice violations in a given text.
 - ...
-Ellers: 
+
+Afklar før markdown skrives (modstrid i reference-projektet):
+- Slide background: the README and SKILL.md say slides are never white, but colors.html calls white the default slide background.
+- Body text colour: SKILL.md says text on light backgrounds is always ink 950, but colors.html, the body-text token and the .tf-body / .tf-lead styles all use ink 800.
+- Icon colour: the README and SKILL.md say blue 900; the iconography, colour and components pages say ink 950.
+- Font weights: the rules allow only Regular (400) and Medium (500). type.html adds Italic, the README allows Light for display, and the slide kit's labels use SemiBold (600) loaded from Google Fonts.
+- Slide titles: type.html sets them at 40 px Medium; the slide kit uses about 69 px Regular.
+- Slide margin and footer: the stated outer margin is 80 px, but the slide kit puts its labels and footer 50 px from the edge. The page number is bottom-right in the docs' text but bottom-left in the actual templates.
+- Photo overlay: 90% everywhere, except 66% in the social-post code.
+- Icons: the 19 icons are free stand-ins (Lucide) for a licensed library (Streamline 3.0), and their filenames don't match their labels (ai.svg is labelled "Network", compass.svg "Lightbulb"). That affects get_trifork_icons, which looks icons up by name.
+
+Ellers:
 - Readonly
 - Trifork SSO
 - Markdown filer i repo som source of truth
+- Assets (icons, fonts, photos, logos) need stable URLs: serve from the MCP server (/assets/*) or brand.trifork.com
