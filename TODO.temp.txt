@@ -1,0 +1,19 @@
+- CVI
+  - Farver
+  - Logoer
+  - Grid
+- Tone-of-voice
+
+Tools:
+- get_trifork_colors
+- get_trifork_logos (returnerer links til logoer)
+  - For digital use: https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logos-For-digital-RGB.zip
+  - For print (CMYK): https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logo-For-print-CMYK.zip
+  - For print (pantone): https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logo-For-print-Pantone.zip
+- get_trifork_grid
+- get_trifork_tone_of_voice
+- ...
+Ellers: 
+- Readonly
+- Trifork SSO
+- Markdown filer i repo som source of truth
