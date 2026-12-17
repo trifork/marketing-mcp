@@ -16,42 +16,70 @@ Tools:
 - get_trifork_colors
   - Palette with hex values and usage rules.
 - get_trifork_typography
-  - Poppins type scale, roles, and font files.
+  - Poppins type scale, roles, and Google Fonts link.
 - get_trifork_layout (erstatter get_trifork_grid)
   - Spacing scale, grid, radii, and slide canvas.
 - get_trifork_design_tokens
   - Copy-paste CSS tokens (tokens.css) for HTML output.
-- get_trifork_logos (returnerer links til logoer)
-  - Logo SVGs, usage rules, and download links.
+- get_trifork_logos
+  - Logos as inline SVG only, never zips (Trifork + group companies; PNG link only where no SVG exists).
+  - Zip sources (not returned by the tool; SVGs extracted from the RGB zip, print zips have no SVG):
   - For digital use: https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logos-For-digital-RGB.zip
   - For print (CMYK): https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logo-For-print-CMYK.zip
   - For print (pantone): https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Logo-For-print-Pantone.zip
 - get_trifork_icons
-  - Icon rules and list; returns one icon's SVG by name.
+  - Icon rules and dark/light icon URLs on brand.trifork.com, labelled by style (2022 filled set vs 2023+ line set); param variant?: dark|light.
 - get_trifork_imagery
-  - Photography rules and links to approved photos.
+  - Photography rules and 1920 px + full-res photo links per category; param category?.
 - get_trifork_components
   - HTML snippets for buttons, tags, cards, quotes, and slide chrome.
 - get_trifork_slide_template
   - Slide layouts; returns one layout's HTML by name.
 - get_trifork_social_post_guidelines
-  - LinkedIn post rules, formats, and card types.
+  - LinkedIn post rules plus HTML cards converted from the reference JSX.
 - check_trifork_copy (later, if needed)
   - Flags tone-of-voice violations in a given text.
 - ...
 
-Afklar før markdown skrives (modstrid i reference-projektet):
-- Slide background: the README and SKILL.md say slides are never white, but colors.html calls white the default slide background.
-- Body text colour: SKILL.md says text on light backgrounds is always ink 950, but colors.html, the body-text token and the .tf-body / .tf-lead styles all use ink 800.
-- Icon colour: the README and SKILL.md say blue 900; the iconography, colour and components pages say ink 950.
-- Font weights: the rules allow only Regular (400) and Medium (500). type.html adds Italic, the README allows Light for display, and the slide kit's labels use SemiBold (600) loaded from Google Fonts.
-- Slide titles: type.html sets them at 40 px Medium; the slide kit uses about 69 px Regular.
-- Slide margin and footer: the stated outer margin is 80 px, but the slide kit puts its labels and footer 50 px from the edge. The page number is bottom-right in the docs' text but bottom-left in the actual templates.
-- Photo overlay: 90% everywhere, except 66% in the social-post code.
-- Icons: the 19 icons are free stand-ins (Lucide) for a licensed library (Streamline 3.0), and their filenames don't match their labels (ai.svg is labelled "Network", compass.svg "Lightbulb"). That affects get_trifork_icons, which looks icons up by name.
+Source of truth:
+- Rules and values: the reference project. Assets (logos, icons, photos): brand.trifork.com.
+- Tone of voice: the stakeholder's 7 traits (visionary, confident, ambitious, human-centric, collaborative, curious, challenging) plus the reference writing rules; no em dashes; traits apply to Danish too. See docs/ambiguities.md.
+
+Resolved (modstrid i reference-projektet):
+- Slide background: never white (blue 100, ink 950 or orange); white only for 60% cards.
+- Body text: ink 950 #2C3A42 on light backgrounds.
+- Icon colour: ink 950 #2C3A42 (white on dark).
+- Icons: link brand.trifork.com, not the Lucide stand-ins. Two sets, labelled: 2022 filled outlines (uneven canvases) and 2023+ line icons (40×40, 1.8 px stroke, round caps). Mixing sets in one design is allowed.
+- Font weights: Regular 400 (titles, body, numbers), Medium 500 (names, emphasis), SemiBold 600 only for orange all-caps labels with 15% letter spacing. No Light, no Italic.
+- Slide titles: about 80 px Regular, as guidance, not a hard rule.
+- Slide margin and footer: 80 px everywhere (labels and footer too); page number bottom-left, logo bottom-right.
+- Photo overlay: ink 950 at 90% on slides, 66% on social posts.
+- Quote font: Poppins only, no Caveat.
+- Palette: reference names (ink/blue/orange scales); no green scale.
+
+Implementation:
+- Values (colors, typography, layout) live once in src/brand/*.json; every tool imports from there
+  - colors, typography, layout: Markdown text + structuredContent with outputSchema
+  - design_tokens: CSS generated from src/brand/ at startup
+  - Components, slide and social HTML: templates with placeholders filled from src/brand/ at startup, so snippets paste as-is
+- All other tools return Markdown only
+- slide_template({layout?}): no argument lists the layouts
+- Content in English
+- Ship tools before auth; auth comes later, with /health* exempt
+- Tests: link extractor + health aggregator (fake fetch), one parametrised server test (listed, readOnlyHint, non-empty, outputSchema), no unresolved template placeholders
+- One PR (server only); Terraform alerting and auth come later, separately
 
 Ellers:
 - Readonly
 - Trifork SSO
-- Markdown filer i repo som source of truth
-- Assets (icons, fonts, photos, logos) need stable URLs: serve from the MCP server (/assets/*) or brand.trifork.com
+- Markdown filer i repo som source of truth (prose rules); values in src/brand/*.json
+- Assets are not hosted by the MCP server (no /assets route, no BASE_URL)
+  - Icons, photos, Design Guide, and templates: link to brand.trifork.com (public, no VPN needed)
+  - Fonts: Google Fonts (Poppins); brand.trifork.com only has zips and sends no CORS headers
+  - Logos: inline SVG only, never zip links (main logo SVGs = reference assets/logo); PNG link for group companies without SVG
+- brand.trifork.com links are hardcoded in the tool Markdown (source of truth for assets is still undecided; a sync script can come later)
+- Health endpoints
+  - GET /health: cheap liveness
+  - GET /health/links: regex all brand.trifork.com URLs from tool content at startup, HEAD 10 at a time, 10 s timeout, cache 30 min per replica, 200 {checked, broken: []} or 503
+  - Azure Application Insights availability test + action group emailing the MCP team (Terraform, manual apply); alert email TBD
+  - Don't use it as the Container App liveness probe, or a brand.trifork.com outage restarts the server
