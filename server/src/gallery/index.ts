@@ -3,7 +3,7 @@ import pkg from "../../package.json";
 import { createServer } from "@/server";
 import { argumentSets } from "@/tool-calls";
 import { indexPage, toolPage } from "./pages";
-import { firstVisual, renderMarkdown } from "./render-markdown";
+import { renderMarkdown } from "./render-markdown";
 import { renderSpecimen } from "./specimens";
 
 export type Gallery = { index: string; pages: Map<string, string> };
@@ -21,8 +21,6 @@ export async function createGallery(): Promise<Gallery> {
     const cards = [];
     for (const tool of tools) {
       const sections = [];
-      let specimenVisual = "";
-      let markdownVisual = "";
       for (const args of await argumentSets(client, tool.name)) {
         const result = await client.callTool({ name: tool.name, arguments: args });
         const text = (result.content as { type: string; text?: string }[])
@@ -30,12 +28,10 @@ export async function createGallery(): Promise<Gallery> {
           .join("\n\n");
         const specimen = renderSpecimen(result.structuredContent);
         const html = renderMarkdown(text);
-        specimenVisual ||= specimen;
-        markdownVisual ||= firstVisual(html);
         sections.push({ args, html: specimen + html });
       }
       pages.set(tool.name, toolPage(tool, sections));
-      cards.push({ ...tool, variants: sections.length, visual: specimenVisual || markdownVisual });
+      cards.push({ ...tool, variants: sections.length });
     }
     return { index: indexPage(cards), pages };
   } finally {

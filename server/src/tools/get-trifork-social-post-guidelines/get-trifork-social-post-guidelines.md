@@ -19,17 +19,11 @@ A post has four parts in fixed positions:
 
 Pick the size by title length (characters). Shorter titles get bigger type.
 
-| Length | Square | Portrait | Landscape | Story |
-| ------ | ------ | -------- | --------- | ----- |
-| ≤ 18   | 156    | 156      | 96        | 184   |
-| ≤ 36   | 128    | 132      | 80        | 156   |
-| ≤ 56   | 104    | 108      | 68        | 128   |
-| ≤ 80   | 88     | 92       | 56        | 104   |
-| ≤ 110  | 72     | 76       | 48        | 84    |
-| ≤ 160  | 60     | 64       | 42        | 72    |
-| > 160  | 52     | 54       | 38        | 62    |
+{{social.title-sizes}}
 
-Body text: 36 px (square, portrait), 26 px (landscape), 44 px (story). Metadata: 30, 24 and 40 px, Medium.
+Body text and metadata:
+
+{{social.text-sizes}}
 
 ## Backgrounds
 
@@ -94,7 +88,7 @@ Square (1200 × 1200) cards for the six post types. Replace the copy and keep th
   </div>
   <div style="display: flex; flex-direction: column; gap: 4px">
     <div style="font: 500 34px/1.2 {{font.stack}}">Anna Jensen</div>
-    <div style="font: 400 26px/1.25 {{font.stack}}; opacity: 0.72">CIO, Region Midt</div>
+    <div style="font: 400 26px/1.25 {{font.stack}}; color: {{role.text-meta}}">CIO, Region Midt</div>
   </div>
 </div>
 ```

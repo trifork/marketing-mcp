@@ -6,8 +6,8 @@ body {
 }
 .slide {
   position: relative;
-  width: 1920px;
-  height: 1080px;
+  width: {{slide.width}};
+  height: {{slide.height}};
   overflow: hidden;
   background: {{color.blue.100}};
   color: {{color.ink.950}};
@@ -26,21 +26,21 @@ body {
   flex-direction: column;
 }
 .label {
-  font: 600 14px/1 {{font.stack}};
-  letter-spacing: 0.15em;
+  font: {{type.label-spaced.font}};
+  letter-spacing: {{type.label-spaced.tracking}};
   text-transform: uppercase;
-  color: {{color.orange.500}};
+  color: {{role.accent}};
   margin-bottom: 64px;
 }
 .title {
-  font: 400 80px/1.05 {{font.stack}};
-  letter-spacing: -0.02em;
+  font: {{type.h1.font}};
+  letter-spacing: {{type.h1.tracking}};
   margin: 0 0 48px;
   max-width: 1500px;
   text-wrap: balance;
 }
 .lede {
-  font: 400 28px/1.4 {{font.stack}};
+  font: {{type.lead.font}};
   margin: 0 0 48px;
   max-width: 1200px;
 }
@@ -50,19 +50,19 @@ body {
   bottom: {{slide.margin}};
   display: flex;
   gap: 32px;
-  font: 400 16px/24px {{font.stack}};
+  font: {{type.caption.font}};
 }
 .foot .deck {
-  color: {{color.ink.800}};
+  color: {{role.text-meta}};
 }
 .is-dark .foot .deck {
-  color: rgba(255, 255, 255, 0.7);
+  color: {{role.text-meta-on-dark}};
 }
 .logo {
   position: absolute;
   right: {{slide.margin}};
   bottom: {{slide.margin}};
-  height: 19px;
+  height: {{slide.logoHeight}};
 }
 .logo svg {
   display: block;

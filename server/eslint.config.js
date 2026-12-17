@@ -22,6 +22,10 @@ const toolRules = [
     message: "Tools must have a description; it is how agents decide to call them.",
   },
   {
+    selector: `${toolConfig}:not(:has(> Property[key.name='icons']))`,
+    message: "Tools must declare icons (toolIcons from src/brand); the gallery card shows them.",
+  },
+  {
     selector: `${toolConfig}:not(:has(Property[key.name='annotations'] Property[key.name='readOnlyHint'] > Literal[raw=/^(true|false)$/]))`,
     message: "Tools must set annotations.readOnlyHint to true or false.",
   },

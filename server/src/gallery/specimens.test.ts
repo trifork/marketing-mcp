@@ -9,7 +9,7 @@ describe("renderSpecimen", () => {
     expect(html.match(/class="specimen-swatch/g)).toHaveLength(steps + 1 + colors.roles.length);
     expect(html).toContain(`<div class="specimen-swatch is-dark" style="background: ${colors.scales.ink["950"]}">`);
     expect(html).toContain(
-      `<div class="specimen-swatch is-dark" style="background: ${colors.roles.find((r) => r.name === "overlay-slide")?.value}">`,
+      `<div class="specimen-swatch is-dark is-translucent" style="background: linear-gradient(${colors.roles.find((r) => r.name === "overlay-slide")?.value}`,
     );
     expect(html).toContain(`<div class="specimen-swatch" style="background: ${colors.white}">`);
   });

@@ -1,12 +1,10 @@
 import type { z } from "zod";
 import { colorsSchema, layoutSchema, typographySchema } from "@/brand";
+import { escapeHtml } from "./escape-html";
 
 type Colors = z.infer<typeof colorsSchema>;
 type Typography = z.infer<typeof typographySchema>;
 type Layout = z.infer<typeof layoutSchema>;
-
-const escapeHtml = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 function channels(color: string): [number, number, number, number] | undefined {
   const hex = /^#([0-9A-F]{2})([0-9A-F]{2})([0-9A-F]{2})$/i.exec(color);
@@ -24,8 +22,13 @@ function isDark(color: string): boolean {
   return alpha * luminance + (1 - alpha) * 255 < 150;
 }
 
+/** Translucent colours sit over a light/dark split, so ones meant for dark backgrounds stay visible. */
 function swatch(color: string, label: string, detail: string): string {
-  return `<div class="specimen-swatch${isDark(color) ? " is-dark" : ""}" style="background: ${escapeHtml(color)}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(detail)}</span></div>`;
+  const translucent = (channels(color)?.[3] ?? 1) < 1;
+  const background = translucent
+    ? `linear-gradient(${color}, ${color}), linear-gradient(to right, var(--tf-slide-light) 50%, var(--tf-slide-dark) 50%)`
+    : color;
+  return `<div class="specimen-swatch${isDark(color) ? " is-dark" : ""}${translucent ? " is-translucent" : ""}" style="background: ${escapeHtml(background)}"><strong>${escapeHtml(label)}</strong><span>${escapeHtml(detail)}</span></div>`;
 }
 
 function colorsSpecimen(colors: Colors): string {
@@ -133,6 +136,9 @@ export const specimenCss = `
 }
 .specimen-swatch.is-dark {
   color: var(--tf-text-on-dark);
+}
+.specimen-swatch.is-translucent > * {
+  max-width: 50%;
 }
 .specimen-swatch strong {
   font-weight: 500;

@@ -1,19 +1,16 @@
-import { colors, layout, role, typography } from ".";
+import { colors, layout, paletteEntries, role, typography } from ".";
 
 function buildTokenRules(): string {
-  const palette = Object.entries(colors.scales).flatMap(([name, steps]) =>
-    Object.entries(steps).map(([step, value]) => `  --tf-${name}-${step}: ${value};`),
-  );
+  const palette = paletteEntries.map(([name, step, value]) => `  --tf-${name}-${step}: ${value};`);
   const semantic = colors.roles.map((r) => `  --tf-${r.name}: ${r.value};`);
   const type = typography.scale.map((s) => `  --tf-fs-${s.role}: ${s.size}px;`);
   const spacing = layout.spacing.scale.map((value, i) => `  --tf-s-${i + 1}: ${value}px;`);
   const classes = typography.scale.map((s) => {
-    const caps = s.role === "label-spaced" ? `\n  text-transform: uppercase;\n  color: var(--tf-accent);` : "";
-    const color = s.role === "caption" ? "var(--tf-text-meta)" : "var(--tf-text)";
+    const transform = s.transform ? `\n  text-transform: ${s.transform};` : "";
     return `.tf-${s.role} {
   font: ${s.weight} var(--tf-fs-${s.role}) / ${s.lineHeight} var(--tf-font);
-  letter-spacing: ${s.letterSpacing};
-  color: ${color};${caps}
+  letter-spacing: ${s.letterSpacing};${transform}
+  color: var(--tf-${s.color ?? "text"});
 }`;
   });
 

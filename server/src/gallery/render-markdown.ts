@@ -24,13 +24,11 @@ addEventListener("message", (event) => {
   if (type !== "tf-gallery-size" || !valid(width) || !valid(height)) return;
   for (const frame of document.querySelectorAll("iframe.preview")) {
     if (frame.contentWindow !== event.source) continue;
-    // Inside a [data-fit] box (index cards) the whole preview fits the box; elsewhere it fits the width.
-    const box = frame.closest("[data-fit]");
-    const style = box && getComputedStyle(box);
-    const fitWidth = box ? box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) : frame.parentElement.clientWidth;
-    const fitHeight = box ? box.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) : Infinity;
-    const scale = Math.min(1, fitWidth / width, fitHeight / height);
-    if (box) frame.parentElement.style.width = width * scale + "px";
+    // Fits the page width and most of the window height, so a whole slide or post is visible at once.
+    const box = frame.parentElement;
+    box.style.width = "";
+    const scale = Math.min(1, box.clientWidth / width, (innerHeight * 0.8) / height);
+    box.style.width = width * scale + "px";
     frame.style.width = width + "px";
     frame.style.height = height + "px";
     frame.style.transform = "scale(" + scale + ")";
@@ -42,7 +40,6 @@ addEventListener("message", (event) => {
 const snippetCss = `${tokenRules}
 body {
   margin: 0;
-  padding: var(--tf-s-4);
 }`;
 
 function htmlPreview(html: string): string {
@@ -80,16 +77,18 @@ function codeBlock(language: string, escaped: string, background: Background): s
   const source = decode(escaped).trim();
   const preview = language === "html" ? htmlPreview(source) : language === "svg" ? svgPreview(source, background) : "";
   if (!collapsedLanguages.has(language)) return code;
-  return `${preview}<details class="source"><summary>${language.toUpperCase()}</summary>${code}</details>`;
+  // Source collapses under its preview; without one it is the content, so it stays open.
+  return `${preview}<details class="source"${preview ? "" : " open"}><summary>${language.toUpperCase()}</summary>${code}</details>`;
 }
 
 const imageLink = /<a href="(https:\/\/[^"]+\.(?:jpe?g|png|webp|svg))">\1<\/a>/;
 
+/** Photos are opaque; SVGs and PNGs may be transparent logos or icons, so they sit on brand backgrounds. */
 function thumbnail(url: string, background: Background): string {
-  const content = url.endsWith(".svg")
-    ? onBackground(url, background)
-    : `<img src="${escapeAttr(url)}" alt="" loading="lazy" />`;
-  return `<a class="thumbnail" href="${escapeAttr(url)}">${content}</a>`;
+  const content = /\.(?:jpe?g|webp)$/.test(url)
+    ? `<img src="${escapeAttr(url)}" alt="" loading="lazy" />`
+    : onBackground(url, background);
+  return `<a class="thumbnail" href="${escapeAttr(url)}" aria-label="Open image">${content}</a>`;
 }
 
 /** Turns bare image links into thumbnails; in a table row only the first, so web and full-size pairs show once. */
@@ -99,6 +98,51 @@ function imageThumbnails(html: string, background: Background): string {
     url ? thumbnail(url, background) : match.replace(imageLink, (_, first: string) => thumbnail(first, background)),
   );
 }
+
+const thumbnailTag = String.raw`<a class="thumbnail"[^>]*>(?:(?!<\/a>)[\s\S])*<\/a>`;
+
+/** Thumbnails in running text ("A, B") become one row of tiles; table cells are left to `imageGrids`. */
+const thumbnailRows = (html: string) =>
+  html.replaceAll(
+    new RegExp(`(?<!<td>)${thumbnailTag}(?:,?\\s*${thumbnailTag})*`, "g"),
+    (run) => `<span class="thumbnails">${run.replaceAll(/<\/a>,?\s*/g, "</a>")}</span>`,
+  );
+
+const cells = (row: string, tag: "th" | "td") =>
+  Array.from(row.matchAll(new RegExp(`<${tag}[^>]*>([\\s\\S]*?)</${tag}>`, "g")), (match) => match[1] ?? "");
+
+/** A table with an image in every row becomes a grid of tiles: the image, captioned by the other cells. */
+function imageGrid(table: string): string {
+  const [head = "", body = ""] = table.split("<tbody>");
+  const headers = cells(head, "th");
+  const rows = Array.from(body.matchAll(/<tr>([\s\S]*?)<\/tr>/g), (match) => cells(match[1] ?? "", "td"));
+  if (!rows.length || !rows.every((row) => row.some((cell) => cell.includes('class="thumbnail"')))) return table;
+  const tiles = rows.map((row) => {
+    const image = row.find((cell) => cell.includes('class="thumbnail"'));
+    const caption = row
+      .map((cell, i) =>
+        cell === image
+          ? ""
+          : cell.replace(
+              /^<a href="([^"]+)">\1<\/a>$/,
+              `<a href="$1">${(headers[i] ?? "").replaceAll(/<[^>]*>/g, "").trim() || "Link"}</a>`,
+            ),
+      )
+      .filter(Boolean)
+      .join(" · ");
+    return `<li>${image}<span>${caption}</span></li>`;
+  });
+  return `<ul class="tile-grid">${tiles.join("")}</ul>`;
+}
+
+const imageGrids = (html: string) => html.replaceAll(/<table>[\s\S]*?<\/table>/g, imageGrid);
+
+/** Keeps "96 px" and "0.15em"-style values in table cells on one line. */
+const unbrokenSizes = (html: string) =>
+  html.replaceAll(
+    /<td>([^<]*)<\/td>/g,
+    (_, text: string) => `<td>${text.replaceAll(/(\d) (px|em)\b/g, "$1&nbsp;$2")}</td>`,
+  );
 
 const colorSwatches = (html: string) =>
   html.replaceAll(
@@ -112,18 +156,8 @@ function renderSection(section: string): string {
     /<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>/g,
     (_, language: string, escaped: string) => codeBlock(language, escaped, background),
   );
-  return colorSwatches(imageThumbnails(html, background));
+  return unbrokenSizes(colorSwatches(imageGrids(thumbnailRows(imageThumbnails(html, background)))));
 }
-
-const visual =
-  /<div class="preview-frame">[\s\S]*?<\/iframe><\/div>|<div class="svg-preview">[\s\S]*?<\/span><\/div>|<a class="thumbnail"[\s\S]*?<\/a>/;
-
-/** The first preview or thumbnail in rendered gallery HTML, unlinked so it can sit inside a card link; "" when none. */
-export const firstVisual = (html: string) =>
-  (visual.exec(html)?.[0] ?? "").replace(
-    /^<a class="thumbnail"[^>]*>([\s\S]*)<\/a>$/,
-    '<div class="thumbnail">$1</div>',
-  );
 
 /** Renders tool Markdown to HTML with live previews of HTML and SVG code, colour swatches and image thumbnails. */
 export function renderMarkdown(markdown: string): string {

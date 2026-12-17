@@ -43,6 +43,7 @@ resource "azurerm_application_insights_standard_web_test" "health" {
   frequency               = 900
   timeout                 = each.value.timeout
   retry_enabled           = true
+  enabled                 = true
   description             = each.value.description
   tags                    = local.azure.tags
 

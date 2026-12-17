@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { layout, layoutSchema, socialFormatsTable, toolIcons } from "@/brand";
+import { layout, layoutSchema, slideChrome, socialFormatsTable, toolIcons } from "@/brand";
 
 const { slide, radius, spacing } = layout;
 
@@ -21,10 +21,10 @@ ${Object.entries(radius)
 - Margin: ${slide.margin} px on every side.
 - Grid: ${slide.columns} columns, ${slide.gutter} px gutters.
 - At least ${slide.titleGap} px between the title and the next element; most layouts use 48 px or more.
-- Label: ${slide.label}
-- Page number: ${slide.pageNumber}
-- Logo: ${slide.logo}
-- Closing slides have no page number or label.
+- Label: ${slideChrome.label}
+- Page number: ${slideChrome.pageNumber}
+- Logo: ${slideChrome.logo}
+- Closing slides: ${slide.closing}
 
 ## Social post formats
 
@@ -39,11 +39,11 @@ export function registerLayout(server: McpServer) {
   server.registerTool(
     "get_trifork_layout",
     {
-      title: "Trifork Layout",
+      title: "Trifork layout",
       description:
         "Trifork's spacing scale, grid, corner radii, slide canvas and social post formats. Use when laying out slides, pages or social posts.",
       outputSchema: layoutSchema,
-      icons: toolIcons("wireframe"),
+      icons: toolIcons("Comprehensive 2"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: layoutMarkdown }], structuredContent: layout }),

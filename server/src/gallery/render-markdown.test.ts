@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { firstVisual, renderMarkdown } from "./render-markdown";
+import { renderMarkdown } from "./render-markdown";
 
 const fence = (language: string, code: string) => `\`\`\`${language}\n${code}\n\`\`\``;
 const srcdoc = (html: string) =>
@@ -42,13 +42,18 @@ describe("renderMarkdown", () => {
     expect(html.match(/src="data:image\/svg\+xml,%3Csvg%3E%3Cpath%2F%3E%3C%2Fsvg%3E"/g)).toHaveLength(2);
   });
 
-  it("collapses HTML, SVG and CSS source but leaves other code open", () => {
+  it("collapses HTML, SVG and CSS source under its preview, and keeps it open without one", () => {
+    expect(renderMarkdown(fence("svg", "<svg/>"))).toContain('<details class="source"><summary>SVG</summary>');
     expect(renderMarkdown(fence("css", "a { color: red; }"))).toContain(
-      '<details class="source"><summary>CSS</summary>',
+      '<details class="source" open><summary>CSS</summary>',
     );
     expect(renderMarkdown(fence("ts", "const a = 1 < 2;"))).toBe(
       '<pre><code class="language-ts">const a = 1 &lt; 2;\n</code></pre>\n',
     );
+  });
+
+  it("keeps sizes in table cells on one line", () => {
+    expect(renderMarkdown("| Size |\n| - |\n| 96 px |")).toContain("<td>96&nbsp;px</td>");
   });
 
   it("adds a swatch to inline colour values", () => {
@@ -58,12 +63,38 @@ describe("renderMarkdown", () => {
     expect(renderMarkdown("`#FF6600`")).toContain('<span class="swatch" style="background: #FF6600"></span>');
   });
 
-  it("thumbnails only the first image link in a table row", () => {
+  it("turns a table with an image in every row into tiles captioned by the other cells", () => {
     const html = renderMarkdown(
-      "| Web | Full |\n| - | - |\n| https://example.com/a-600.jpg | https://example.com/a.jpg |",
+      "| # | Web | Full |\n| - | - | - |\n| 1 | https://example.com/a-600.jpg | https://example.com/a.jpg |",
     );
-    expect(html).toContain('<a class="thumbnail" href="https://example.com/a-600.jpg">');
-    expect(html).toContain('<a href="https://example.com/a.jpg">https://example.com/a.jpg</a>');
+    expect(html).not.toContain("<table>");
+    expect(html).toContain(
+      '<ul class="tile-grid"><li><a class="thumbnail" href="https://example.com/a-600.jpg" aria-label="Open image"><img src="https://example.com/a-600.jpg" alt="" loading="lazy" /></a><span>1 · <a href="https://example.com/a.jpg">Full</a></span></li></ul>',
+    );
+  });
+
+  it("labels bare-URL caption links with their plain header text, or 'Link'", () => {
+    const html = renderMarkdown(
+      "| Web | **Full** | |\n| - | - | - |\n| https://example.com/a.webp | https://example.com/b.jpg | https://example.com/c.jpg |",
+    );
+    expect(html).toContain(
+      '<a href="https://example.com/b.jpg">Full</a> · <a href="https://example.com/c.jpg">Link</a>',
+    );
+    expect(html).toContain('<img src="https://example.com/a.webp" alt="" loading="lazy" /></a>');
+  });
+
+  it("keeps tables with text-only rows", () => {
+    const html = renderMarkdown("| Name | Url |\n| - | - |\n| a | https://example.com/a.jpg |\n| b | none |");
+    expect(html).toContain("<table>");
+  });
+
+  it("puts a run of images in text into one row, on brand backgrounds unless they are photos", () => {
+    const html = renderMarkdown("- Logo: https://example.com/a.png, https://example.com/b.png");
+    expect(html).toContain(
+      'Logo: <span class="thumbnails"><a class="thumbnail" href="https://example.com/a.png" aria-label="Open image">',
+    );
+    expect(html).toContain('</a><a class="thumbnail" href="https://example.com/b.png" aria-label="Open image">');
+    expect(html).toContain('<span class="on-dark"><img src="https://example.com/b.png"');
   });
 
   it("shows SVG on the background its heading names", () => {
@@ -75,31 +106,5 @@ describe("renderMarkdown", () => {
   it("thumbnails SVG icon links on light and dark backgrounds", () => {
     const html = renderMarkdown("See https://example.com/icon.svg");
     expect(html.match(/<img src="https:\/\/example.com\/icon.svg"/g)).toHaveLength(2);
-  });
-});
-
-describe("firstVisual", () => {
-  it("returns the first thumbnail without its link, so it can sit inside a card link", () => {
-    const html = renderMarkdown("Text\n\nhttps://example.com/a.jpg\n\nhttps://example.com/b.jpg");
-    expect(firstVisual(html)).toBe(
-      '<div class="thumbnail"><img src="https://example.com/a.jpg" alt="" loading="lazy" /></div>',
-    );
-  });
-
-  it("returns an SVG preview with both background tiles", () => {
-    const visual = firstVisual(renderMarkdown(`Text\n\n${fence("svg", "<svg></svg>")}\n\nhttps://example.com/a.jpg`));
-    expect(visual).toStartWith('<div class="svg-preview">');
-    expect(visual).toContain('<span class="on-light">');
-    expect(visual).toEndWith(
-      '</span><span class="on-dark"><img src="data:image/svg+xml,%3Csvg%3E%3C%2Fsvg%3E" alt="" loading="lazy" /></span></div>',
-    );
-  });
-
-  it("returns an HTML preview as-is", () => {
-    expect(firstVisual(renderMarkdown(fence("html", "<p>Hi</p>")))).toStartWith('<div class="preview-frame">');
-  });
-
-  it("returns nothing for text-only output", () => {
-    expect(firstVisual(renderMarkdown("# Rules\n\nJust text."))).toBe("");
   });
 });

@@ -14,7 +14,7 @@ export function registerDesignTokens(server: McpServer) {
   server.registerTool(
     "get_trifork_design_tokens",
     {
-      title: "Trifork Design Tokens",
+      title: "Trifork design tokens",
       description:
         "Copy-paste CSS custom properties and type classes for Trifork colours, type, spacing and radii. Use when generating HTML or CSS for Trifork.",
       icons: toolIcons("stack"),

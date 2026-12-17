@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { role, toolIcons } from "@/brand";
-import photos from "./photos.json";
+import { layout, role, toolIcons } from "@/brand";
+import photos from "@/brand/photos.json";
 
 type Category = keyof typeof photos;
 
@@ -14,7 +14,7 @@ Use only real Trifork photography from brand.trifork.com: Trifork people, office
 ## Rules
 
 - No stock photos of strangers, and no handshake clichés.
-- Photos sit in containers with 24 px corners, or bleed full-slide.
+- Photos sit in containers with ${layout.radius.lg.value} px corners, or bleed full-slide.
 - Text on a photo needs a flat ink 950 overlay: \`${role("overlay-slide")}\` on slides and \`${role("overlay-social")}\` on social posts. No gradients, no other tints.
 - Use the web size in HTML and slides; use the full size only for print.
 - Don't stretch, recolour or filter photos.`;
@@ -37,7 +37,7 @@ export function registerImagery(server: McpServer) {
   server.registerTool(
     "get_trifork_imagery",
     {
-      title: "Trifork Imagery",
+      title: "Trifork imagery",
       description:
         "Trifork photography rules and links to approved photos on brand.trifork.com, by category. Use when choosing photos for Trifork slides, pages or posts.",
       inputSchema: z.object({

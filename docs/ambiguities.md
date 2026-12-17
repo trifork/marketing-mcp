@@ -191,3 +191,10 @@ The Design Guide and the template are newer than the reference project, but the 
 - **Decision:** About 19 px high (1% of 1920 px). No clear-space rule.
 - **Decided by:** Lara
 - **Why:** It matches the slide kit, and the clear-space rule was invented.
+
+### Secondary text on dark backgrounds
+
+- **Conflict:** The slide and social templates de-emphasised secondary text with three ad-hoc values: white at 70% and 80%, and `opacity: 0.72`. None were in the palette.
+- **Decision:** One role, `text-meta-on-dark` (white at 70%), for captions, metadata and chrome on dark backgrounds. On light backgrounds, use the existing `text-meta` (ink 800).
+- **Decided by:** Lasse
+- **Why:** It keeps today's look with one named value, mirroring `text-meta` on light backgrounds.

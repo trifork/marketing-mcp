@@ -7,10 +7,10 @@ export function registerComponents(server: McpServer) {
   server.registerTool(
     "get_trifork_components",
     {
-      title: "Trifork Components",
+      title: "Trifork components",
       description:
         "Ready-to-paste HTML snippets for Trifork buttons, tags, labels, callouts, cards, quotes, photo overlays and slide chrome. Use when building Trifork-branded HTML.",
-      icons: toolIcons("build"),
+      icons: toolIcons("browser"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: content }] }),

@@ -1,6 +1,6 @@
 # Trifork components
 
-HTML snippets for Trifork-branded pages and slides. Every value is already filled in, so a snippet works on its own. Text sizes are for web pages; on 1920 × 1080 slides, no text goes below 24 px except the label, page number and footer. Load Poppins once per page:
+HTML snippets for Trifork-branded pages and slides. Every value is already filled in, so a snippet works on its own. Text sizes are for web pages; for slides, use the slide sizes from `get_trifork_typography`. Load Poppins once per page:
 
 ```html
 <link rel="stylesheet" href="{{font.url}}" />
@@ -18,7 +18,7 @@ Pills in sentence case. Four variants: orange fill for the single most important
     gap: 8px;
     padding: 14px 22px;
     border: 1.5px solid {{color.orange.500}};
-    border-radius: 999px;
+    border-radius: {{radius.pill}};
     font: 500 16px/1 {{font.stack}};
     text-decoration: none;
     cursor: pointer;
@@ -60,7 +60,7 @@ Small pills, under 24 px tall, so they never compete with body text.
     align-items: center;
     padding: 8px 12px;
     border: 1px solid {{color.ink.300}};
-    border-radius: 999px;
+    border-radius: {{radius.pill}};
     font: 500 13px/1 {{font.stack}};
     background: {{color.white}};
     color: {{color.ink.950}};
@@ -88,7 +88,7 @@ The orange all-caps label that names a section. Two to four words.
 
 ```html
 <div
-  style="font: 600 14px/1 {{font.stack}}; letter-spacing: 0.15em; text-transform: uppercase; color: {{color.orange.500}}"
+  style="font: {{type.label-spaced.font}}; letter-spacing: {{type.label-spaced.tracking}}; text-transform: uppercase; color: {{role.accent}}"
 >
   Case study
 </div>
@@ -108,8 +108,8 @@ Big numbers in Regular, ink 950. Orange only for one hero number per page or sli
     color: {{color.ink.950}};
   }
   .tf-callout .num {
-    font: 400 96px/1 {{font.stack}};
-    letter-spacing: -0.03em;
+    font: {{type.display.font}};
+    letter-spacing: {{type.display.tracking}};
   }
   .tf-callout .num.is-accent {
     color: {{color.orange.500}};
@@ -119,8 +119,8 @@ Big numbers in Regular, ink 950. Orange only for one hero number per page or sli
     margin-top: 16px;
   }
   .tf-callout .desc {
-    font: 400 16px/1.5 {{font.stack}};
-    color: {{color.ink.800}};
+    font: {{type.caption.font}};
+    color: {{role.text-meta}};
     margin-top: 8px;
   }
 </style>
@@ -168,7 +168,7 @@ Big numbers in Regular, ink 950. Orange only for one hero number per page or sli
     margin: 0 0 12px;
   }
   .tf-card p {
-    font: 400 18px/1.55 {{font.stack}};
+    font: {{type.body-sm.font}};
     margin: 0;
   }
 </style>
@@ -249,17 +249,20 @@ Label top-left, page number bottom-left and logo bottom-right, all at the 80 px 
   }
 </style>
 <div
-  style="position: relative; width: 1920px; height: 1080px; background: {{color.blue.100}}; font-family: {{font.stack}}; color: {{color.ink.950}}"
+  style="position: relative; width: {{slide.width}}; height: {{slide.height}}; background: {{color.blue.100}}; font-family: {{font.stack}}; color: {{color.ink.950}}"
 >
   <div
-    style="position: absolute; top: {{slide.margin}}; left: {{slide.margin}}; font: 600 14px/1 {{font.stack}}; letter-spacing: 0.15em; text-transform: uppercase; color: {{color.orange.500}}"
+    style="position: absolute; top: {{slide.margin}}; left: {{slide.margin}}; font: {{type.label-spaced.font}}; letter-spacing: {{type.label-spaced.tracking}}; text-transform: uppercase; color: {{role.accent}}"
   >
     Approach
   </div>
-  <div style="position: absolute; bottom: {{slide.margin}}; left: {{slide.margin}}; font: 400 16px/1 {{font.stack}}">
-    05 <span style="margin-left: 32px; color: {{color.ink.800}}">Capital markets, 2026</span>
+  <div style="position: absolute; bottom: {{slide.margin}}; left: {{slide.margin}}; font: {{type.caption.font}}">
+    05 <span style="margin-left: 32px; color: {{role.text-meta}}">Capital markets, 2026</span>
   </div>
-  <div class="tf-logo" style="position: absolute; bottom: {{slide.margin}}; right: {{slide.margin}}; height: 19px">
+  <div
+    class="tf-logo"
+    style="position: absolute; bottom: {{slide.margin}}; right: {{slide.margin}}; height: {{slide.logoHeight}}"
+  >
     {{logo.positive}}
   </div>
 </div>

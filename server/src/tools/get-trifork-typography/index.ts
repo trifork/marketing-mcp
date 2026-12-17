@@ -34,7 +34,7 @@ export function registerTypography(server: McpServer) {
   server.registerTool(
     "get_trifork_typography",
     {
-      title: "Trifork Typography",
+      title: "Trifork typography",
       description:
         "Trifork's typeface (Poppins), allowed weights, type scale and capitalisation rules. Use before setting any text in Trifork-branded output.",
       outputSchema: typographySchema,

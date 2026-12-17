@@ -16,7 +16,7 @@
     {
       "weight": 600,
       "name": "SemiBold",
-      "use": "Only for orange all-caps labels with 0.15em letter spacing."
+      "use": "Only for the label-spaced role."
     }
   ],
   "scale": [
@@ -26,7 +26,7 @@
       "weight": 400,
       "lineHeight": 1.05,
       "letterSpacing": "-0.02em",
-      "use": "Cover titles on 1920 × 1080 slides."
+      "use": "Cover titles on 1920 \u00d7 1080 slides."
     },
     {
       "role": "h1",
@@ -90,7 +90,8 @@
       "weight": 400,
       "lineHeight": 1.35,
       "letterSpacing": "0",
-      "use": "Captions and metadata, in ink 800."
+      "use": "Captions and metadata, in ink 800.",
+      "color": "text-meta"
     },
     {
       "role": "label-spaced",
@@ -98,7 +99,9 @@
       "weight": 600,
       "lineHeight": 1,
       "letterSpacing": "0.15em",
-      "use": "ALL CAPS label in orange 500, top-left on slides."
+      "use": "ALL CAPS label in orange 500, top-left on slides.",
+      "color": "accent",
+      "transform": "uppercase"
     }
   ],
   "rules": [
@@ -106,8 +109,6 @@
     "No Light (300), Bold (700) or heavier, and no Italic.",
     "Sentence case for titles and headlines: capitalise only the first word, proper nouns and product names.",
     "ALL CAPS only for labels, never in titles or body text.",
-    "Tight letter spacing only on display and title sizes.",
-    "Leave at least 32 px between a title and the element below it.",
-    "On 1920 × 1080 slides, no text is smaller than 24 px, except the label, page number and footer."
+    "Tight letter spacing only on display and title sizes."
   ]
 }

@@ -7,10 +7,10 @@ export function registerSocialPostGuidelines(server: McpServer) {
   server.registerTool(
     "get_trifork_social_post_guidelines",
     {
-      title: "Trifork Social Post Guidelines",
+      title: "Trifork social post guidelines",
       description:
         "Trifork LinkedIn post rules, formats, title sizes and ready-made HTML cards for events, quotes, stats, jobs, news and cases. Use when creating a Trifork social media post.",
-      icons: toolIcons("conferences"),
+      icons: toolIcons("Radio Connection"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: content }] }),

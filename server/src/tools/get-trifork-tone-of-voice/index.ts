@@ -6,7 +6,7 @@ export function registerToneOfVoice(server: McpServer) {
   server.registerTool(
     "get_trifork_tone_of_voice",
     {
-      title: "Trifork Tone of Voice",
+      title: "Trifork tone of voice",
       description:
         "Trifork's tone of voice traits and writing rules. Use before writing or reviewing any text on behalf of Trifork.",
       icons: toolIcons("talk"),

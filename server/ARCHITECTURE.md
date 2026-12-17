@@ -15,7 +15,7 @@ src/
 ├── index.ts         # HTTP entrypoint: /mcp, /health, /health/links, gallery at / and /tools/:name; only wiring
 ├── server.ts        # createServer(): server identity + registration of all tools
 ├── telemetry.ts     # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
-├── brand/           # brand values (colors, typography, layout JSON), Trifork logo SVGs, renderTemplate(), tokens CSS
+├── brand/           # brand values and assets (colors, typography, layout, icons, photos, logos JSON + SVGs), renderTemplate(), tokens CSS
 ├── gallery/         # browser view of every tool's output, rendered through an in-memory MCP client
 ├── health/          # brand.trifork.com link extraction and checking for /health/links
 └── tools/           # one folder per tool
@@ -41,9 +41,9 @@ export function registerToneOfVoice(server: McpServer) {
   server.registerTool(
     "get_trifork_tone_of_voice",
     {
-      title: "Trifork Tone of Voice",
+      title: "Trifork tone of voice",
       description: "Trifork's tone of voice guidelines. Use before writing or reviewing any text on behalf of Trifork.",
-      icons: toolIcons("talk"), // name from src/brand/icons.json; also the gallery card picture when output has none
+      icons: toolIcons("talk"), // name from src/brand/icons.json; shown on the gallery card
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: content }] }),

@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { loadTemplate, renderTemplate, toolIcons } from "@/brand";
+import { layout, loadTemplate, roleColor, slideChrome, toolIcons, typeRole, typography } from "@/brand";
 import { htmlDocument } from "@/brand/html-document";
 
 const layouts = {
@@ -30,16 +30,20 @@ const slides = Object.fromEntries(
   layoutNames.map((name) => [name, htmlDocument(template(`${name}.html`), baseCss)]),
 ) as Record<Layout, string>;
 
-const rules = renderTemplate(`## Slide rules
+const { slide } = layout;
+const title = typeRole("h1");
 
-- Canvas 1920 × 1080 px, 80 px margin on every side.
-- Backgrounds: blue 100 \`{{color.blue.100}}\` (default) or ink 950 \`{{color.ink.950}}\` (emphasis); rarely orange 500 \`{{color.orange.500}}\` with white text. Never white.
-- Label top-left in orange caps; page number and deck name bottom-left; logo bottom-right. Closing slides have no page number or label.
-- Titles about 80 px Poppins Regular in sentence case; long titles may go smaller. At least 32 px below a title.
-- Photos under text get a flat ink 950 overlay at 90%.
-- Cards are 60% white \`{{role.card-light}}\` on light slides and \`{{role.card-dark}}\` on dark slides.
-- Separator lines: blue 200 on light slides, 30% white on dark slides. No line across the top of a column row.
-- Replace the example copy and photos; keep the structure and values.`);
+const rules = `## Slide rules
+
+- Canvas ${slide.width} × ${slide.height} px, ${slide.margin} px margin on every side.
+- Backgrounds: ${roleColor("slide-light")} (default) or ${roleColor("slide-dark")} (emphasis); rarely ${roleColor("slide-accent")} with white text. Never white.
+- Label: ${slideChrome.label} Page number and deck name: ${slideChrome.pageNumber} Logo: ${slideChrome.logo}
+- Closing slides: ${slide.closing}
+- Titles about ${title.size} px ${typography.family} Regular in sentence case; long titles may go smaller. At least ${slide.titleGap} px below a title.
+- Photos under text get a flat ${roleColor("overlay-slide")} overlay.
+- Cards are ${roleColor("card-light")} on light slides and ${roleColor("card-dark")} on dark slides.
+- Separator lines: ${roleColor("rule-light")} on light slides, ${roleColor("rule-dark")} on dark slides. No line across the top of a column row.
+- Replace the example copy and photos; keep the structure and values.`;
 
 const overview = `# Trifork slide templates
 
@@ -56,13 +60,12 @@ export function registerSlideTemplate(server: McpServer) {
   server.registerTool(
     "get_trifork_slide_template",
     {
-      title: "Trifork Slide Template",
-      description:
-        "Trifork slide layouts as self-contained 1920 × 1080 HTML. Use when building a Trifork presentation; call without arguments to list the layouts.",
+      title: "Trifork slide template",
+      description: `Trifork slide layouts as self-contained ${layout.slide.width} × ${layout.slide.height} HTML. Use when building a Trifork presentation; call without arguments to list the layouts.`,
       inputSchema: z.object({
         layout: z.enum(layoutNames).optional().describe("Slide layout to return. Omit to list the layouts."),
       }),
-      icons: toolIcons("browser"),
+      icons: toolIcons("Analytics Board Graph Line"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ layout }) => ({

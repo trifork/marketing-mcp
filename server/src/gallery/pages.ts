@@ -1,8 +1,9 @@
-import { triforkLogo } from "@/brand";
+import { layout, triforkLogo } from "@/brand";
 import { htmlDocument } from "@/brand/html-document";
 import { tokenRules } from "@/brand/tokens-css";
 import { previewScript } from "./render-markdown";
 import { specimenCss } from "./specimens";
+import { escapeHtml } from "./escape-html";
 
 export type ToolSummary = {
   name: string;
@@ -10,11 +11,8 @@ export type ToolSummary = {
   description?: string;
   icons?: { src: string; theme?: "light" | "dark" }[];
 };
-export type ToolCard = ToolSummary & { variants: number; visual: string };
+export type ToolCard = ToolSummary & { variants: number };
 export type ToolSection = { args: Record<string, string>; html: string };
-
-const escapeHtml = (text: string) =>
-  text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 
 const css = `${tokenRules}
 ${specimenCss}
@@ -28,7 +26,6 @@ body {
 a {
   color: inherit;
 }
-header,
 main,
 .hero > div {
   max-width: 1280px;
@@ -41,29 +38,29 @@ main,
 .hero > div {
   padding-block: var(--tf-s-7);
 }
-.hero svg {
-  height: 19px;
-  width: auto;
+.hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   margin-bottom: var(--tf-s-7);
+}
+.hero svg {
+  display: block;
+  height: ${layout.slide.logoHeight}px;
+  width: auto;
+}
+.back {
+  font-size: var(--tf-fs-caption);
+  text-decoration: none;
+}
+.back:hover {
+  text-decoration: underline;
 }
 .hero h1 {
   margin: var(--tf-s-3) 0;
 }
 .hero p {
   margin: 0;
-}
-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding-bottom: 0;
-}
-header svg {
-  height: 19px;
-  width: auto;
-}
-main > h1 {
-  margin: var(--tf-s-3) 0 var(--tf-s-5);
 }
 .tools {
   display: grid;
@@ -72,8 +69,7 @@ main > h1 {
   padding: 0;
   list-style: none;
 }
-.tools li {
-  position: relative;
+.tools a {
   display: flex;
   flex-direction: column;
   height: 100%;
@@ -81,66 +77,21 @@ main > h1 {
   border: 1px solid transparent;
   border-radius: var(--tf-r-lg);
   background: var(--tf-card-light);
-}
-/* The title link covers the whole card, so the picture (which may hold a live iframe) stays outside the link. */
-.tools a {
   text-decoration: none;
 }
-.tools a::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-}
-.tools li:hover {
+.tools a:hover {
   border-color: var(--tf-rule-light);
   background: var(--tf-white);
-}
-.card-visual {
-  height: 180px;
-  overflow: hidden;
-  pointer-events: none;
-  border-bottom: 1px solid var(--tf-rule-light);
-  background: var(--tf-white);
-}
-.card-visual .specimen {
-  zoom: 0.5;
-  padding: var(--tf-s-4);
-}
-.card-visual:has(.preview-frame) {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: var(--tf-s-4);
-  background: var(--tf-background-soft);
-}
-.card-visual .preview-frame {
-  flex: none;
-  background: none;
 }
 .card-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 100%;
+  height: 160px;
   background: var(--tf-slide-light);
 }
 .card-icon img {
   height: var(--tf-s-8);
-}
-.card-visual .svg-preview,
-.card-visual .thumbnail {
-  display: flex;
-  height: 100%;
-  border-radius: 0;
-}
-.card-visual .svg-preview > span,
-.card-visual .thumbnail > span {
-  flex: 1;
-}
-.card-visual .thumbnail > img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 .card-body {
   display: flex;
@@ -167,11 +118,10 @@ main > h1 {
 .card-meta span:last-child {
   transition: transform 0.2s;
 }
-.tools li:hover .card-meta span:last-child {
+.tools a:hover .card-meta span:last-child {
   transform: translateX(var(--tf-s-1));
 }
 @media (max-width: 640px) {
-  header,
   main,
   .hero > div {
     padding-inline: var(--tf-s-4);
@@ -180,19 +130,17 @@ main > h1 {
     font-size: var(--tf-fs-h2);
   }
 }
-.section {
-  display: block;
-  padding: var(--tf-s-5);
-  border-radius: var(--tf-r-lg);
-  background: var(--tf-card-light);
-  text-decoration: none;
-}
 .tools p {
   margin: var(--tf-s-2) 0 0;
   color: var(--tf-text-meta);
 }
 .section {
+  display: block;
   margin-bottom: var(--tf-s-6);
+  padding: var(--tf-s-5);
+  border-radius: var(--tf-r-lg);
+  background: var(--tf-card-light);
+  text-decoration: none;
 }
 .section h1 {
   margin: 0 0 var(--tf-s-4);
@@ -205,8 +153,29 @@ main > h1 {
   margin: var(--tf-s-5) 0 var(--tf-s-3);
 }
 .args {
-  margin-bottom: var(--tf-s-3);
-  color: var(--tf-text-meta);
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-s-2);
+  margin-bottom: var(--tf-s-4);
+}
+.tag {
+  display: inline-flex;
+  padding: var(--tf-s-2) var(--tf-s-3);
+  border: 1px solid var(--tf-ink-300);
+  border-radius: var(--tf-r-pill);
+  background: var(--tf-white);
+  font-size: var(--tf-fs-caption);
+  font-weight: 500;
+  line-height: 1;
+}
+h1 code,
+h2 code,
+h3 code {
+  font-family: var(--tf-font);
+  font-size: inherit;
+}
+td code {
+  white-space: nowrap;
 }
 table {
   width: 100%;
@@ -251,7 +220,6 @@ details.source summary {
 .preview-frame {
   overflow: hidden;
   border-radius: var(--tf-r-lg);
-  background: var(--tf-white);
 }
 .preview {
   display: block;
@@ -288,20 +256,62 @@ details.source summary {
   display: block;
   height: 40px;
 }
-/* Mid-tone, so transparent PNG logos in black or white both stay visible; opaque photos cover it. */
 .thumbnail > img {
   height: 96px;
-  background: var(--tf-ink-500);
+}
+.thumbnails {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--tf-s-2);
+  margin: var(--tf-s-2) 0;
+}
+.thumbnails .on-light,
+.thumbnails .on-dark {
+  padding: var(--tf-s-3) var(--tf-s-4);
+}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--tf-s-4) var(--tf-s-3);
+  margin: var(--tf-s-3) 0 var(--tf-s-5);
+  padding: 0;
+  list-style: none;
+}
+.tile-grid li {
+  display: flex;
+  flex-direction: column;
+  gap: var(--tf-s-2);
+  color: var(--tf-text-meta);
+  font-size: var(--tf-fs-caption);
+}
+.tile-grid .thumbnail {
+  display: flex;
+  height: 120px;
+}
+.tile-grid .thumbnail > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tile-grid .on-light,
+.tile-grid .on-dark {
+  flex: 1;
+}
+.tile-grid .thumbnail span img {
+  height: 48px;
 }
 `;
 
-const label = `<div class="tf-label-spaced">Trifork Marketing MCP</div>`;
+type Hero = { heading: string; intro: string; size: "tf-h1" | "tf-h2"; back?: boolean };
 
-function page(title: string, body: string, hero?: string): string {
+function page(title: string, hero: Hero, body: string): string {
+  const back = hero.back ? `<a class="back tf-on-dark" href="/">← All tools</a>` : "";
   return htmlDocument(
-    `${hero ?? `<header><a href="/" aria-label="Trifork Marketing MCP">${triforkLogo.positive}</a></header>`}
+    `<div class="hero"><div><div class="hero-top"><a href="/" aria-label="Trifork Marketing MCP">${triforkLogo.negative}</a>${back}</div>
+<div class="tf-label-spaced">Trifork Marketing MCP</div>
+<h1 class="${hero.size} tf-on-dark">${hero.heading}</h1>
+<p class="tf-body tf-on-dark">${hero.intro}</p></div></div>
 <main class="tf-body-sm">
-${hero ? "" : label}
 ${body}
 </main>
 ${previewScript}`,
@@ -310,30 +320,31 @@ ${previewScript}`,
 }
 
 /** Card titles drop the brand prefix every tool shares; tool pages keep the full title. */
-const shortTitle = (title: string) => title.replace(/^Trifork\s+/, "");
+const shortTitle = (title: string) => {
+  const short = title.replace(/^Trifork\s+/, "");
+  return short.charAt(0).toUpperCase() + short.slice(1);
+};
 
 function toolCard(tool: ToolCard): string {
-  const picture = tool.visual.replaceAll("<iframe ", '<iframe tabindex="-1" ');
   const icon = tool.icons?.find((i) => i.theme !== "dark")?.src;
-  const fallback = icon ? `<div class="card-icon"><img src="${escapeHtml(icon)}" alt="" /></div>` : "";
-  const content = picture || fallback;
-  const visual = content ? `<div class="card-visual" data-fit aria-hidden="true">${content}</div>` : "";
+  const picture = icon ? `<div class="card-icon"><img src="${escapeHtml(icon)}" alt="" /></div>` : "";
   const variants = tool.variants > 1 ? ` · ${tool.variants} variants` : "";
-  return `<li>${visual}<div class="card-body"><a class="tf-h3" href="/tools/${tool.name}">${escapeHtml(shortTitle(tool.title ?? tool.name))}</a><p>${escapeHtml(tool.description ?? "")}</p><div class="card-meta"><span><code>${escapeHtml(tool.name)}</code>${variants}</span><span>→</span></div></div></li>`;
+  return `<li><a href="/tools/${tool.name}">${picture}<div class="card-body"><div class="tf-h3">${escapeHtml(shortTitle(tool.title ?? tool.name))}</div><p>${escapeHtml(tool.description ?? "")}</p><div class="card-meta"><span><code>${escapeHtml(tool.name)}</code>${variants}</span><span>→</span></div></div></a></li>`;
 }
 
 export function indexPage(tools: ToolCard[]): string {
-  const hero = `<div class="hero"><div>${triforkLogo.negative}
-${label}
-<h1 class="tf-h1 tf-on-dark">Everything agents get from this server</h1>
-<p class="tf-body tf-on-dark">Brand rules, assets and templates as MCP tools. Connect agents to <code>/mcp</code>.</p></div></div>`;
-  return page("Trifork Marketing MCP", `<ul class="tools">\n${tools.map(toolCard).join("\n")}\n</ul>`, hero);
+  const hero: Hero = {
+    heading: "Everything agents get from this server",
+    intro: "Brand rules, assets and templates as MCP tools. Connect agents to <code>/mcp</code>.",
+    size: "tf-h1",
+  };
+  return page("Trifork Marketing MCP", hero, `<ul class="tools">\n${tools.map(toolCard).join("\n")}\n</ul>`);
 }
 
-const argsLabel = (args: Record<string, string>) =>
+const argTags = (args: Record<string, string>) =>
   Object.entries(args)
-    .map(([key, value]) => `${key}: ${value}`)
-    .join(", ");
+    .map(([key, value]) => `<span class="tag">${escapeHtml(`${key}: ${value}`)}</span>`)
+    .join("");
 
 /** Tool Markdown headings take the web type roles from the design tokens. */
 const headingRoles: Record<string, string> = { "1": "tf-h2", "2": "tf-h3", "3": "tf-body" };
@@ -343,10 +354,14 @@ const withTypeRoles = (html: string) =>
 export function toolPage(tool: ToolSummary, sections: ToolSection[]): string {
   const body = sections.map(
     ({ args, html }) =>
-      `<section class="section">${Object.keys(args).length ? `<div class="args"><code>${escapeHtml(argsLabel(args))}</code></div>` : ""}${withTypeRoles(html)}</section>`,
+      `<section class="section">${Object.keys(args).length ? `<div class="args">${argTags(args)}</div>` : ""}${withTypeRoles(html)}</section>`,
   );
-  return page(
-    tool.title ?? tool.name,
-    `<h1 class="tf-h2">${escapeHtml(tool.title ?? tool.name)}</h1>\n<p>${escapeHtml(tool.description ?? "")}</p>\n${body.join("\n")}`,
-  );
+  const title = tool.title ?? tool.name;
+  const hero: Hero = {
+    heading: escapeHtml(title),
+    intro: escapeHtml(tool.description ?? ""),
+    size: "tf-h2",
+    back: true,
+  };
+  return page(title, hero, body.join("\n"));
 }

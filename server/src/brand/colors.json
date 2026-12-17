@@ -43,66 +43,84 @@
     {
       "name": "accent",
       "color": "orange 500",
-      "value": "#FF6600",
       "use": "Labels, one numeric callout, one primary button. Never inside a title or paragraph."
     },
     {
       "name": "text",
       "color": "ink 950",
-      "value": "#2C3A42",
       "use": "Titles, body text and icons on light backgrounds."
     },
-    { "name": "text-meta", "color": "ink 800", "value": "#566168", "use": "Captions, metadata and slide chrome only." },
+    {
+      "name": "text-meta",
+      "color": "ink 800",
+      "use": "Captions, metadata and slide chrome only."
+    },
+    {
+      "name": "text-meta-on-dark",
+      "color": "white 70%",
+      "use": "Secondary text (ledes, roles, contact details), captions and slide chrome on dark backgrounds."
+    },
     {
       "name": "text-on-dark",
       "color": "white",
-      "value": "#FFFFFF",
       "use": "Text and icons on ink 950, orange and photo backgrounds."
     },
-    { "name": "slide-light", "color": "blue 100", "value": "#D5E5ED", "use": "Default slide background." },
+    {
+      "name": "slide-light",
+      "color": "blue 100",
+      "use": "Default slide background."
+    },
     {
       "name": "slide-dark",
       "color": "ink 950",
-      "value": "#2C3A42",
       "use": "Emphasis slides: section starters, dark covers, closing."
     },
     {
       "name": "slide-accent",
       "color": "orange 500",
-      "value": "#FF6600",
       "use": "Rare accent slide background, with white text."
     },
     {
       "name": "background-soft",
       "color": "blue 50",
-      "value": "#EAF2F6",
       "use": "Soft background for web and documents."
     },
-    { "name": "rule-light", "color": "blue 200", "value": "#C1D7E5", "use": "Separator lines on light slides." },
+    {
+      "name": "rule-light",
+      "color": "blue 200",
+      "use": "Separator lines on light slides."
+    },
     {
       "name": "rule-dark",
       "color": "white 30%",
-      "value": "rgba(255, 255, 255, 0.3)",
       "use": "Separator lines on dark slides."
     },
     {
       "name": "card-light",
       "color": "white 60%",
-      "value": "rgba(255, 255, 255, 0.6)",
       "use": "Card fill on light slides."
     },
-    { "name": "card-dark", "color": "black 10%", "value": "rgba(0, 0, 0, 0.1)", "use": "Card fill on dark slides." },
+    {
+      "name": "card-dark",
+      "color": "black 10%",
+      "use": "Card fill on dark slides."
+    },
     {
       "name": "overlay-slide",
       "color": "ink 950 90%",
-      "value": "rgba(44, 58, 66, 0.9)",
       "use": "Flat photo overlay on slides. No gradients."
     },
     {
       "name": "overlay-social",
       "color": "ink 950 66%",
-      "value": "rgba(44, 58, 66, 0.66)",
       "use": "Flat photo overlay on social posts. No gradients."
     }
+  ],
+  "rules": [
+    "Slides are never white. Use the slide-light role (default), slide-dark (emphasis) or, rarely, slide-accent.",
+    "Orange is not an emphasis tool: never colour a word, phrase or full stop in a title or paragraph orange.",
+    "Use orange sparingly: the label, one numeric callout or one primary button per page.",
+    "Icons use the text role on light backgrounds and text-on-dark on dark ones. Never orange.",
+    "Text on light backgrounds uses the text role. Lower-contrast neutrals (text-meta, text-meta-on-dark) are only for captions, metadata and chrome."
   ]
 }

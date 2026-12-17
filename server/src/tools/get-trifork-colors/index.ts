@@ -1,7 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { colors, colorsSchema, toolIcons } from "@/brand";
+import { colors, colorsSchema, paletteEntries, toolIcons } from "@/brand";
 
-const steps = ["950", "900", "800", "700", "600", "500", "400", "300", "200", "100", "50"];
+const steps = [...new Set(paletteEntries.map(([, step]) => step))].sort((a, b) => Number(b) - Number(a));
+const scales = Object.keys(colors.scales) as (keyof typeof colors.scales)[];
 const cell = (value: string | undefined) => (value ? `\`${value}\`` : "—");
 
 const colorsMarkdown = `# Trifork colours
@@ -9,9 +10,9 @@ const colorsMarkdown = `# Trifork colours
 Only the colours below and white \`${colors.white}\` are allowed. No green, no other tints, no gradients.
 The official logo files keep their own colours.
 
-| Step | Blue | Orange | Ink |
-| ---- | ---- | ------ | --- |
-${steps.map((s) => `| ${s} | ${cell(colors.scales.blue[s])} | ${cell(colors.scales.orange[s])} | ${cell(colors.scales.ink[s])} |`).join("\n")}
+| Step | ${scales.map((name) => name.charAt(0).toUpperCase() + name.slice(1)).join(" | ")} |
+| ---- | ${scales.map((name) => "-".repeat(name.length)).join(" | ")} |
+${steps.map((s) => `| ${s} | ${scales.map((name) => cell(colors.scales[name][s])).join(" | ")} |`).join("\n")}
 
 ## Roles
 
@@ -21,18 +22,14 @@ ${colors.roles.map((r) => `| ${r.name} | ${r.color} | \`${r.value}\` | ${r.use} 
 
 ## Rules
 
-- Slides are never white. Use blue 100 (default), ink 950 (emphasis) or, rarely, orange 500.
-- Orange is not an emphasis tool: never colour a word, phrase or full stop in a title or paragraph orange.
-- Use orange sparingly: the label, one numeric callout or one primary button per page.
-- Icons are ink 950 on light backgrounds and white on dark ones. Never orange.
-- Text on light backgrounds is ink 950. Lower-contrast neutrals are only for captions, metadata and chrome.
+${colors.rules.map((r) => `- ${r}`).join("\n")}
 `;
 
 export function registerColors(server: McpServer) {
   server.registerTool(
     "get_trifork_colors",
     {
-      title: "Trifork Colours",
+      title: "Trifork colours",
       description:
         "Trifork's colour palette (blue, orange and ink scales), colour roles and usage rules. Use before choosing any colour for Trifork-branded output.",
       outputSchema: colorsSchema,
