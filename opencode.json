@@ -1,9 +1,12 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "mcp": {
-    "trifork_marketing_mcp": {
-      "type": "remote",
-      "url": "http://localhost:8809/mcp",
+    "servers": {
+      "trifork_marketing_mcp": {
+        "type": "remote",
+        "url": "http://localhost:8809/mcp",
+        "oauth": false
+      }
     }
   }
 }

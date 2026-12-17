@@ -12,15 +12,19 @@ Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextpr
 
 ```
 src/
-├── index.ts         # HTTP entrypoint; only wiring, no MCP logic
+├── index.ts         # HTTP entrypoint: /mcp, /health, /health/links; only wiring, no MCP logic
 ├── server.ts        # createServer(): server identity + registration of all tools
-└── tools/           # one folder per tool (added as tools land)
+├── brand/           # brand values (colors, typography, layout JSON), Trifork logo SVGs, renderTemplate()
+├── health/          # brand.trifork.com link extraction and checking for /health/links
+└── tools/           # one folder per tool
     └── get-trifork-tone-of-voice/
         ├── index.ts                     # registerToneOfVoice(server)
         └── get-trifork-tone-of-voice.md # content returned to the agent
 ```
 
 `server.ts` is the single place that lists the server's capabilities. Each tool exports a `register*(server)` function, and `createServer()` calls it.
+
+Brand values live once in `src/brand/*.json`. Tool content that repeats a value (HTML snippets, slide templates) uses `{{key}}` placeholders, filled by `loadTemplate()` at startup; an unknown key throws. Tool content is hardcoded with literal brand.trifork.com URLs, which `/health/links` finds by scanning `src/brand` and `src/tools`.
 
 ## Adding a tool
 

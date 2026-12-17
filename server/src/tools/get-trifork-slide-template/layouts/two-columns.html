@@ -1,0 +1,39 @@
+<style>
+  .cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 96px;
+  }
+  .cols h3 {
+    font: 500 32px/1.2 {{font.stack}};
+    margin: 0 0 16px;
+  }
+  .cols p {
+    font: 400 24px/1.55 {{font.stack}};
+    margin: 0 0 16px;
+  }
+</style>
+<div class="slide">
+  <div class="content">
+    <div class="label">Approach</div>
+    <h2 class="title">How we worked.</h2>
+    <div class="cols">
+      <div>
+        <h3>Distributed by design</h3>
+        <p>
+          Every service ran in multiple regions from day one. Failover ran continuously in pre-production; we never
+          built it as a feature.
+        </p>
+      </div>
+      <div>
+        <h3>Built to be operated</h3>
+        <p>
+          Observability, runbooks and on-call tooling were part of the brief. Every feature merged with its alerts and
+          dashboards in place.
+        </p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>08</span><span class="deck">Capital markets, 2026</span></div>
+  <div class="logo">{{logo.positive}}</div>
+</div>

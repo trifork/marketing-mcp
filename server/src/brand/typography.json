@@ -1,0 +1,113 @@
+{
+  "family": "Poppins",
+  "stack": "'Poppins', sans-serif",
+  "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap",
+  "weights": [
+    {
+      "weight": 400,
+      "name": "Regular",
+      "use": "Titles, body text and big numbers."
+    },
+    {
+      "weight": 500,
+      "name": "Medium",
+      "use": "Names, small headlines and emphasis."
+    },
+    {
+      "weight": 600,
+      "name": "SemiBold",
+      "use": "Only for orange all-caps labels with 0.15em letter spacing."
+    }
+  ],
+  "scale": [
+    {
+      "role": "display",
+      "size": 96,
+      "weight": 400,
+      "lineHeight": 1.05,
+      "letterSpacing": "-0.02em",
+      "use": "Cover titles on 1920 × 1080 slides."
+    },
+    {
+      "role": "h1",
+      "size": 80,
+      "weight": 400,
+      "lineHeight": 1.05,
+      "letterSpacing": "-0.02em",
+      "use": "Slide titles. Guidance: long titles may go smaller."
+    },
+    {
+      "role": "h2",
+      "size": 40,
+      "weight": 400,
+      "lineHeight": 1.2,
+      "letterSpacing": "-0.01em",
+      "use": "Headings on web pages and documents."
+    },
+    {
+      "role": "h3",
+      "size": 28,
+      "weight": 500,
+      "lineHeight": 1.25,
+      "letterSpacing": "0",
+      "use": "Small headlines, column and card titles."
+    },
+    {
+      "role": "lead",
+      "size": 28,
+      "weight": 400,
+      "lineHeight": 1.35,
+      "letterSpacing": "0",
+      "use": "Lede paragraph under a title."
+    },
+    {
+      "role": "body-xl",
+      "size": 24,
+      "weight": 400,
+      "lineHeight": 1.5,
+      "letterSpacing": "0",
+      "use": "Body text on slides. 24 px is the minimum for any slide text except the label, page number and logo."
+    },
+    {
+      "role": "body",
+      "size": 20,
+      "weight": 400,
+      "lineHeight": 1.55,
+      "letterSpacing": "0",
+      "use": "Body text on web pages and documents."
+    },
+    {
+      "role": "body-sm",
+      "size": 18,
+      "weight": 400,
+      "lineHeight": 1.55,
+      "letterSpacing": "0",
+      "use": "Dense body text in cards and tables on web pages and documents. Never on slides."
+    },
+    {
+      "role": "caption",
+      "size": 16,
+      "weight": 400,
+      "lineHeight": 1.35,
+      "letterSpacing": "0",
+      "use": "Captions and metadata, in ink 800."
+    },
+    {
+      "role": "label-spaced",
+      "size": 14,
+      "weight": 600,
+      "lineHeight": 1,
+      "letterSpacing": "0.15em",
+      "use": "ALL CAPS label in orange 500, top-left on slides."
+    }
+  ],
+  "rules": [
+    "Poppins is the only typeface. No Caveat, no system or other web fonts.",
+    "No Light (300), Bold (700) or heavier, and no Italic.",
+    "Sentence case for titles and headlines: capitalise only the first word, proper nouns and product names.",
+    "ALL CAPS only for labels, never in titles or body text.",
+    "Tight letter spacing only on display and title sizes.",
+    "Leave at least 32 px between a title and the element below it.",
+    "On 1920 × 1080 slides, no text is smaller than 24 px, except the label, page number and footer."
+  ]
+}

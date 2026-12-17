@@ -1,0 +1,799 @@
+{
+  "work-environment": {
+    "title": "Work environment",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_001-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_001-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_010-960x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_010-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_018-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_018-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_019-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_019-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_020-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_020-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_031-960x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_031-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_032-960x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_032-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_034-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_034-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_035-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_035-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_036-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_036-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_037-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_037-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_039-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_039-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_048-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_048-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_050-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_050-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_059-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_059-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_069-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_069-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_071-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_071-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_074-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_074-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_078-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_078-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_090-1707x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/MAP5479_Trifork_Aarhus_090-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/05/Design-Thinking-workshop-1920x1265.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/05/Design-Thinking-workshop.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Design-Labs-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/05/Trifork-Design-Labs.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00275-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00275-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00307-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00307-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00324-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00324-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00362-1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00362-1.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00405-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/10/DSC00405-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8408-kopi-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8408-kopi-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8424-kopi-2-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8424-kopi-2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8779-kopi-4-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8779-kopi-4.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/245-kopi-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/245-kopi.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/Frame-5-kopi-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/Frame-5-kopi.jpg"
+      }
+    ]
+  },
+  "buildings": {
+    "title": "Buildings",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/05/20220304_131817518_iOS-1920x1080.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/05/20220304_131817518_iOS-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/05/20220304_145108589_iOS-1920x1080.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/05/20220304_145108589_iOS-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/Watervally-ny-1819x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/Watervally-ny-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/2-kopi-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/2-kopi.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/IMG_4815-2-kopi-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/IMG_4815-2-kopi.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0038-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0038.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0062-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0062.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0074-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0074.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0102-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0102.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0165-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0165.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0196-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0196.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0209-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0209.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0211-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0211.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0235-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0235.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0264-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/4L9A0264.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9769-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9769.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9778-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9778.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9797-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9797.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9802-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9802.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9863-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9863.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9895-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/IMG_9895.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/20260203-Gdanskgade-66-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/20260203-Gdanskgade-66-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/g28-u47-1741078743729-yirkaivml-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/g28-u47-1741078743729-yirkaivml-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-19-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-19-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-3-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-3-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-4-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-4-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-6-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-6-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-7-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/11/photo-7-scaled.jpg"
+      }
+    ]
+  },
+  "sailing": {
+    "title": "Sailing",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-19034-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-19034-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-19349-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-19349-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-26688-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-26688-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-26735-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-26735-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-26966-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-26966-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27052-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27052-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27062-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27062-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27151-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27151-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27319-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27319-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27431-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27431-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27634-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/180629-Trifork-L4-Copenhagen-27634-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0008-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0008-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0022-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0022-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0025-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0025-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0029-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0029-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0036-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0036-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0047-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0047-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0049-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/DJI_0049-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/04/Trifork-L4-boat-highres-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/04/Trifork-L4-boat-highres-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0307-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0307-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0311-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0311-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0313-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0313-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0315-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0315-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0323-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0323-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0326-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0326-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0378-HDR-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/09/DJI_0378-HDR-scaled.jpg"
+      }
+    ]
+  },
+  "events": {
+    "title": "Events",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7589-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7589-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7590-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7590-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7592-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7592-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7595-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7595-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7612-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7612-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7618-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7618-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7620-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7620-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7636-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7636-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7643-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7643-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7651-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7651-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7664-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7664-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7665-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7665-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7674-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7674-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7682-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7682-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7701-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7701-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7702-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7702-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7713-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7713-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7715-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7715-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7720-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7720-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7738-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7738-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7739-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7739-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7740-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7740-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7750-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7750-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7752-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7752-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7756-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7756-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7767-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/11/7N6A7767-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8110-kopi-3-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8110-kopi-3.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8172-kopi-2-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/233A8172-kopi-2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7573-kopi-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7573-kopi.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7591-kopi-2-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7591-kopi-2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7635-kopi-2-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7635-kopi-2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7636-kopi-2-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/7N6A7636-kopi-2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/Frame-15-kopi-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/Frame-15-kopi.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/12/Frame-2-537x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/12/Frame-2.jpg"
+      }
+    ]
+  },
+  "sponsorships": {
+    "title": "Sponsorships",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/07/14_05_230606_TOR_JOF_25040-1920x1280.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/07/14_05_230606_TOR_JOF_25040-scaled.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/07/14_06_230614_TOR_JOF_29695-1920x1280.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/07/14_06_230614_TOR_JOF_29695-scaled.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/07/14_07_230615_TOR_JOF_19402-1920x1280.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/07/14_07_230615_TOR_JOF_19402-scaled.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/07/Sille_Trifork-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/07/Sille_Trifork.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/07/Sille_Trifork_01-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/07/Sille_Trifork_01.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/07/Sille_Trifork_02-600x400.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/07/Sille_Trifork_02.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/01/image002-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/01/image002-scaled.jpg"
+      }
+    ]
+  },
+  "management": {
+    "title": "CEO and management",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26688-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26688-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26735-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26735-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26743-HR-AdobeRGB-1918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26743-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26966-HR-AdobeRGB-854x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26966-HR-AdobeRGB-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/Anne-Templeman-Jones-Board-Member-1569x1280.jpeg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/Anne-Templeman-Jones-Board-Member.jpeg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/Jorn-Larsen-2-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/Jorn-Larsen-2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/Jorn-Larsen-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/Jorn-Larsen.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2022/10/Jorn-Larsen-B_W-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2022/10/Jorn-Larsen-B_W.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2023/05/Erik-Theodor-Jakobsen-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2023/05/Erik-Theodor-Jakobsen.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/05/geeta_schmidt_1662115725-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/05/geeta_schmidt_1662115725.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/LarsStugemo_2024-600x400.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/LarsStugemo_2024.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/Screenshot-2026-04-28-at-15.48.21-1348x1280.png",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/Screenshot-2026-04-28-at-15.48.21.png"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/danny-lange-600x400.png",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/danny-lange.png"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u117-1776111415648-m5k5p3vno-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u117-1776111415648-m5k5p3vno-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u117-1776111420327-0xorwp9no-940x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u117-1776111420327-0xorwp9no-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u117-1776111469244-59y83l11b-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u117-1776111469244-59y83l11b-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u118-1776158557260-if4r6mo9u-992x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/04/g23-u118-1776158557260-if4r6mo9u.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/20260226-Charmaine-2-01-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/20260226-Charmaine-2-01.jpg"
+      }
+    ]
+  },
+  "apple-vision-pro": {
+    "title": "Apple Vision Pro",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Emilie_1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Emilie_1-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Emilie_2-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Emilie_2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Emilie_3_UI-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Emilie_3_UI.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Malthe_1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Malthe_1.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Oliver_1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Oliver_1.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Oliver_2-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Oliver_2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Peter_1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Peter_1.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Peter_2-1920x1249.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Peter_2.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Rasmus_1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Rasmus_1.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Rasmus_1_UI-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/02/LO_Rasmus_1_UI.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/03/Air-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/03/Air-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/03/Finance-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/03/Finance-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/03/Pic-2-2-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/03/Pic-2-2-scaled.jpg"
+      }
+    ]
+  },
+  "fintech": {
+    "title": "Fintech",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-10-2-918x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-10-2-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-2-2-963x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-2-2-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-21-1-853x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-21-1-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-28-1052x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-28.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-29-807x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-29.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-4-2-926x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-4-2-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-5-2-868x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-5-2-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-7-2-1016x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2024/10/untitled-7-2-scaled.jpg"
+      }
+    ]
+  },
+  "tiris-messenger": {
+    "title": "Tiris Messenger",
+    "photos": [
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-1-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-1-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-10-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-10-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-12-1904x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-12-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-13-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-13-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-14-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-14-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-15-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-15-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-16-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-16-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-17-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-17-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-18-982x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-18-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-19-891x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-19-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-2-1898x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-2-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-20-912x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-20-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-21-1839x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-21-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-22-1839x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-22-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-23-1839x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-23-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-3-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-3-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-4-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-4-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-5-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-5-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-6-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-6-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-7-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-7-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-8-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-8-scaled.jpg"
+      },
+      {
+        "web": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-9-1920x1280.jpg",
+        "full": "https://brand.trifork.com/wp-content/uploads/2026/10/Tiris-9-scaled.jpg"
+      }
+    ]
+  }
+}

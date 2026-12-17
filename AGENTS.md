@@ -7,6 +7,7 @@ MCP server that serves Trifork marketing context (brand, tone of voice) to AI ag
 - `server/` — the Bun/TypeScript MCP server. The only code CI builds and tests. Read `server/ARCHITECTURE.md` before adding tools.
 - `infrastructure/` — Terraform for Azure Container Apps (`environments/prod` + `modules/`).
 - `claude-design-reference-project/` — imported Trifork design system (HTML/CSS/JSX, brand rules in `README.md`, `SKILL.md`). Reference material for writing tool content; not built, linted, or deployed.
+- `docs/ambiguities.md` — resolved brand decisions (palette, weights, logos, overlays, etc.) where sources conflict. Check it before changing brand values or tool content.
 
 ## Server commands
 

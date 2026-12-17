@@ -1,0 +1,82 @@
+{
+  "spacing": {
+    "unit": 8,
+    "scale": [4, 8, 16, 24, 32, 48, 64, 80, 120, 160]
+  },
+  "radius": {
+    "sm": {
+      "value": 8,
+      "use": "Small badges and icon backings."
+    },
+    "md": {
+      "value": 12,
+      "use": "Elements up to 199 px wide."
+    },
+    "lg": {
+      "value": 24,
+      "use": "Elements 200 px wide or more, including photos."
+    },
+    "xl": {
+      "value": 32,
+      "use": "Large hero panels and full-width containers."
+    },
+    "pill": {
+      "value": 999,
+      "use": "Buttons and tags only."
+    }
+  },
+  "slide": {
+    "width": 1920,
+    "height": 1080,
+    "margin": 80,
+    "columns": 12,
+    "gutter": 32,
+    "titleGap": 32,
+    "label": "Top-left, at the 80 px margin.",
+    "pageNumber": "Bottom-left, at the 80 px margin.",
+    "logo": "Bottom-right, at the 80 px margin, about 19 px high (1% of the slide width)."
+  },
+  "social": {
+    "formats": [
+      {
+        "name": "square",
+        "ratio": "1:1",
+        "width": 1200,
+        "height": 1200,
+        "padding": 96,
+        "use": "Feed default; works in carousels."
+      },
+      {
+        "name": "portrait",
+        "ratio": "4:5",
+        "width": 1200,
+        "height": 1500,
+        "padding": 96,
+        "use": "Maximum height in the feed."
+      },
+      {
+        "name": "landscape",
+        "ratio": "1.91:1",
+        "width": 1200,
+        "height": 627,
+        "padding": 64,
+        "use": "Link previews, articles and event headers."
+      },
+      {
+        "name": "story",
+        "ratio": "9:16",
+        "width": 1080,
+        "height": 1920,
+        "padding": 96,
+        "use": "Stories and reels."
+      }
+    ]
+  },
+  "rules": [
+    "All spacing is a multiple of 8 px. Use 48–80 px between blocks on slides and 8–24 px inside components.",
+    "Slides are 1920 × 1080 with an 80 px margin on every side, for content, labels and footer alike.",
+    "Content sits on a 12-column grid with 32 px gutters.",
+    "Multi-column rows never share a separator line across their tops.",
+    "Photos sit in containers with 24 px corners, or bleed full-slide under a flat overlay."
+  ]
+}

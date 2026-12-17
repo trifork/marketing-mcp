@@ -1,0 +1,51 @@
+import type { McpServer } from "@modelcontextprotocol/server";
+import { z } from "zod";
+import photos from "./photos.json";
+
+type Category = keyof typeof photos;
+
+const categories = Object.keys(photos) as [Category, ...Category[]];
+
+const rules = `# Trifork imagery
+
+Use only real Trifork photography from brand.trifork.com: Trifork people, offices, events and engagements.
+
+## Rules
+
+- No stock photos of strangers, and no handshake clichés.
+- Photos sit in containers with 24 px corners, or bleed full-slide.
+- Text on a photo needs a flat ink 950 overlay: \`rgba(44, 58, 66, 0.9)\` on slides and \`rgba(44, 58, 66, 0.66)\` on social posts. No gradients, no other tints.
+- Use the web size in HTML and slides; use the full size only for print.
+- Don't stretch, recolour or filter photos.`;
+
+function categoryList(category: Category): string {
+  const { title, photos: list } = photos[category];
+  const rows = list.map((p, i) => `| ${i + 1} | ${p.web} | ${p.full} |`);
+  return `## ${title} (\`${category}\`)\n\n| # | Web size | Full size |\n| - | -------- | --------- |\n${rows.join("\n")}`;
+}
+
+const overview = `${rules}
+
+## Categories
+
+Call this tool with \`category\` to get the photo links.
+
+${categories.map((c) => `- \`${c}\`: ${photos[c].title}, ${photos[c].photos.length} photos`).join("\n")}`;
+
+export function registerImagery(server: McpServer) {
+  server.registerTool(
+    "get_trifork_imagery",
+    {
+      title: "Trifork Imagery",
+      description:
+        "Trifork photography rules and links to approved photos on brand.trifork.com, by category. Use when choosing photos for Trifork slides, pages or posts.",
+      inputSchema: z.object({
+        category: z.enum(categories).optional().describe("Photo category. Omit to list the categories."),
+      }),
+      annotations: { readOnlyHint: true, openWorldHint: false },
+    },
+    async ({ category }) => ({
+      content: [{ type: "text", text: category ? `${rules}\n\n${categoryList(category)}` : overview }],
+    }),
+  );
+}

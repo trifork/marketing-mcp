@@ -1,0 +1,86 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+.slide {
+  position: relative;
+  width: 1920px;
+  height: 1080px;
+  overflow: hidden;
+  background: {{color.blue.100}};
+  color: {{color.ink.950}};
+  font-family: {{font.stack}};
+  --rule: {{role.rule-light}};
+}
+.slide.is-dark {
+  background: {{color.ink.950}};
+  color: {{color.white}};
+  --rule: {{role.rule-dark}};
+}
+.content {
+  position: absolute;
+  inset: {{slide.margin}} {{slide.margin}} 160px;
+  display: flex;
+  flex-direction: column;
+}
+.label {
+  font: 600 14px/1 {{font.stack}};
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: {{color.orange.500}};
+  margin-bottom: 64px;
+}
+.title {
+  font: 400 80px/1.05 {{font.stack}};
+  letter-spacing: -0.02em;
+  margin: 0 0 48px;
+  max-width: 1500px;
+  text-wrap: balance;
+}
+.lede {
+  font: 400 28px/1.4 {{font.stack}};
+  margin: 0 0 48px;
+  max-width: 1200px;
+}
+.foot {
+  position: absolute;
+  left: {{slide.margin}};
+  bottom: {{slide.margin}};
+  display: flex;
+  gap: 32px;
+  font: 400 16px/24px {{font.stack}};
+}
+.foot .deck {
+  color: {{color.ink.800}};
+}
+.is-dark .foot .deck {
+  color: rgba(255, 255, 255, 0.7);
+}
+.logo {
+  position: absolute;
+  right: {{slide.margin}};
+  bottom: {{slide.margin}};
+  height: 19px;
+}
+.logo svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+.photo-bg {
+  position: absolute;
+  inset: 0;
+}
+.photo-bg img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-bg::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: {{role.overlay-slide}};
+}

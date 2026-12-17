@@ -1,0 +1,54 @@
+<style>
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+  }
+  .card {
+    padding: 32px;
+    border-radius: {{radius.lg}};
+    background: {{role.card-light}};
+  }
+  .card h3 {
+    font: 500 28px/1.25 {{font.stack}};
+    margin: 0 0 12px;
+  }
+  .card p {
+    font: 400 24px/1.5 {{font.stack}};
+    margin: 0;
+  }
+</style>
+<div class="slide">
+  <div class="content">
+    <div class="label">Capabilities</div>
+    <h2 class="title">What we bring.</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>Software craftsmanship</h3>
+        <p>Teams that own systems through their full lifecycle.</p>
+      </div>
+      <div class="card">
+        <h3>Applied AI</h3>
+        <p>Models in production, measured against business outcomes.</p>
+      </div>
+      <div class="card">
+        <h3>Fintech</h3>
+        <p>Regulated payments and settlement platforms.</p>
+      </div>
+      <div class="card">
+        <h3>Smart buildings</h3>
+        <p>Building management for hospitals and public estates.</p>
+      </div>
+      <div class="card">
+        <h3>Trifork Labs</h3>
+        <p>Ventures we co-build with our partners.</p>
+      </div>
+      <div class="card">
+        <h3>Platform engineering</h3>
+        <p>Developer platforms for regulated organisations.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>09</span><span class="deck">Capital markets, 2026</span></div>
+  <div class="logo">{{logo.positive}}</div>
+</div>
