@@ -14,6 +14,7 @@ Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextpr
 src/
 ├── index.ts         # HTTP entrypoint: /mcp, /health, /health/links; only wiring, no MCP logic
 ├── server.ts        # createServer(): server identity + registration of all tools
+├── telemetry.ts     # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
 ├── brand/           # brand values (colors, typography, layout JSON), Trifork logo SVGs, renderTemplate()
 ├── health/          # brand.trifork.com link extraction and checking for /health/links
 └── tools/           # one folder per tool

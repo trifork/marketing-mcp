@@ -1,6 +1,9 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
 import { createLinkChecker, extractBrandLinks } from "./health/links";
 import { createServer } from "./server";
+import { startTelemetry } from "./telemetry";
+
+const shutdownTelemetry = startTelemetry();
 
 const PORT = 8809;
 
@@ -31,3 +34,12 @@ const server = Bun.serve({
 });
 
 console.log(`Trifork Marketing MCP listening on ${server.url}mcp`);
+
+process.once("SIGTERM", async () => {
+  try {
+    await server.stop();
+    await Promise.race([shutdownTelemetry(), Bun.sleep(5_000)]);
+  } finally {
+    process.exit(0);
+  }
+});

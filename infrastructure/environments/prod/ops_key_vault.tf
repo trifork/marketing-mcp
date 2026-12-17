@@ -35,6 +35,17 @@ module "secret_ghcr_token" {
 }
 
 # ---------------------------------------------------------------------------
+# Secrets: from other resources
+# ---------------------------------------------------------------------------
+
+resource "azurerm_key_vault_secret" "app_insights_connection_string" {
+  name         = "app-insights-connection-string"
+  value        = module.container_app_environment.app_insights_connection_string
+  key_vault_id = azurerm_key_vault.marketing.id
+  depends_on   = [azurerm_role_assignment.deployer_kv_admin]
+}
+
+# ---------------------------------------------------------------------------
 # Secrets: randomly generated
 # ---------------------------------------------------------------------------
 

@@ -25,7 +25,11 @@ locals {
     identity                  = "id-marketing-mcp-${local.environment}"
     key_vault                 = "kv-marketing-trifrk-${local.environment}" # Max 24 chars
     log_analytics             = "log-marketing-${local.environment}"
+    app_insights              = "appi-marketing-mcp-${local.environment}"
+    action_group              = "ag-marketing-mcp-${local.environment}"
   }
+
+  alert_email = "mki@trifork.com"
 
   version = "0.2.0"
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"

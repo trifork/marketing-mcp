@@ -8,6 +8,11 @@ variable "log_analytics_name" {
   type        = string
 }
 
+variable "app_insights_name" {
+  description = "Name for the Application Insights component."
+  type        = string
+}
+
 variable "resource_group_name" {
   description = "Azure resource group hosting the Container App Environment."
   type        = string

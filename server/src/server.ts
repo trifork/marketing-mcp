@@ -13,11 +13,14 @@ import { registerToneOfVoice } from "./tools/get-trifork-tone-of-voice";
 import { registerTypography } from "./tools/get-trifork-typography";
 
 export function createServer(): McpServer {
-  const server = new McpServer({
-    name: "trifork-marketing-mcp",
-    title: "Trifork Marketing MCP",
-    version: pkg.version,
-  });
+  const server = new McpServer(
+    {
+      name: "trifork-marketing-mcp",
+      title: "Trifork Marketing MCP",
+      version: pkg.version,
+    },
+    { openTelemetry: true },
+  );
 
   registerToneOfVoice(server);
   registerColors(server);

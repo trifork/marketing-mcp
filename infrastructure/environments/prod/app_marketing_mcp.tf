@@ -25,7 +25,7 @@ module "app_marketing_mcp" {
   }
 
   secrets_from_keyvault = {
-    # empty for now
+    APPLICATIONINSIGHTS_CONNECTION_STRING = azurerm_key_vault_secret.app_insights_connection_string.versionless_id
   }
 
   ingress = {

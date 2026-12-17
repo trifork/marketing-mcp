@@ -17,3 +17,14 @@ output "log_analytics_workspace_id" {
   description = "Log Analytics workspace backing the Container App Environment."
   value       = azurerm_log_analytics_workspace.this.id
 }
+
+output "app_insights_id" {
+  description = "Resource ID of the Application Insights component."
+  value       = azurerm_application_insights.this.id
+}
+
+output "app_insights_connection_string" {
+  description = "Connection string of the Application Insights component."
+  value       = azurerm_application_insights.this.connection_string
+  sensitive   = true
+}
