@@ -13,12 +13,7 @@ A post has four parts in fixed positions:
 
 ## Formats
 
-| Format    | Size        | Padding | Use                                        |
-| --------- | ----------- | ------- | ------------------------------------------ |
-| Square    | 1200 × 1200 | 96 px   | Feed default; works in carousels.          |
-| Portrait  | 1200 × 1500 | 96 px   | Maximum height in the feed.                |
-| Landscape | 1200 × 627  | 64 px   | Link previews, articles and event headers. |
-| Story     | 1080 × 1920 | 96 px   | Stories and reels.                         |
+{{social.formats}}
 
 ## Title sizes
 

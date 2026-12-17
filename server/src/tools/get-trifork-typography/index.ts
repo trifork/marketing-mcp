@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { typography, typographySchema } from "../../brand";
+import { toolIcons, typography, typographySchema } from "../../brand";
 
 const typographyMarkdown = `# Trifork typography
 
@@ -38,6 +38,7 @@ export function registerTypography(server: McpServer) {
       description:
         "Trifork's typeface (Poppins), allowed weights, type scale and capitalisation rules. Use before setting any text in Trifork-branded output.",
       outputSchema: typographySchema,
+      icons: toolIcons("paper edit"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: typographyMarkdown }], structuredContent: typography }),

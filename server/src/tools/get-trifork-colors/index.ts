@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { colors, colorsSchema } from "../../brand";
+import { colors, colorsSchema, toolIcons } from "../../brand";
 
 const steps = ["950", "900", "800", "700", "600", "500", "400", "300", "200", "100", "50"];
 const cell = (value: string | undefined) => (value ? `\`${value}\`` : "—");
@@ -36,6 +36,7 @@ export function registerColors(server: McpServer) {
       description:
         "Trifork's colour palette (blue, orange and ink scales), colour roles and usage rules. Use before choosing any colour for Trifork-branded output.",
       outputSchema: colorsSchema,
+      icons: toolIcons("pie chart"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: colorsMarkdown }], structuredContent: colors }),

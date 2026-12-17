@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { layout, layoutSchema } from "../../brand";
+import { layout, layoutSchema, socialFormatsTable, toolIcons } from "../../brand";
 
-const { slide, radius, spacing, social } = layout;
+const { slide, radius, spacing } = layout;
 
 const layoutMarkdown = `# Trifork layout
 
@@ -28,9 +28,7 @@ ${Object.entries(radius)
 
 ## Social post formats
 
-| Format | Ratio | Size | Padding | Use |
-| ------ | ----- | ---- | ------- | --- |
-${social.formats.map((f) => `| ${f.name} | ${f.ratio} | ${f.width} × ${f.height} px | ${f.padding} px | ${f.use} |`).join("\n")}
+${socialFormatsTable}
 
 ## Rules
 
@@ -45,6 +43,7 @@ export function registerLayout(server: McpServer) {
       description:
         "Trifork's spacing scale, grid, corner radii, slide canvas and social post formats. Use when laying out slides, pages or social posts.",
       outputSchema: layoutSchema,
+      icons: toolIcons("wireframe"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: layoutMarkdown }], structuredContent: layout }),

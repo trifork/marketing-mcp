@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { readLogo, triforkLogo } from "../../brand";
+import { colors, readLogo, toolIcons, triforkLogo } from "../../brand";
 
 type Variant = { label: string; svg: string };
 
@@ -84,7 +84,7 @@ Paste the SVG markup inline into HTML. Don't redraw, recolour, stretch or add ef
 ## Rules
 
 - Positive logo (black wordmark, orange dot) on light backgrounds; negative logo (white wordmark, orange dot) on ink 950, orange 500 and photos under the overlay.
-- The orange dot is always orange \`#FF6600\`.
+- The orange dot is always orange \`${colors.scales.orange["500"]}\`.
 - On slides, the logo sits bottom-right at the 80 px margin, about 19 px high (1% of the slide width).
 - Social posts don't need the logo by default; LinkedIn already shows the company avatar.
 
@@ -122,6 +122,7 @@ export function registerLogos(server: McpServer) {
           .optional()
           .describe("Group company whose SVG logos to return. Omit for the Trifork logos and the company list."),
       }),
+      icons: toolIcons("identity"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ company }) => ({ content: [{ type: "text", text: company ? companyMarkdown(company) : overview }] }),

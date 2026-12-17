@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { z } from "zod";
 import colorsJson from "./colors.json";
+import icons from "./icons.json";
 import layoutJson from "./layout.json";
 import typographyJson from "./typography.json";
 
@@ -81,6 +82,19 @@ export const triforkLogo = {
   negative: readLogo("trifork-negative.svg"),
 };
 
+/** MCP tool icons for an official Trifork icon: ink on light themes, white on dark themes. */
+export function toolIcons(name: string) {
+  const find = (variant: keyof typeof icons) => {
+    const found = icons[variant].find((icon) => icon.name === name);
+    if (!found) throw new Error(`Unknown Trifork icon: ${name}`);
+    return found.url;
+  };
+  return [
+    { src: find("dark"), mimeType: "image/svg+xml", theme: "light" as const },
+    { src: find("light"), mimeType: "image/svg+xml", theme: "dark" as const },
+  ];
+}
+
 export const role = (name: string) => {
   const found = colors.roles.find((r) => r.name === name);
   if (!found) throw new Error(`Unknown colour role: ${name}`);
@@ -93,6 +107,10 @@ const samplePhotos = {
   people:
     "https://brand.trifork.com/wp-content/uploads/2022/10/180629-Trifork-L4-Copenhagen-26688-HR-AdobeRGB-1918x1280.jpg",
 };
+
+export const socialFormatsTable = `| Format | Ratio | Size | Padding | Use |
+| ------ | ----- | ---- | ------- | --- |
+${layout.social.formats.map((f) => `| ${f.name} | ${f.ratio} | ${f.width} × ${f.height} px | ${f.padding} px | ${f.use} |`).join("\n")}`;
 
 const templateVars: Record<string, string> = {
   ...Object.fromEntries(
@@ -109,6 +127,7 @@ const templateVars: Record<string, string> = {
   "logo.positive": triforkLogo.positive,
   "logo.negative": triforkLogo.negative,
   ...Object.fromEntries(Object.entries(samplePhotos).map(([name, url]) => [`photo.${name}`, url])),
+  "social.formats": socialFormatsTable,
 };
 
 /** Replaces every `{{key}}` with a brand value; throws on unknown keys so templates can't ship unresolved. */

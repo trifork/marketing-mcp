@@ -12,10 +12,11 @@ Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextpr
 
 ```
 src/
-├── index.ts         # HTTP entrypoint: /mcp, /health, /health/links; only wiring, no MCP logic
+├── index.ts         # HTTP entrypoint: /mcp, /health, /health/links, gallery at / and /tools/:name; only wiring
 ├── server.ts        # createServer(): server identity + registration of all tools
 ├── telemetry.ts     # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
-├── brand/           # brand values (colors, typography, layout JSON), Trifork logo SVGs, renderTemplate()
+├── brand/           # brand values (colors, typography, layout JSON), Trifork logo SVGs, renderTemplate(), tokens CSS
+├── gallery/         # browser view of every tool's output, rendered through an in-memory MCP client
 ├── health/          # brand.trifork.com link extraction and checking for /health/links
 └── tools/           # one folder per tool
     └── get-trifork-tone-of-voice/
@@ -25,12 +26,15 @@ src/
 
 `server.ts` is the single place that lists the server's capabilities. Each tool exports a `register*(server)` function, and `createServer()` calls it.
 
-Brand values live once in `src/brand/*.json`. Tool content that repeats a value (HTML snippets, slide templates) uses `{{key}}` placeholders, filled by `loadTemplate()` at startup; an unknown key throws. Tool content is hardcoded with literal brand.trifork.com URLs, which `/health/links` finds by scanning `src/brand` and `src/tools`.
+Brand values live once in `src/brand/*.json`. Tool content that repeats a value (HTML snippets, slide templates) uses `{{key}}` placeholders, filled by `loadTemplate()` at startup; an unknown key throws. A test fails on literal brand colours in `src/tools`. Tool content is hardcoded with literal brand.trifork.com URLs, which `/health/links` finds by scanning `src/brand` and `src/tools`.
+
+The gallery calls every tool like an agent would (one call per enum value) and renders the Markdown: `html` blocks become live previews, `svg` blocks and image links become thumbnails, colour values get swatches. New tools appear there automatically.
 
 ## Adding a tool
 
 ```ts
 import type { McpServer } from "@modelcontextprotocol/server";
+import { toolIcons } from "../../brand";
 import content from "./get-trifork-tone-of-voice.md" with { type: "text" };
 
 export function registerToneOfVoice(server: McpServer) {
@@ -39,6 +43,7 @@ export function registerToneOfVoice(server: McpServer) {
     {
       title: "Trifork Tone of Voice",
       description: "Trifork's tone of voice guidelines. Use before writing or reviewing any text on behalf of Trifork.",
+      icons: toolIcons("talk"), // name from src/brand/icons.json; also the gallery card picture when output has none
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async () => ({ content: [{ type: "text", text: content }] }),

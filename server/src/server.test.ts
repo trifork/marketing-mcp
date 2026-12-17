@@ -2,6 +2,7 @@ import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import pkg from "../package.json";
 import { createServer } from "./server";
+import { argumentSets } from "./tool-calls";
 
 const expectedTools = [
   "get_trifork_tone_of_voice",
@@ -43,19 +44,6 @@ describe("createServer", () => {
   });
 });
 
-type EnumProperty = { enum?: string[] };
-
-/** One call without arguments, plus one call per enum value of each optional argument. */
-async function argumentSets(name: string): Promise<Record<string, string>[]> {
-  const { tools } = await client.listTools();
-  const tool = tools.find((t) => t.name === name);
-  const properties = (tool?.inputSchema.properties ?? {}) as Record<string, EnumProperty>;
-  return [
-    {},
-    ...Object.entries(properties).flatMap(([key, prop]) => (prop.enum ?? []).map((value) => ({ [key]: value }))),
-  ];
-}
-
 describe.each(expectedTools)("%s", (name) => {
   it("is read-only", async () => {
     const { tools } = await client.listTools();
@@ -63,7 +51,7 @@ describe.each(expectedTools)("%s", (name) => {
   });
 
   it("returns non-empty text with every template placeholder resolved", async () => {
-    for (const args of await argumentSets(name)) {
+    for (const args of await argumentSets(client, name)) {
       const result = await client.callTool({ name, arguments: args });
       const [first] = result.content as { type: string; text: string }[];
 

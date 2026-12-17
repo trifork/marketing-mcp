@@ -1,11 +1,12 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import icons from "./icons.json";
+import { colors, toolIcons } from "../../brand";
+import icons from "../../brand/icons.json";
 
 type Variant = keyof typeof icons;
 
 const variantNotes: Record<Variant, string> = {
-  dark: "Dark icons (ink 950 `#2C3A42`), for light backgrounds.",
+  dark: `Dark icons (ink 950 \`${colors.scales.ink["950"]}\`), for light backgrounds.`,
   light: "Light icons (white), for dark backgrounds.",
 };
 
@@ -27,7 +28,7 @@ You may mix icons from both styles in one design.
 
 ## Rules
 
-- Ink 950 (\`#2C3A42\`) on light backgrounds, white on dark backgrounds. Never orange, never another colour.
+- Ink 950 (\`${colors.scales.ink["950"]}\`) on light backgrounds, white on dark backgrounds. Never orange, never another colour.
 - One icon per idea, used to signpost a section. Never as decoration, and never next to emoji.
 - Sizes: 64–96 px on slides, 32 px in tables, 24 px in inline UI. Below 24 px, use text instead.
 - Pair an icon with a short label or a sentence-case title, not both.
@@ -48,6 +49,7 @@ export function registerIcons(server: McpServer) {
             "dark: ink 950 icons for light backgrounds; light: white icons for dark backgrounds. Omit for both.",
           ),
       }),
+      icons: toolIcons("cards"),
       annotations: { readOnlyHint: true, openWorldHint: false },
     },
     async ({ variant }) => {

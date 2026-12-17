@@ -140,7 +140,7 @@ Big numbers in Regular, ink 950. Orange only for one hero number per page or sli
 
 ## Cards
 
-60% white cards on blue 100 backgrounds, with 24 px corners. On ink 950 backgrounds, use `rgba(0, 0, 0, 0.1)` and white text.
+60% white cards on blue 100 backgrounds, with 24 px corners. On ink 950 backgrounds, use `{{role.card-dark}}` and white text.
 
 ```html
 <style>
