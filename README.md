@@ -2,6 +2,8 @@
 
 MCP server that gives AI agents Trifork marketing context: brand colors, typography, logos, imagery, layout, tone of voice, and more.
 
+Any questions should be addressed to Malthe Kringelbach Iversen on: mki@trifork.com
+
 ## Run locally
 
 Requires [Bun](https://bun.sh).
