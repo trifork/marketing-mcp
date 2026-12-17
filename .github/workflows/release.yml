@@ -2,8 +2,16 @@ name: CI and Release
 
 on:
   pull_request:
+    paths:
+      - "server/**"
+      - ".github/workflows/release.yml"
+      - ".github/actions/**"
   push:
     branches: [main]
+    paths:
+      - "server/**"
+      - ".github/workflows/release.yml"
+      - ".github/actions/**"
 
 concurrency:
   group: release
