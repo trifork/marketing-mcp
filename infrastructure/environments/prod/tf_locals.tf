@@ -31,6 +31,6 @@ locals {
 
   alert_email = "mki@trifork.com"
 
-  version = "0.2.0"
+  version = "0.2.3"
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"
 }
