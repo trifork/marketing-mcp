@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { colors, colorsSchema, toolIcons } from "../../brand";
+import { colors, colorsSchema, toolIcons } from "@/brand";
 
 const steps = ["950", "900", "800", "700", "600", "500", "400", "300", "200", "100", "50"];
 const cell = (value: string | undefined) => (value ? `\`${value}\`` : "—");

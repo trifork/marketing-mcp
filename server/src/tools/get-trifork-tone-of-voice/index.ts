@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { toolIcons } from "../../brand";
+import { toolIcons } from "@/brand";
 import content from "./get-trifork-tone-of-voice.md" with { type: "text" };
 
 export function registerToneOfVoice(server: McpServer) {

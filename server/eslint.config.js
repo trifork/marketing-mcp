@@ -59,6 +59,17 @@ export default tseslint.config(
       "unicorn/filename-case": ["error", { case: "kebabCase" }],
       "local/tool-name-matches-folder": "error",
       "no-restricted-syntax": ["error", ...toolRules],
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              regex: String.raw`^\.\./(?!(\.\./)*package\.json$)`,
+              message: "Use the @/ alias instead of parent imports.",
+            },
+          ],
+        },
+      ],
     },
   },
   {

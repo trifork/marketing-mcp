@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { toolIcons, typography, typographySchema } from "../../brand";
+import { toolIcons, typography, typographySchema } from "@/brand";
 
 const typographyMarkdown = `# Trifork typography
 

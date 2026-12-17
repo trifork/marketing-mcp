@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { loadTemplate, renderTemplate, toolIcons } from "../../brand";
-import { htmlDocument } from "../../brand/html-document";
+import { loadTemplate, renderTemplate, toolIcons } from "@/brand";
+import { htmlDocument } from "@/brand/html-document";
 
 const layouts = {
   cover: "Light cover: label, large title and lede.",

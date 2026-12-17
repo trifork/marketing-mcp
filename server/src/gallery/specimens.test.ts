@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { colors, layout, typography } from "../brand";
+import { colors, layout, typography } from "@/brand";
 import { renderSpecimen } from "./specimens";
 
 describe("renderSpecimen", () => {

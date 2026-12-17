@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { loadTemplate, toolIcons } from "../../brand";
+import { loadTemplate, toolIcons } from "@/brand";
 
 const content = loadTemplate(new URL("./get-trifork-social-post-guidelines.md", import.meta.url));
 

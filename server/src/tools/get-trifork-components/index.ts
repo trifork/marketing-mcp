@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { loadTemplate, toolIcons } from "../../brand";
+import { loadTemplate, toolIcons } from "@/brand";
 
 const content = loadTemplate(new URL("./get-trifork-components.md", import.meta.url));
 

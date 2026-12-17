@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { colors, readLogo, toolIcons, triforkLogo } from "../../brand";
+import { colors, readLogo, toolIcons, triforkLogo } from "@/brand";
 
 type Variant = { label: string; svg: string };
 

@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import { colorsSchema, layoutSchema, typographySchema } from "../brand";
+import { colorsSchema, layoutSchema, typographySchema } from "@/brand";
 
 type Colors = z.infer<typeof colorsSchema>;
 type Typography = z.infer<typeof typographySchema>;

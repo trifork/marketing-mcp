@@ -1,6 +1,6 @@
-import { triforkLogo } from "../brand";
-import { htmlDocument } from "../brand/html-document";
-import { tokenRules } from "../brand/tokens-css";
+import { triforkLogo } from "@/brand";
+import { htmlDocument } from "@/brand/html-document";
+import { tokenRules } from "@/brand/tokens-css";
 import { previewScript } from "./render-markdown";
 import { specimenCss } from "./specimens";
 

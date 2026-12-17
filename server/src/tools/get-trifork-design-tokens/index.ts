@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { toolIcons } from "../../brand";
-import { tokensCss } from "../../brand/tokens-css";
+import { toolIcons } from "@/brand";
+import { tokensCss } from "@/brand/tokens-css";
 
 const tokensMarkdown = `# Trifork design tokens
 

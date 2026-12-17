@@ -8,7 +8,7 @@ RUN bun install --frozen-lockfile --production
 FROM base AS release
 ENV NODE_ENV=production
 COPY --from=install /usr/src/app/node_modules node_modules
-COPY package.json .
+COPY package.json tsconfig.json ./
 COPY src ./src
 
 USER bun

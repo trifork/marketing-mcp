@@ -1,5 +1,5 @@
 import type { McpServer } from "@modelcontextprotocol/server";
-import { layout, layoutSchema, socialFormatsTable, toolIcons } from "../../brand";
+import { layout, layoutSchema, socialFormatsTable, toolIcons } from "@/brand";
 
 const { slide, radius, spacing } = layout;
 

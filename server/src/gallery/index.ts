@@ -1,7 +1,7 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import pkg from "../../package.json";
-import { createServer } from "../server";
-import { argumentSets } from "../tool-calls";
+import { createServer } from "@/server";
+import { argumentSets } from "@/tool-calls";
 import { indexPage, toolPage } from "./pages";
 import { firstVisual, renderMarkdown } from "./render-markdown";
 import { renderSpecimen } from "./specimens";

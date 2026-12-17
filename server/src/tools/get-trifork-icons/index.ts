@@ -1,7 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { colors, toolIcons } from "../../brand";
-import icons from "../../brand/icons.json";
+import { colors, toolIcons } from "@/brand";
+import icons from "@/brand/icons.json";
 
 type Variant = keyof typeof icons;
 

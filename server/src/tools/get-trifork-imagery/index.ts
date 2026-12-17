@@ -1,6 +1,6 @@
 import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { role, toolIcons } from "../../brand";
+import { role, toolIcons } from "@/brand";
 import photos from "./photos.json";
 
 type Category = keyof typeof photos;

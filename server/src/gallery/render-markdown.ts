@@ -1,5 +1,5 @@
-import { htmlDocument } from "../brand/html-document";
-import { tokenRules } from "../brand/tokens-css";
+import { htmlDocument } from "@/brand/html-document";
+import { tokenRules } from "@/brand/tokens-css";
 
 const entities: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&amp;": "&" };
 const decode = (html: string) => html.replaceAll(/&(?:lt|gt|quot|#39|amp);/g, (entity) => entities[entity] ?? entity);
