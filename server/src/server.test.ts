@@ -45,12 +45,6 @@ describe("createServer", () => {
 
 type EnumProperty = { enum?: string[] };
 
-it("accepts group company names in any case", async () => {
-  const result = await client.callTool({ name: "get_trifork_logos", arguments: { company: "Netic" } });
-  expect(result.isError).toBeFalsy();
-  expect(JSON.stringify(result.content)).toContain("# Netic logo");
-});
-
 /** One call without arguments, plus one call per enum value of each optional argument. */
 async function argumentSets(name: string): Promise<Record<string, string>[]> {
   const { tools } = await client.listTools();

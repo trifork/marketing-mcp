@@ -118,7 +118,7 @@ export function registerLogos(server: McpServer) {
         "Trifork logos as inline SVG with usage rules, plus group company logos. Use when placing a Trifork or group company logo in HTML, slides or documents.",
       inputSchema: z.object({
         company: z
-          .preprocess((value) => (typeof value === "string" ? value.toLowerCase() : value), z.enum(companyIds))
+          .enum(companyIds)
           .optional()
           .describe("Group company whose SVG logos to return. Omit for the Trifork logos and the company list."),
       }),
