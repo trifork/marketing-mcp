@@ -27,6 +27,6 @@ locals {
     log_analytics             = "log-marketing-${local.environment}"
   }
 
-  version = "latest" # WARNING - TODO: Hardcode version later
+  version = "0.2.0"
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"
 }
