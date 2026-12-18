@@ -361,7 +361,7 @@
         "50c95f2",
         "153cc3e"
       ],
-      "harnessReview": "pending",
+      "harnessReview": "done",
       "evidence": "DB-backed MCP dump identical to af4d356 (fresh and existing DB, unrelated cwd, Docker); 503 then exit after 120 s; no idle sessions; verify green with DB down (122 tests). See progress.md."
     },
     {
@@ -371,32 +371,37 @@
       "dependencies": [
         "P2"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
+          "id": "P3.0",
+          "do": "Guardrail (cwd, caught in P1 and P2): add an ESLint rule in eslint.config.js that bans `process.cwd()`, `__dirname` and `import.meta.dirname` in non-test src files, so no runtime path can depend on the working directory.",
+          "status": "not-started"
+        },
+        {
           "id": "P3.1",
-          "do": "Auth middleware: decode the X-MS-CLIENT-PRINCIPAL (base64 JSON) into the user {id, name}. A fake principal only in the dev server, never in a production build. Missing or invalid principal in production returns 401.",
+          "do": "Auth middleware: `createMiddleware({ type: 'function' }).server(...)` reads X-MS-CLIENT-PRINCIPAL with getRequestHeader and decodes it (base64 JSON, Easy Auth format) with a pure, unit-tested parser into the user {id, name}. The fake principal (id `dev-fake-user`) exists only behind `import.meta.env.DEV`, so the production build tree-shakes it. Missing or invalid principal in production: setResponseStatus(401) and throw a generic error, with no parser details in the response.",
           "status": "not-started"
         },
         {
           "id": "P3.2",
-          "do": "Server functions getBrand and saveBrand (+ any read helper the UI needs), each `createServerFn({ method }).validator(schema).middleware([auth]).handler(({ data, context }) => service.x(...))`. Save returns the saved brand + warnings, or field-path errors.",
+          "do": "Server functions getBrand and saveBrand (+ any read helper the UI needs), each `createServerFn({ method }).validator(schema).middleware([auth]).handler(({ data, context }) => service.x(...))` (the installed @tanstack/react-start uses `.validator`, not `.inputValidator`). saveBrand's zod validator checks only the envelope (e.g. `{ brand: z.unknown() }`), so brand rule failures come back from service.save as field-path errors (validateBrand) instead of a thrown validation error. Save returns the saved brand + warnings, or field-path errors. Handlers must use the same BrandService and cache the boot plugin built: put the service on globalThis next to brandCache in src/runtime.server.ts (separate bundles; see progress.md Decisions). Before boot has filled the cache, getBrand/saveBrand fail with a generic 503-style error. /mcp and /health still never query the DB.",
           "status": "not-started"
         },
         {
           "id": "P3.3",
-          "do": "Audit: pure diff(old, new) → changed paths with old → new; an audit sink port in the service. The App Insights sink logs a structured event (user, timestamp, changes); the dev sink logs to the console.",
+          "do": "Audit: pure diff(old, new) → changed paths with old → new (old = the cached brand at save time). Long strings (SVG, HTML, CSS, markdown) are summarised (e.g. length + hash), never logged whole. service.save(input, user) emits exactly one `brand.saved` event after a successful persist, on the existing AuditSink port (src/service/ports.ts; boot already emits `brand.upgraded`). The App Insights sink logs a structured event (user, timestamp, changes) via the existing setup in src/telemetry.server.ts; without APPLICATIONINSIGHTS_CONNECTION_STRING the console sink is used. The boot plugin picks the sink.",
           "status": "not-started"
         },
         {
           "id": "P3.4",
-          "do": "Link warnings: check only URLs that the save added or changed, reusing checkLinks, time-bounded. Failures become warnings, never errors. Literal-value warnings are also available as a pure domain function for live UI hints.",
+          "do": "Link warnings: check only brand.trifork.com URLs that the save added or changed (pure selection over extractBrandLinks of old vs new, then createLinkChecker from src/health/links.server.ts), time-bounded. Failures become warnings, never errors, merged into the warnings save returns. Literal-value warnings (literalWarnings in src/service/brand-rules.ts) are also available as a pure, browser-safe function for live UI hints (move into src/domain if the UI must import it).",
           "status": "not-started"
         },
         {
           "id": "P3.5",
-          "do": "Update ARCHITECTURE.md (endpoints, auth, audit).",
+          "do": "Update ARCHITECTURE.md (endpoints and the /_serverFn/ prefix, auth, audit, which paths touch the DB) and the 'Until P3' comment on consoleAuditSink in src/service/ports.ts.",
           "status": "not-started"
         }
       ],
@@ -414,17 +419,22 @@
         "history, undo"
       ],
       "verification": [
-        "cd apps/marketing-mcp && bun run db:up && bun run verify"
+        "cd apps/marketing-mcp && bun run db:up && bun run verify",
+        "cd apps/marketing-mcp && ! grep -rl dev-fake-user .output"
       ],
       "reviewFocus": [
         "Security: the fake principal can't be enabled in production; the principal header is never trusted on excluded paths; errors don't leak internals.",
+        "One service instance: server functions and the boot plugin share BrandService and the cache via globalThis; a save must reach the cache /mcp reads.",
+        "saveBrand errors are field paths from validateBrand, not a thrown zod error from the server-function validator.",
         "Thin endpoints: no business rules in handlers or middleware.",
         "Audit event: structured (queryable in App Insights), contains old → new, and doesn't log the whole brand or any SVG blobs."
       ],
       "e2eScenarios": [
         "In `bun run dev`, open /admin with agent-browser and call saveBrand from the page (e.g. eval a dynamic import of the server-function module in Vite dev) to change orange 500. Then fetch get_trifork_colors over /mcp: it shows the new value. Check the console audit line. Restore the value. If this isn't practical, report it and don't add debug endpoints or UI.",
         "Production build + compose DB: curl the server-function endpoint without a header → 401; with a hand-made base64 principal → accepted.",
-        "Save a brand with a broken changed brand.trifork.com URL: the save succeeds and the warning names the URL."
+        "Save a brand with a broken changed brand.trifork.com URL: the save succeeds and the warning names the URL.",
+        "Save while the DB container is stopped: the call fails with a generic error, /mcp output is unchanged, and no audit event is logged.",
+        "Run every production-build scenario from an unrelated cwd (/tmp/opencode/e2e-P3/), with the env vars from the `start` script and `bun run <app>/.output/server/index.mjs`."
       ],
       "reviews": {
         "general": {

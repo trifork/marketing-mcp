@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Session start: install, start the local DB once it exists (P2+), run the verify gate.
+# Session start: install, start the local DB, run the verify gate.
 # Agent permissions ask before running *.sh; inside a session, run `bun run verify` directly.
 set -euo pipefail
 

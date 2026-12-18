@@ -77,10 +77,6 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 
 Out-of-scope findings, refactoring ideas and repeated mistakes go here. The harness review reads this section.
 
-- Rule and overview prose is still hardcoded in tool code (icons, imagery, logos, typography heading '(1920 × 1080 slide canvas)'). Admins must be able to edit rules, so it has to move into the brand before P4 (suggest P2 or P3, as long as output parity holds).
-- Role colours aren't checked against the palette in the schema; it only throws at render time. This is a save-time service rule in P2/P3.
-- Reviewer prompts need an explicit rule: access only files inside the repo; use Context7, not package sources elsewhere. A P1 review was blocked by permissions for reading outside paths.
 - P1 decisions accepted by the review: the lint guard covers src/domain, src/tools and UI *.tsx routes; the SPA shell is at /admin; the Bun idleTimeout is a global 90 s; tests use a ?raw preload shim; telemetry flush works through the Nitro shutdown hook but isn't proven with a real connection string.
-- init.sh still has a fallback to server/, which can be removed.
 - The P0 implementer committed P0.2–P0.5 as one commit, because the intermediate states didn't pass verify.
 - 

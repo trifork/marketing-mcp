@@ -55,7 +55,9 @@ Scenarios to run (at least these; add any the criteria need):
 
 Rules:
 - Don't edit, commit or delete repo files. Put any throwaway files under /tmp/opencode/e2e-<PHASE_ID>/. If you change DB data, restore it before you finish.
-- Local DB (from P2): `cd <APP_DIR> && bun run db:up`. Stop and start the container with `docker compose` from <APP_DIR>.
+- Start every built server from an unrelated cwd under /tmp/opencode/e2e-<PHASE_ID>/ (`bun run <absolute APP_DIR>/.output/server/index.mjs` with the env vars from the `start` script), never from <APP_DIR>; cwd bugs slipped past twice.
+- Restart any server left over from earlier runs (check port 8809 first), so you don't test a stale build.
+- Local DB: `cd <APP_DIR> && bun run db:up`. Stop and start the container with `docker compose` from <APP_DIR>.
 - Load the agent-browser skill for anything in a browser. Save screenshots to /tmp/opencode/e2e-<PHASE_ID>/.
 - To dump every MCP tool output (tools/list + one call per argument set) from a running server:
     cd <APP_DIR> && MCP_URL=http://localhost:8809/mcp MCP_OUT=/tmp/opencode/e2e-<PHASE_ID>/dump.json bun -e "$(cat /home/lasse/GitRepos/trifork/marketing-mcp/docs/harness/mcp-dump.ts)"

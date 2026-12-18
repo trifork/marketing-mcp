@@ -14,7 +14,7 @@ MCP server that gives AI agents Trifork marketing context (brand, tone of voice)
 
 1. Read `feature_list.json`. The active phase is the first one whose status isn't `done`. Then read `progress.md`, and `session-handoff.md` if it has content.
 2. Run `git log --oneline -10`.
-3. Run `./init.sh`: install, local DB (from P2), verify gate. If it fails, fix that before adding scope.
+3. Run `./init.sh`: install, local DB, verify gate. If it fails, fix that before adding scope.
 
 ## Commands
 
@@ -26,7 +26,7 @@ bun run verify        # the CI gate: typecheck, lint, format:check, bun test, bu
 bun test src/x.test.ts
 bun run format        # fixes format:check failures
 bun run dev           # http://localhost:8809/mcp; the repo opencode.json connects to it
-bun run db:up         # from P2: SQL Server in Docker (compose.yaml in the app folder)
+bun run db:up         # SQL Server in Docker (compose.yaml in the app folder); dev and start need it
 ```
 
 ## Working Rules
