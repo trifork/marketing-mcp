@@ -371,38 +371,38 @@
       "dependencies": [
         "P2"
       ],
-      "status": "in-progress",
+      "status": "done",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
           "id": "P3.0",
           "do": "Guardrail (cwd, caught in P1 and P2): add an ESLint rule in eslint.config.js that bans `process.cwd()`, `__dirname` and `import.meta.dirname` in non-test src files, so no runtime path can depend on the working directory.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P3.1",
           "do": "Auth middleware: `createMiddleware({ type: 'function' }).server(...)` reads X-MS-CLIENT-PRINCIPAL with getRequestHeader and decodes it (base64 JSON, Easy Auth format) with a pure, unit-tested parser into the user {id, name}. The fake principal (id `dev-fake-user`) exists only behind `import.meta.env.DEV`, so the production build tree-shakes it. Missing or invalid principal in production: setResponseStatus(401) and throw a generic error, with no parser details in the response.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P3.2",
           "do": "Server functions getBrand and saveBrand (+ any read helper the UI needs), each `createServerFn({ method }).validator(schema).middleware([auth]).handler(({ data, context }) => service.x(...))` (the installed @tanstack/react-start uses `.validator`, not `.inputValidator`). saveBrand's zod validator checks only the envelope (e.g. `{ brand: z.unknown() }`), so brand rule failures come back from service.save as field-path errors (validateBrand) instead of a thrown validation error. Save returns the saved brand + warnings, or field-path errors. Handlers must use the same BrandService and cache the boot plugin built: put the service on globalThis next to brandCache in src/runtime.server.ts (separate bundles; see progress.md Decisions). Before boot has filled the cache, getBrand/saveBrand fail with a generic 503-style error. /mcp and /health still never query the DB.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P3.3",
           "do": "Audit: pure diff(old, new) → changed paths with old → new (old = the cached brand at save time). Long strings (SVG, HTML, CSS, markdown) are summarised (e.g. length + hash), never logged whole. service.save(input, user) emits exactly one `brand.saved` event after a successful persist, on the existing AuditSink port (src/service/ports.ts; boot already emits `brand.upgraded`). The App Insights sink logs a structured event (user, timestamp, changes) via the existing setup in src/telemetry.server.ts; without APPLICATIONINSIGHTS_CONNECTION_STRING the console sink is used. The boot plugin picks the sink.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P3.4",
           "do": "Link warnings: check only brand.trifork.com URLs that the save added or changed (pure selection over extractBrandLinks of old vs new, then createLinkChecker from src/health/links.server.ts), time-bounded. Failures become warnings, never errors, merged into the warnings save returns. Literal-value warnings (literalWarnings in src/service/brand-rules.ts) are also available as a pure, browser-safe function for live UI hints (move into src/domain if the UI must import it).",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P3.5",
           "do": "Update ARCHITECTURE.md (endpoints and the /_serverFn/ prefix, auth, audit, which paths touch the DB) and the 'Until P3' comment on consoleAuditSink in src/service/ports.ts.",
-          "status": "not-started"
+          "status": "done"
         }
       ],
       "acceptance": [
@@ -438,17 +438,21 @@
       ],
       "reviews": {
         "general": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 2
         },
         "e2e": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 1
         }
       },
-      "commits": [],
+      "commits": [
+        "9729d3b",
+        "08aca6a",
+        "4ae2a7e"
+      ],
       "harnessReview": "pending",
-      "evidence": ""
+      "evidence": "Prod 401 without principal, saves update /mcp immediately with one audit custom event, invalid/DB-down saves change nothing, verify green (139 tests). See progress.md."
     },
     {
       "id": "P4",
