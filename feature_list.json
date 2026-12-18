@@ -574,38 +574,38 @@
       "dependencies": [
         "P4"
       ],
-      "status": "not-started",
+      "status": "done",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
           "id": "P5.1",
           "do": "Azure SQL server with Entra-only authentication and Entra admin = group marketing-mcp-admins (object ID 45bf3ea2-c4f2-4af2-90a7-75f11fc7c2e5, tenant local.azure.tenant_id), declared as locals in tf_locals.tf. Plus a free-offer serverless database (auto-pause, BillOverUsage). Network: public endpoint, 'Allow Azure services', and firewall rules for developer IPs (from a variable/local); no private endpoint. Free offer: look up the current azurerm_mssql_database docs with Context7 for use_free_limit / free_limit_exhaustion_behavior (BillOverUsage) and auto_pause_delay_in_minutes; if the pinned azurerm version lacks them, stop and ask the user (upgrade azurerm or azapi_update_resource) instead of dropping the free offer.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P5.2",
           "do": "Managed identity id-marketing-mcp-prod as a DB user with db_owner, created by a one-time SQL step that a marketing-mcp-admins member runs after the first apply (recommended over the mssql provider, see docs/harness/README.md). Written into the deploy runbook.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P5.3",
           "do": "Container App: DB env vars (server, database, MI client id), and a readiness probe on /health (503 until the brand is loaded; extend modules/container_app). No liveness probe on /health/links. Env vars must match src/db/connection.server.ts and telemetry.server.ts exactly: DB_SERVER (<server>.database.windows.net), DB_PORT 1433 or unset, DB_NAME, DB_AUTH=managed-identity, AZURE_CLIENT_ID (client id of id-marketing-mcp-prod), APPLICATIONINSIGHTS_CONNECTION_STRING; DB_TRUST_SERVER_CERTIFICATE unset; no DB_USER/DB_PASSWORD.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P5.4",
           "do": "Entra app registration + Easy Auth via azapi_resource Microsoft.App/containerApps/authConfigs: RedirectToLoginPage, excluded paths covering /mcp, /health and /health/links, assignment required. Any client secret goes into Key Vault the way ghcr-token does. Assign the /admin editors from the P5 input (individual users, or an editor group if the tenant has Entra ID P1/P2), or add it as a runbook step if the input isn't there yet. Easy Auth must forward X-MS-CLIENT-PRINCIPAL with the objectidentifier/oid claim and name_typ that src/service/principal.ts parses; check the authConfigs schema (globalValidation.excludedPaths, unauthenticatedClientAction) against current docs via Context7/Microsoft Learn.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P5.5",
           "do": "Alert on the database's free amount remaining → the existing action group.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P5.6",
           "do": "Final Dockerfile/CI review. Deploy runbook in infrastructure/AGENTS.md (apply order, one-time SQL, secrets to set, tf_locals version). The runbook includes the post-deploy check that the brand.saved custom event arrives in App Insights customEvents. The runbook separates who does what: the USER runs `terraform apply`, the one-time SQL, setting Key Vault secrets, the tf_locals.tf version bump and the post-deploy checks (App Insights customEvents brand.saved; first request after auto-pause recovers via the 40613 retry, error text recorded). The agent writes code + runbook, and runs `terraform plan` only after the user says yes, pasting its summary into progress.md.",
-          "status": "not-started"
+          "status": "done"
         }
       ],
       "acceptance": [
@@ -656,17 +656,31 @@
       ],
       "reviews": {
         "general": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 5
         },
         "e2e": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 3
         }
       },
-      "commits": [],
+      "commits": [
+        "68af2af",
+        "082c527",
+        "8bed4ed",
+        "309add1",
+        "6e853ac",
+        "539b01b",
+        "f192155",
+        "57cbb83",
+        "e594879",
+        "d61d385",
+        "2556af9",
+        "0fe08af",
+        "7d1057a"
+      ],
       "harnessReview": "pending",
-      "evidence": ""
+      "evidence": "fmt/validate green; prod plan 14 add, 1 change, 0 destroy (user OK, not applied); prod Docker image passes member/non-member/overage/unset/401/CSRF and save retry (short outage saves, >90 s → 503 unconfirmed); verify green (193 tests). Post-deploy checks pending (runbook). See progress.md."
     }
   ]
 }
