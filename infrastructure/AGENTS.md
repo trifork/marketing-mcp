@@ -33,6 +33,8 @@ The agent prepares code and this runbook. Every step below is run by the **user*
    ```
 
    The first revision with the DB env vars won't become ready until step 4 is done (boot can't load the brand); that's expected.
+
+   The deployer becomes owner of the app registration and its service principal; without the Application Administrator role, only owners can change them. Another person deploying later must be added as owner first (Entra admin center → App registrations → Owners).
 4. **One-time SQL** (first deploy only). A member of `marketing-mcp-admins`, from an allowed IP, connects with Entra auth to server `sql-marketing-mcp-prod.database.windows.net`, database `sqldb-marketing-mcp-prod` (not `master`), e.g. in the portal query editor or Azure Data Studio, and runs:
 
    ```sql

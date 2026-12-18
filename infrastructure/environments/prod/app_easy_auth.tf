@@ -11,6 +11,7 @@ resource "azuread_application" "admin" {
   display_name            = local.names.admin_app_registration
   sign_in_audience        = "AzureADMyOrg"
   group_membership_claims = ["SecurityGroup"] # the app checks the editors group in the ID token
+  owners                  = [data.azuread_client_config.current.object_id]
 
   web {
     redirect_uris = ["https://${local.app_fqdn}/.auth/login/aad/callback"]
@@ -35,6 +36,7 @@ resource "azuread_application" "admin" {
 resource "azuread_service_principal" "admin" {
   client_id                    = azuread_application.admin.client_id
   app_role_assignment_required = false
+  owners                       = [data.azuread_client_config.current.object_id]
 }
 
 # Re-applying after 23 months replaces the secret before its 2-year expiry
