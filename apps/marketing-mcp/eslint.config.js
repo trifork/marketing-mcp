@@ -144,8 +144,16 @@ export default tseslint.config(
     rules: { "local/no-cwd-paths": "error" },
   },
   {
-    // UI routes (*.tsx) ship to the browser; server routes (*.ts with server handlers) are stripped from the client bundle.
-    files: ["src/domain/**", "src/tools/**", "src/routes/**/*.tsx"],
+    // Everything here ships to the browser; server routes (*.ts with server handlers) are stripped from the client bundle.
+    files: [
+      "src/domain/**",
+      "src/tools/**",
+      "src/**/*.tsx",
+      "src/admin/**",
+      "src/components/**",
+      "src/lib/**",
+      "src/hooks/**",
+    ],
     ignores: ["**/*.test.ts"],
     rules: {
       "no-restricted-imports": [
@@ -153,7 +161,8 @@ export default tseslint.config(
         {
           paths: builtinModules.map((name) => ({
             name,
-            message: "src/domain, src/tools and UI routes must stay browser-safe.",
+            message:
+              "Browser code (src/domain, src/tools, src/admin, components, lib, hooks, *.tsx) must stay browser-safe.",
           })),
           patterns: [
             parentImports,
@@ -161,14 +170,18 @@ export default tseslint.config(
             {
               regex: String.raw`^(node:|bun$|bun:|@modelcontextprotocol/server|drizzle)|\.server(\.ts)?$|\.json$`,
               message:
-                "src/domain, src/tools and UI routes must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
+                "Browser code must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
             },
           ],
         },
       ],
       "no-restricted-globals": [
         "error",
-        { name: "Bun", message: "src/domain, src/tools and UI routes must stay browser-safe." },
+        {
+          name: "Bun",
+          message:
+            "Browser code (src/domain, src/tools, src/admin, components, lib, hooks, *.tsx) must stay browser-safe.",
+        },
       ],
     },
   },

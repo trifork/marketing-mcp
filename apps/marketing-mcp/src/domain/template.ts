@@ -1,6 +1,6 @@
 import { blockVars } from "./blocks";
 import type { Brand, PhotoCategory } from "./brand";
-import { paletteEntries, resolvedColors, slideChrome, socialFormatsTable } from "./values";
+import { paletteEntries, resolvedColors, slideChrome } from "./values";
 
 const px = (value: number) => `${value}px`;
 
@@ -9,23 +9,6 @@ const samplePhotos: Record<string, PhotoCategory> = {
   building: "buildings",
   people: "management",
 };
-
-function titleSizesTable({ layout: { social } }: Brand): string {
-  return `| Length | ${social.formats.map((f) => f.name).join(" | ")} |
-| ------ | ${social.formats.map(() => "---").join(" | ")} |
-${[...social.titleLengths, undefined]
-  .map((max, i) => {
-    const length = max === undefined ? `> ${social.titleLengths.at(-1)}` : `≤ ${max}`;
-    return `| ${length} | ${social.formats.map((f) => f.titleSizes[i]).join(" | ")} |`;
-  })
-  .join("\n")}`;
-}
-
-function textSizesTable({ layout: { social } }: Brand): string {
-  return `| Format | Body | Metadata (Medium) |
-| ------ | ---- | ----------------- |
-${social.formats.map((f) => `| ${f.name} | ${f.bodySize} px | ${f.metaSize} px |`).join("\n")}`;
-}
 
 /** Every `{{key}}` a template can use, derived from the brand. */
 export function templateVars(brand: Brand): Record<string, string> {
@@ -80,9 +63,6 @@ export function templateVars(brand: Brand): Record<string, string> {
         brand.photos[category].photos[0]?.web ?? "",
       ]),
     ),
-    "social.formats": socialFormatsTable(brand),
-    "social.title-sizes": titleSizesTable(brand),
-    "social.text-sizes": textSizesTable(brand),
     ...blockVars(brand),
   };
 }

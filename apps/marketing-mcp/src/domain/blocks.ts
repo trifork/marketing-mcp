@@ -1,6 +1,6 @@
 import type { Brand } from "./brand";
 import { tokensCss } from "./tokens-css";
-import { paletteEntries, resolvedColors } from "./values";
+import { paletteEntries, resolvedColors, socialFormatsTable } from "./values";
 
 const cell = (value: string | undefined) => (value ? `\`${value}\`` : "—");
 const list = (items: string[]) => items.map((item) => `- ${item}`).join("\n");
@@ -55,21 +55,46 @@ ${Object.entries(brand.slides.layouts)
   .map(([name, l]) => `| \`${name}\` | ${l.description} |`)
   .join("\n")}`;
 
+function titleSizesTable({ layout: { social } }: Brand): string {
+  return `| Length | ${social.formats.map((f) => f.name).join(" | ")} |
+| ------ | ${social.formats.map(() => "---").join(" | ")} |
+${[...social.titleLengths, undefined]
+  .map((max, i) => {
+    const length = max === undefined ? `> ${social.titleLengths.at(-1)}` : `≤ ${max}`;
+    return `| ${length} | ${social.formats.map((f) => f.titleSizes[i]).join(" | ")} |`;
+  })
+  .join("\n")}`;
+}
+
+function textSizesTable({ layout: { social } }: Brand): string {
+  return `| Format | Body | Metadata (Medium) |
+| ------ | ---- | ----------------- |
+${social.formats.map((f) => `| ${f.name} | ${f.bodySize} px | ${f.metaSize} px |`).join("\n")}`;
+}
+
+const blocks = {
+  "colors.palette": paletteTable,
+  "colors.roles": rolesTable,
+  "colors.rules": (brand) => list(brand.colors.rules),
+  "typography.weights": weightsTable,
+  "typography.scale": typeScaleTable,
+  "typography.rules": (brand) => list(brand.typography.rules),
+  "layout.radii": radiusList,
+  "layout.rules": (brand) => list(brand.layout.rules),
+  "photos.categories": photoCategoryList,
+  "logos.companies": companyList,
+  "logos.png": (brand) => list(brand.logos.png.map((c) => `${c.name}: ${c.links.join(", ")}`)),
+  "slides.layouts": slideLayoutsTable,
+  "social.formats": socialFormatsTable,
+  "social.title-sizes": titleSizesTable,
+  "social.text-sizes": textSizesTable,
+  "tokens.css": tokensCss,
+} satisfies Record<string, (brand: Brand) => string>;
+
+/** Keys of the generated blocks, which editable text shows as locked block cards. */
+export const blockKeys: readonly string[] = Object.keys(blocks);
+
 /** Generated blocks: tables and lists built from brand data, shown as locked blocks in editable text. */
 export function blockVars(brand: Brand): Record<string, string> {
-  return {
-    "colors.palette": paletteTable(brand),
-    "colors.roles": rolesTable(brand),
-    "colors.rules": list(brand.colors.rules),
-    "typography.weights": weightsTable(brand),
-    "typography.scale": typeScaleTable(brand),
-    "typography.rules": list(brand.typography.rules),
-    "layout.radii": radiusList(brand),
-    "layout.rules": list(brand.layout.rules),
-    "photos.categories": photoCategoryList(brand),
-    "logos.companies": companyList(brand),
-    "logos.png": list(brand.logos.png.map((c) => `${c.name}: ${c.links.join(", ")}`)),
-    "slides.layouts": slideLayoutsTable(brand),
-    "tokens.css": tokensCss(brand),
-  };
+  return Object.fromEntries(Object.entries(blocks).map(([key, render]) => [key, render(brand)]));
 }
