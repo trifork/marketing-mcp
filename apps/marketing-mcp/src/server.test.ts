@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import pkg from "../package.json";
 import { loadBrand } from "./brand/load-brand.server";
 import { createServer } from "./server.server";
+import { renderAllTools } from "./tools/render-all";
 import { argumentSets } from "./tool-calls";
 
 const expectedTools = [
@@ -24,7 +25,7 @@ let client: Client;
 beforeAll(async () => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: "test-client", version: "1.0.0" });
-  await createServer(loadBrand()).connect(serverTransport);
+  await createServer(renderAllTools(loadBrand())).connect(serverTransport);
   await client.connect(clientTransport);
 });
 

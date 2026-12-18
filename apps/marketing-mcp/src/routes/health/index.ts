@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { brandCache, notReady } from "@/runtime.server";
 
 export const Route = createFileRoute("/health/")({
-  server: { handlers: { GET: () => Response.json({ status: "ok" }) } },
+  server: { handlers: { GET: () => (brandCache.get() ? Response.json({ status: "ok" }) : notReady()) } },
 });

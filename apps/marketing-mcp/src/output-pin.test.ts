@@ -2,13 +2,14 @@ import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { expect, it } from "bun:test";
 import { loadBrand } from "./brand/load-brand.server";
 import { createServer } from "./server.server";
+import { renderAllTools } from "./tools/render-all";
 import { argumentSets } from "./tool-calls";
 
 // Pins every tool's metadata and output during the data-driven refactor; deleted in P2 once the DB seed matches.
 it("keeps tools/list and every tools/call output unchanged", async () => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "output-pin", version: "1.0.0" });
-  await createServer(loadBrand()).connect(serverTransport);
+  await createServer(renderAllTools(loadBrand())).connect(serverTransport);
   await client.connect(clientTransport);
 
   const { tools } = await client.listTools();

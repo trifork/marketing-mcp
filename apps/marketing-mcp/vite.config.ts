@@ -11,7 +11,7 @@ export default defineConfig({
     nitro({
       preset: "bun",
       serverEntry: "./src/server-options.server.ts",
-      plugins: ["./src/telemetry-plugin.server.ts"],
+      plugins: ["./src/telemetry-plugin.server.ts", "./src/boot-plugin.server.ts"],
     }),
     viteReact(),
   ],

@@ -1,17 +1,21 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import pkg from "../package.json";
-import type { Brand } from "./domain/brand";
-import { renderTemplate } from "./domain/template";
-import { toolIcons } from "./domain/values";
 import type { ToolOutput } from "./tools/define-tool";
-import { tools } from "./tools/registry";
+import { argsKey, type RenderedTool } from "./tools/render-all";
 
 const toResult = ({ text, structuredContent }: ToolOutput) => ({
   content: [{ type: "text" as const, text }],
   ...(structuredContent && { structuredContent }),
 });
 
-export function createServer(brand: Brand): McpServer {
+function output(tool: RenderedTool, args: Record<string, unknown>) {
+  const found = tool.outputs.get(argsKey(args));
+  if (!found) throw new Error(`No rendered output for ${tool.name} ${JSON.stringify(args)}`);
+  return toResult(found);
+}
+
+/** An MCP server that answers tools/list and tools/call from already rendered tools; it renders nothing itself. */
+export function createServer(rendered: RenderedTool[]): McpServer {
   const server = new McpServer(
     {
       name: "trifork-marketing-mcp",
@@ -21,22 +25,18 @@ export function createServer(brand: Brand): McpServer {
     { openTelemetry: true },
   );
 
-  for (const tool of tools) {
-    const text = brand.tools[tool.name];
-    if (!text) throw new Error(`Brand has no title and description for tool: ${tool.name}`);
+  for (const tool of rendered) {
     const config = {
-      title: text.title,
-      description: renderTemplate(text.description, brand),
+      title: tool.title,
+      description: tool.description,
       outputSchema: tool.outputSchema,
-      icons: toolIcons(brand, tool.icon),
+      icons: tool.icons,
       annotations: tool.annotations,
     };
     if (tool.inputSchema) {
-      server.registerTool(tool.name, { ...config, inputSchema: tool.inputSchema(brand) }, async (args) =>
-        toResult(tool.render(brand, args)),
-      );
+      server.registerTool(tool.name, { ...config, inputSchema: tool.inputSchema }, async (args) => output(tool, args));
     } else {
-      server.registerTool(tool.name, config, async () => toResult(tool.render(brand, {})));
+      server.registerTool(tool.name, config, async () => output(tool, {}));
     }
   }
 
