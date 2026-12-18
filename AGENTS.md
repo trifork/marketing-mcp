@@ -43,7 +43,7 @@ bun run db:up         # from P2: SQL Server in Docker (compose.yaml in the app f
   - Commit messages are one line: `<type>(<scope>): <imperative summary>`.
 - **Versions:** never bump them by hand. CI bumps the app's `package.json` after each release.
 - **HTML/CSS templates:** slide layouts, `base.css`, and the component and social HTML snippets are immutable. P0 may move them, and P2 moves them into the DB, but their content must not change.
-- **Brand files:** delete brand JSON, MD, HTML, CSS and SVG files only in P2, and only after seed parity is proven.
+- **Brand data:** the brand lives in the database (seeded by `drizzle/`); don't add brand JSON, MD, HTML, CSS or SVG files under `src/`.
 - **Env files:** don't create `.env` files. Agent permissions deny reading them. Local config goes in `compose.yaml` and the `package.json` scripts. Azure config comes from Container App env vars, Key Vault and the managed identity.
 - **DB access:** `/mcp`, `/health` and `/health/links` never query the DB. Don't poll it or keep idle connections open. Either would stop the free-tier DB from auto-pausing.
 - **Browser safety:** `src/domain` must stay browser-safe, so it can't import `node:*`, `bun`, Drizzle, the MCP server SDK or `*.server.ts`.
@@ -52,13 +52,13 @@ bun run db:up         # from P2: SQL Server in Docker (compose.yaml in the app f
 
 ## Tests
 
-- Unit-test the domain, renderers, services and upgrade functions. Build test data with `createTestBrand()` (`src/create-test-brand.ts`), not real brand data. The one exception is the output-pinning snapshot test (`src/output-pin.test.ts`): never update its snapshot (`bun test -u`) before P2 deletes it; a diff there is a parity bug.
+- Unit-test the domain, renderers, services and upgrade functions. Build test data with `createTestBrand()` (`src/create-test-brand.ts`), not real brand data.
 - Don't test React components, repositories, or HTTP and framework wiring. Don't commit integration or e2e tests. The e2e reviewer checks end-to-end behaviour on the fly.
 
 ## Tool conventions (lint-enforced in `eslint.config.js`)
 
 - There is one folder per tool, `src/tools/<kebab-name>/`, and the tool name is the folder name in snake_case. Filenames are kebab-case.
-- Tools are `defineTool({ name, icon, annotations, render })` in `src/tools/<kebab-name>/index.ts` (lint error elsewhere), listed in `src/tools/registry.ts`. Lint requires `icon` and `annotations.readOnlyHint`; the title and description live in `src/brand/tools.json`.
+- Tools are `defineTool({ name, icon, annotations, render })` in `src/tools/<kebab-name>/index.ts` (lint error elsewhere), listed in `src/tools/registry.ts`. Lint requires `icon` and `annotations.readOnlyHint`; the title and description live in the stored brand (`brand.tools`), so a new tool also needs a schemaVersion upgrade.
 
 ## Definition of Done
 
