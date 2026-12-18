@@ -5,18 +5,26 @@ import { createBrandCache } from "@/service/brand-cache.server";
 import { createBrandService } from "@/service/brand-service.server";
 import { InMemoryBrandRepository } from "@/service/in-memory-repository";
 import type { AuditEvent } from "@/service/ports";
+import type { BrokenLink } from "@/health/links.server";
 
-function setup(stored: unknown = createTestBrand()) {
+const editor = { id: "editor-id", name: "Editor" };
+
+function setup(stored: unknown = createTestBrand(), broken: BrokenLink[] = []) {
   const repository = new InMemoryBrandRepository(stored);
   const cache = createBrandCache();
   const events: AuditEvent[] = [];
+  const checked: string[][] = [];
   const service = createBrandService({
     repository,
     cache,
     audit: { log: (event) => events.push(event) },
     now: () => new Date("2026-12-18T12:00:00Z"),
+    checkLinks: async (urls) => {
+      checked.push(urls);
+      return { checked: urls.length, broken: broken.filter((b) => urls.includes(b.url)) };
+    },
   });
-  return { repository, cache, events, service };
+  return { repository, cache, events, checked, service };
 }
 
 /** The test brand as it was stored before schemaVersions 2 and 3 moved the tool guidance into content. */
@@ -47,10 +55,10 @@ describe("BrandService.save", () => {
     const brand = createTestBrand();
     brand.typography.family = "Othersans";
 
-    const result = await service.save(brand, "editor@example.com");
+    const result = await service.save(brand, editor);
 
     expect(result.ok).toBe(true);
-    expect(repository.saves).toEqual([{ brand, user: "editor@example.com" }]);
+    expect(repository.saves).toEqual([{ brand, user: "editor-id" }]);
     expect(cache.get()?.brand.typography.family).toBe("Othersans");
     expect(
       cache
@@ -65,7 +73,7 @@ describe("BrandService.save", () => {
     const brand = createTestBrand();
     brand.colors.roles[0]!.color = "green 500";
 
-    const result = await service.save(brand, "editor@example.com");
+    const result = await service.save(brand, editor);
 
     expect(result.ok).toBe(false);
     expect(repository.saves).toEqual([]);
@@ -80,10 +88,56 @@ describe("BrandService.save", () => {
     const brand = createTestBrand();
     brand.typography.family = "Othersans";
 
-    await expect(service.save(brand, "editor@example.com")).rejects.toThrow("write failed");
+    await expect(service.save(brand, editor)).rejects.toThrow("write failed");
 
     expect(cache.get()).toBe(before!);
     expect(repository.saves).toEqual([]);
+  });
+
+  it("logs exactly one brand.saved event with the changed paths", async () => {
+    const { events, service } = setup();
+    await service.load(createTestBrand());
+    const brand = createTestBrand();
+    const family = brand.typography.family;
+    brand.typography.family = "Othersans";
+
+    await service.save(brand, editor);
+
+    expect(events).toEqual([
+      {
+        user: "editor-id",
+        at: "2026-12-18T12:00:00.000Z",
+        action: "brand.saved",
+        details: { userName: "Editor", changes: [{ path: "typography.family", from: family, to: "Othersans" }] },
+      },
+    ]);
+  });
+
+  it("logs nothing when the save is invalid or persisting fails", async () => {
+    const { repository, events, service } = setup();
+    await service.load(createTestBrand());
+    const invalid = createTestBrand();
+    invalid.colors.roles[0]!.color = "green 500";
+    await service.save(invalid, editor);
+    repository.failures.push(new Error("write failed"));
+    await expect(service.save(createTestBrand(), editor)).rejects.toThrow("write failed");
+
+    expect(events).toEqual([]);
+  });
+
+  it("checks only the links the save added and returns broken ones as warnings", async () => {
+    const url = "https://brand.trifork.com/new-logo.svg";
+    const { checked, cache, service } = setup(createTestBrand(), [{ url, status: 404 }]);
+    await service.load(createTestBrand());
+    const brand = createTestBrand();
+    brand.content.toneOfVoice = `${brand.content.toneOfVoice}\n\nSee ${url}`;
+
+    const result = await service.save(brand, editor);
+
+    expect(checked).toEqual([[url]]);
+    expect(result.ok).toBe(true);
+    expect(result.warnings).toContainEqual({ path: "content.toneOfVoice", message: `Broken link ${url} (HTTP 404)` });
+    expect(cache.get()?.brand.content.toneOfVoice).toContain(url);
   });
 });
 

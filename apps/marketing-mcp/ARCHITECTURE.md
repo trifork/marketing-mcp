@@ -15,7 +15,8 @@ Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextpr
 | `/mcp`             | MCP endpoint, any method; 503 until the brand is loaded      |
 | `/health`          | `{"status":"ok"}`; 503 `{"status":"starting"}` until loaded  |
 | `/health/links`    | brand.trifork.com link check, 200 or 503 JSON, cached 30 min |
-| `/admin`           | SPA shell (placeholder page)                                 |
+| `/admin`           | SPA shell (placeholder page; its loader calls `getBrand`)    |
+| `/_serverFn/*`     | server functions `getBrand` (GET) and `saveBrand` (POST)     |
 | `/`, anything else | 404                                                          |
 
 ## Layout
@@ -27,18 +28,19 @@ drizzle.config.ts, drizzle/  # drizzle-kit config and migrations: CREATE TABLE +
 src/
 ├── router.tsx               # getRouter() over the generated routeTree.gen.ts
 ├── routes/                  # __root.tsx shell, admin.tsx (UI); mcp.ts, health/, index.ts, $.ts (server routes)
-├── runtime.server.ts        # the process-wide brand cache (on globalThis) and the 503 "starting" response
+├── runtime.server.ts        # the process-wide brand cache and service (on globalThis) and the 503 "starting" response
 ├── boot-plugin.server.ts    # Nitro plugin: boots the brand from the database in the background (composition root)
 ├── server.server.ts         # createServer(rendered): server identity + registers the rendered tools
 ├── server-options.server.ts # Nitro listener options: port 8809, 90 s idle timeout for /health/links
-├── telemetry.server.ts      # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
+├── telemetry.server.ts      # OpenTelemetry → Application Insights (on when APPLICATIONINSIGHTS_CONNECTION_STRING is set) + audit sink
+├── server-fns/              # auth.ts (function middleware: principal, service, errors), brand.ts (getBrand, saveBrand)
 ├── telemetry-plugin.server.ts # Nitro plugin: starts telemetry once, flushes it on shutdown
 ├── not-found.server.ts      # the 404 response for / and unknown paths
 ├── create-test-brand.ts     # createTestBrand(): small synthetic brand for unit tests
 ├── db/                      # repository: the only code that imports Drizzle/mssql (schema, connection config, transient errors)
-├── service/                 # framework-free: ports, brand rules, BrandService, boot + retry, rendered-output cache
+├── service/                 # framework-free: ports, brand rules, BrandService, boot + retry, rendered-output cache, principal parser, audit diff, changed links
 ├── upgrades/                # ordered schemaVersion upgrades (n → n + 1) and their runner
-├── domain/                  # browser-safe: Brand zod schema, {{key}} templates, sections, tokens CSS, HTML document, value helpers
+├── domain/                  # browser-safe: Brand zod schema, {{key}} templates, text fields + literal-value warnings, sections, tokens CSS, HTML document, value helpers
 ├── health/                  # brand.trifork.com link extraction and checking (links.server.ts)
 └── tools/                   # browser-safe: define-tool.ts, registry.ts (tools + renderTool), render-all.ts, one folder per tool
     └── get-trifork-tone-of-voice/
@@ -54,20 +56,29 @@ Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `sch
 
 `src/domain`, `src/tools` and UI routes (`src/routes/**/*.tsx`) must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle, mssql and JSON imports there. Server-only code lives in `*.server.ts` and in server routes (`src/routes/**/*.ts`), whose handlers Start strips from the client bundle.
 
-Lint also keeps the layers apart: only `src/db` (and `drizzle.config.ts`) may import `drizzle-orm`, `drizzle-kit`, `mssql` or `tedious`; `src/routes/mcp.ts`, `src/routes/health/**` and `src/service` may not import `@/db/*`; and `src/service` may not import `@tanstack/*`, `@modelcontextprotocol/*` or `nitro`.
+Lint (`local/no-cwd-paths`) rejects `process.cwd()`, `__dirname`, `__filename` and `import.meta.dirname`/`filename` in non-test `src` files, because the built server runs from any working directory. It also keeps the layers apart: only `src/db` (and `drizzle.config.ts`) may import `drizzle-orm`, `drizzle-kit`, `mssql` or `tedious`; `src/routes/mcp.ts`, `src/routes/health/**` and `src/service` may not import `@/db/*`; and `src/service` may not import `@tanstack/*`, `@modelcontextprotocol/*` or `nitro`.
 
 ## Data flow
 
 ```
 boot:  migrate() → repository.get() → upgradeBrand() → validateBrand() → renderAllTools() → cache.swap()
-save:  validateBrand() → repository.save() → cache.swap()      (P3 exposes it as a server function)
+save:  saveBrand → auth middleware → validateBrand() → repository.save() → cache.swap() → audit → check changed links
 serve: /mcp → createServer(cache tools) → stored outputs       (no rendering, no database)
 ```
 
 - **Repository** (`src/db/brand-repository.server.ts`): `migrate()`, `get()`, `save(brand, user)`. Each call opens a connection and closes it afterwards (pool `min: 0`, `max: 1`), so nothing stays connected and the Azure SQL free tier can auto-pause. Transient errors (connection refused or dropped, timeouts, Azure SQL 40613 and similar, SQL Server still starting) become `DbUnavailableError`; nothing else is retried.
 - **Service** (`src/service/`): `validateBrand()` returns errors with field paths (zod shape, role → existing palette colour, social title sizes, unknown `{{placeholder}}`, empty or missing tool text) and warnings (literal brand colours, tints, radii and fonts in text). `BrandService.save` persists before it swaps the cache, so a failed write leaves the cache unchanged. Last write wins; there is no staleness check.
 - **Cache** (`src/service/brand-cache.server.ts`): one snapshot of the brand, every tool's metadata and its output for every argument combination (tools only take optional enum arguments), and a link checker. A swap is one assignment. `runtime.server.ts` keeps the cache on `globalThis` because the Nitro plugins and Start's routes are separate bundles.
-- **Upgrades** (`src/upgrades/`): `upgrades[n - 1]` turns schemaVersion n into n + 1. When the brand's shape changes, bump `schemaVersion` in `src/domain/brand.ts` and append an upgrade. If boot upgraded the stored brand, it writes it back once as user `system` and logs an audit event (JSON on stdout until P3).
+- **Upgrades** (`src/upgrades/`): `upgrades[n - 1]` turns schemaVersion n into n + 1. When the brand's shape changes, bump `schemaVersion` in `src/domain/brand.ts` and append an upgrade. If boot upgraded the stored brand, it writes it back once as user `system` and logs a `brand.upgraded` audit event.
+
+## Server functions, auth and audit
+
+- **Endpoints** are TanStack Start server functions in `src/server-fns/brand.ts`, served under `/_serverFn/` (outside `/mcp` and `/health`, so Easy Auth protects them). Each handler is one `BrandService` call. `getBrand` returns the cached brand. `saveBrand` validates only the envelope `{ brand }` with zod, so brand rule failures come back from `service.save` as `{ ok: false, errors }` with field paths; a successful save returns `{ ok: true, brand, warnings }`.
+- **Auth** (`src/server-fns/auth.ts`): function middleware on every server function. It decodes Easy Auth's `X-MS-CLIENT-PRINCIPAL` (base64 JSON claims; `parsePrincipal` in `src/service/principal.ts`) into `{ id, name }` (object id, display name). Without a valid principal it answers 401; only in `vite dev` it falls back to the fake user `dev-fake-user` (`import.meta.env.DEV`, so the production build doesn't contain it). It answers 503 until boot has loaded the brand, and turns any other failure into a generic 500 (400 for a bad envelope); details are logged on the server only. Start's built-in CSRF check additionally requires a same-origin `Sec-Fetch-Site`, `Origin` or `Referer` header.
+- **One service:** the boot plugin creates the `BrandService` and registers it in `runtime.server.ts` next to the cache, so a save swaps the cache `/mcp` reads.
+- **Audit:** after a successful persist, `service.save` logs exactly one `brand.saved` event: the user id, `details.userName` and `details.changes`, the changed leaf paths with old → new (`diff` in `src/service/audit-diff.ts`; strings over 120 characters and replaced objects appear as `{ length, hash }`). With `APPLICATIONINSIGHTS_CONNECTION_STRING` the boot plugin uses `telemetryAuditSink`: a span named after the action with `audit.*` attributes (customDimensions in Application Insights). Otherwise events are JSON on stdout.
+- **Link warnings:** a save checks only the brand.trifork.com URLs it added (`changedBrandLinks`), within 10 s, and returns broken ones as warnings with their field path. Literal-value warnings (`literalWarnings` in `src/domain/brand-text.ts`) are browser-safe for live UI hints.
+- **Database access:** only boot and `saveBrand` touch the database. `getBrand`, `/mcp`, `/health` and `/health/links` read the cache.
 
 ## Boot
 
@@ -122,7 +133,7 @@ Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`,
 
 ## Not yet done
 
-- **Admin auth**: P5 configures Container Apps Easy Auth with Entra for `/admin`. `/mcp` and `/health` stay excluded; Start middleware reads `X-MS-CLIENT-PRINCIPAL` for the audit user (see `docs/data-driven-brand.md`).
-- **Saving from `/admin`, audit to Application Insights**: P3.
+- **Easy Auth**: P5 configures Container Apps Easy Auth with Entra for everything except `/mcp`, `/health` and `/health/links` (see `docs/data-driven-brand.md`).
+- **Admin editors**: P4.
 - **Host/origin validation**: `hostHeaderValidationResponse` / `originValidationResponse` from the SDK, once the public hostname is fixed.
 - **Structured logging.**

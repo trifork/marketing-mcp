@@ -1,10 +1,11 @@
 import { definePlugin } from "nitro";
 import { createBrandRepository } from "@/db/brand-repository.server";
 import { connectionConfig } from "@/db/connection.server";
-import { brandCache } from "@/runtime.server";
+import { brandCache, setBrandService } from "@/runtime.server";
 import { bootBrand } from "@/service/boot.server";
 import { createBrandService } from "@/service/brand-service.server";
 import { consoleAuditSink } from "@/service/ports";
+import { telemetryAuditSink } from "@/telemetry.server";
 
 // Loads the brand from the database in the background; /mcp and /health answer 503 until it is cached.
 // If the database stays unavailable for about 2 minutes, the process exits non-zero and Container Apps restarts it.
@@ -14,7 +15,9 @@ export default definePlugin(() => {
 
   void (async () => {
     const repository = createBrandRepository(connectionConfig());
-    const service = createBrandService({ repository, cache: brandCache, audit: consoleAuditSink });
+    const audit = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING ? telemetryAuditSink : consoleAuditSink;
+    const service = createBrandService({ repository, cache: brandCache, audit });
+    setBrandService(service);
     const { warnings } = await bootBrand(repository, service, {
       onRetry: (error, delayMs) =>
         console.warn(`Database unavailable, retrying in ${delayMs} ms: ${String((error.cause as Error)?.message)}`),

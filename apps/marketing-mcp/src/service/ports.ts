@@ -21,7 +21,7 @@ export interface AuditSink {
   log(event: AuditEvent): void;
 }
 
-/** Until P3 sends audit events to Application Insights, they are written to stdout as JSON. */
+/** Writes audit events to stdout as JSON; used when Application Insights isn't configured (local dev). */
 export const consoleAuditSink: AuditSink = {
   log: (event) => console.log(JSON.stringify({ audit: event })),
 };

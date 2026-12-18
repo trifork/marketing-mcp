@@ -1,6 +1,8 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { getBrand } from "@/server-fns/brand";
 
 export const Route = createFileRoute("/admin")({
+  loader: () => getBrand(),
   component: Admin,
 });
 
