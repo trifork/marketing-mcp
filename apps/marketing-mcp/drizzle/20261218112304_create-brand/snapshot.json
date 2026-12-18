@@ -1,0 +1,66 @@
+{
+  "version": "2",
+  "dialect": "mssql",
+  "id": "200af415-d080-4655-8426-b82139143b30",
+  "prevIds": [
+    "00000000-0000-0000-0000-000000000000"
+  ],
+  "ddl": [
+    {
+      "schema": "dbo",
+      "name": "brand",
+      "entityType": "tables"
+    },
+    {
+      "schema": "dbo",
+      "table": "brand",
+      "name": "id",
+      "type": "int",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "brand",
+      "name": "data",
+      "type": "nvarchar(max)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "brand",
+      "name": "updated_at",
+      "type": "datetime2",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "brand",
+      "name": "updated_by",
+      "type": "nvarchar(256)",
+      "notNull": true,
+      "generated": null,
+      "identity": null,
+      "entityType": "columns"
+    },
+    {
+      "schema": "dbo",
+      "table": "brand",
+      "name": "brand_pkey",
+      "nameExplicit": false,
+      "columns": [
+        "id"
+      ],
+      "entityType": "pks"
+    }
+  ],
+  "renames": []
+}

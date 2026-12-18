@@ -3,3 +3,5 @@ src/brand/slides/base.css
 src/routeTree.gen.ts
 .output
 .tanstack
+# drizzle-kit output
+drizzle
