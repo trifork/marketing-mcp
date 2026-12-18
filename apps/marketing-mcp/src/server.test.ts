@@ -1,10 +1,9 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import pkg from "../package.json";
-import { loadBrand } from "./brand/load-brand.server";
+import { createTestBrand } from "./create-test-brand";
 import { createServer } from "./server.server";
-import { renderAllTools } from "./tools/render-all";
-import { argumentSets } from "./tool-calls";
+import { argumentSets, renderAllTools } from "./tools/render-all";
 
 const expectedTools = [
   "get_trifork_tone_of_voice",
@@ -25,7 +24,7 @@ let client: Client;
 beforeAll(async () => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: "test-client", version: "1.0.0" });
-  await createServer(renderAllTools(loadBrand())).connect(serverTransport);
+  await createServer(renderAllTools(createTestBrand())).connect(serverTransport);
   await client.connect(clientTransport);
 });
 
@@ -53,7 +52,8 @@ describe.each(expectedTools)("%s", (name) => {
   });
 
   it("returns non-empty text with every template placeholder resolved", async () => {
-    for (const args of await argumentSets(client, name)) {
+    const tool = renderAllTools(createTestBrand()).find((t) => t.name === name);
+    for (const args of argumentSets(name, tool?.inputSchema)) {
       const result = await client.callTool({ name, arguments: args });
       const [first] = result.content as { type: string; text: string }[];
 

@@ -1,5 +1,7 @@
 # Resolved ambiguities
 
+> **Frozen:** this file is a historical record of how the seeded brand values were chosen. The live values are in the database and are edited via `/admin`.
+
 The brand sources disagree with each other, and the reference project disagrees with itself. This file records what the MCP tools use and why. Ask marketing to confirm these decisions; until they do, this file is the record.
 
 ## Sources

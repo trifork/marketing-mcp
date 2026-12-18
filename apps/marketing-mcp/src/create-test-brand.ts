@@ -54,7 +54,7 @@ const icon = (variant: string) => (name: string) => ({
 });
 const iconNames = [...new Set(tools.map((t) => t.icon))];
 
-/** A small, obviously fake brand for unit tests; real brand data lives in the brand files. */
+/** A small, obviously fake brand for unit tests; the real brand lives in the database. */
 export function createTestBrand(): Brand {
   return brandSchema.parse({
     schemaVersion,
