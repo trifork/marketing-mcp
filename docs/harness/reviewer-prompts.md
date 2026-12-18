@@ -66,6 +66,7 @@ Rules:
     git worktree add /tmp/opencode/e2e-<PHASE_ID>/base <SHA>
   then install and run it there, and diff the two dumps with `diff <(jq -S . a.json) <(jq -S . b.json)`.
   Remove the worktree when you're done.
+- Start servers in the background and wrap every long command (build, agent-browser, docker, terraform) in `timeout`. Never wait on an interactive process; if something hangs, kill it and report NOT TESTABLE.
 - Ask before running `terraform plan`. Never run apply.
 - Stop every server and container you started.
 
@@ -80,5 +81,5 @@ VERDICT: NOT SATISFIED
 Fixed in <SHAS>. How each finding was handled:
 <FINDING → FIX or DECLINED: reason>
 Only access files inside /home/lasse/GitRepos/trifork/marketing-mcp (e2e may also use /tmp/opencode/e2e-<PHASE_ID>/ for throwaway files and worktrees). Use Context7 for library docs; don't read package sources outside the repo.
-Re-check those findings, then re-run anything the fixes could have affected. Same output format and VERDICT line as before.
+Background servers, `timeout` on every long command, never wait on an interactive process. Re-check those findings, then re-run anything the fixes could have affected. Same output format and VERDICT line as before.
 ```

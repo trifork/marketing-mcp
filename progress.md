@@ -120,7 +120,7 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 
 Out-of-scope findings, refactoring ideas and repeated mistakes go here. The harness review reads this section.
 
-- P4 fix subagent hung during its agent-browser check after committing; the user cancelled it. Subagent prompts should require `timeout` on long commands and background servers.
+- P4 fix subagent hung during its agent-browser check after committing; the user cancelled it. Handled in the P5 harness review: phase-loop.md and reviewer-prompts.md now require background servers and `timeout`.
 - P1 decisions accepted by the review: the lint guard covers src/domain, src/tools and UI *.tsx routes; the SPA shell is at /admin; the Bun idleTimeout is a global 90 s; tests use a ?raw preload shim; telemetry flush works through the Nitro shutdown hook but isn't proven with a real connection string.
 - The P0 implementer committed P0.2–P0.5 as one commit, because the intermediate states didn't pass verify.
 - 

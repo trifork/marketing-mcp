@@ -3,7 +3,8 @@
 - Terraform has no CI. It is applied by hand from `environments/prod`.
   - Agents may run `terraform fmt` and `terraform validate`.
   - Agents run `terraform plan` only after the user agrees, because it takes a lock on the shared state in `rg-corax-tfstate` / `coraxinfrastate`.
-  - Agents never run `apply` or `destroy`.
+  - Agents never run `apply` or `destroy`. The user runs apply, the one-time SQL and Key Vault secret values from the deploy runbook; agents prepare the code and the runbook.
+  - Wrap `terraform` commands in `timeout` and pass `-input=false`, so a prompt can't hang the session.
 - Prod runs the image tag pinned in `tf_locals.tf` (`local.version`), which is changed by hand at deploy time. CI's `latest` tag isn't what prod pulls.
 - The `ghcr-token` Key Vault secret is a `<changeme>` placeholder in Terraform. The real value is set by hand in Azure.
 - The Container App runs as the user-assigned identity `id-marketing-mcp-prod` (`ops_managed_identity.tf`). Reuse it for Azure SQL. Don't create another identity.
