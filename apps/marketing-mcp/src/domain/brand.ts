@@ -1,8 +1,8 @@
 import { z } from "zod";
 
-const hex = z.string().regex(/^#[0-9A-F]{6}$/);
+const hex = z.string().regex(/^#[0-9A-F]{6}$/, "Use an uppercase hex colour such as #FF6600");
 const scale = z.record(z.string(), hex);
-const text = z.string().min(1);
+const text = z.string().min(1, "Can't be empty");
 const roleSchema = z.object({ name: z.string(), color: z.string(), use: z.string() });
 
 export const colorsSchema = z.object({

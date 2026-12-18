@@ -29,22 +29,35 @@ export function templates(brand: Brand): [string, string][] {
   ];
 }
 
+function brandLiterals(brand: Brand): string[] {
+  const colors = resolvedColors(brand);
+  return [
+    ...new Set([
+      ...paletteEntries(colors).map(([, , value]) => value),
+      colors.white,
+      ...colors.roles.map((r) => r.value),
+      "rgba(",
+      "opacity:",
+      "999px",
+      brand.typography.stack,
+      brand.typography.googleFontsUrl,
+    ]),
+  ];
+}
+
+const found = (literals: string[], text: string) =>
+  literals.filter((literal) => text.toLowerCase().includes(literal.toLowerCase()));
+
+/** The literal brand values in one text, such as a hex colour that should be a value chip. */
+export const literalsIn = (brand: Brand, text: string) => found(brandLiterals(brand), text);
+
 /** Literal brand values in text should be value chips (placeholders), so they follow later edits. */
 export function literalWarnings(brand: Brand): Issue[] {
-  const colors = resolvedColors(brand);
-  const literals = [
-    ...paletteEntries(colors).map(([, , value]) => value),
-    colors.white,
-    ...colors.roles.map((r) => r.value),
-    "rgba(",
-    "opacity:",
-    "999px",
-    brand.typography.stack,
-    brand.typography.googleFontsUrl,
-  ];
+  const literals = brandLiterals(brand);
   return templates(brand).flatMap(([path, text]) =>
-    [...new Set(literals)]
-      .filter((literal) => text.toLowerCase().includes(literal.toLowerCase()))
-      .map((literal) => ({ path, message: `Literal brand value "${literal}"; insert it as a value instead` })),
+    found(literals, text).map((literal) => ({
+      path,
+      message: `Literal brand value "${literal}"; insert it as a value instead`,
+    })),
   );
 }

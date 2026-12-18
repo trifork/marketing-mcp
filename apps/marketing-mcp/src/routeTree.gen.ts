@@ -13,6 +13,8 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as McpRouteImport } from './routes/mcp'
+import { Route as AdminIndexRouteImport } from './routes/admin.index'
+import { Route as AdminSectionRouteImport } from './routes/admin.$section'
 import { Route as HealthIndexRouteImport } from './routes/health/index'
 import { Route as HealthLinksRouteImport } from './routes/health/links'
 
@@ -36,6 +38,16 @@ const McpRoute = McpRouteImport.update({
   path: '/mcp',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminIndexRoute = AdminIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSectionRoute = AdminSectionRouteImport.update({
+  id: '/$section',
+  path: '/$section',
+  getParentRoute: () => AdminRoute,
+} as any)
 const HealthIndexRoute = HealthIndexRouteImport.update({
   id: '/health/',
   path: '/health/',
@@ -50,40 +62,69 @@ const HealthLinksRoute = HealthLinksRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/mcp': typeof McpRoute
+  '/admin/$section': typeof AdminSectionRoute
   '/health/links': typeof HealthLinksRoute
+  '/admin/': typeof AdminIndexRoute
   '/health/': typeof HealthIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/admin': typeof AdminRoute
   '/mcp': typeof McpRoute
+  '/admin/$section': typeof AdminSectionRoute
   '/health/links': typeof HealthLinksRoute
+  '/admin': typeof AdminIndexRoute
   '/health': typeof HealthIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
-  '/admin': typeof AdminRoute
+  '/admin': typeof AdminRouteWithChildren
   '/mcp': typeof McpRoute
+  '/admin/$section': typeof AdminSectionRoute
   '/health/links': typeof HealthLinksRoute
+  '/admin/': typeof AdminIndexRoute
   '/health/': typeof HealthIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/$' | '/admin' | '/mcp' | '/health/links' | '/health/'
+  fullPaths:
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/mcp'
+    | '/admin/$section'
+    | '/health/links'
+    | '/admin/'
+    | '/health/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/$' | '/admin' | '/mcp' | '/health/links' | '/health'
-  id: '__root__' | '/' | '/$' | '/admin' | '/mcp' | '/health/links' | '/health/'
+  to:
+    | '/'
+    | '/$'
+    | '/mcp'
+    | '/admin/$section'
+    | '/health/links'
+    | '/admin'
+    | '/health'
+  id:
+    | '__root__'
+    | '/'
+    | '/$'
+    | '/admin'
+    | '/mcp'
+    | '/admin/$section'
+    | '/health/links'
+    | '/admin/'
+    | '/health/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   SplatRoute: typeof SplatRoute
-  AdminRoute: typeof AdminRoute
+  AdminRoute: typeof AdminRouteWithChildren
   McpRoute: typeof McpRoute
   HealthLinksRoute: typeof HealthLinksRoute
   HealthIndexRoute: typeof HealthIndexRoute
@@ -119,6 +160,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/': {
+      id: '/admin/'
+      path: '/'
+      fullPath: '/admin/'
+      preLoaderRoute: typeof AdminIndexRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/$section': {
+      id: '/admin/$section'
+      path: '/$section'
+      fullPath: '/admin/$section'
+      preLoaderRoute: typeof AdminSectionRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/health/': {
       id: '/health/'
       path: '/health'
@@ -136,10 +191,22 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AdminRouteChildren {
+  AdminSectionRoute: typeof AdminSectionRoute
+  AdminIndexRoute: typeof AdminIndexRoute
+}
+
+const AdminRouteChildren: AdminRouteChildren = {
+  AdminSectionRoute: AdminSectionRoute,
+  AdminIndexRoute: AdminIndexRoute,
+}
+
+const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   SplatRoute: SplatRoute,
-  AdminRoute: AdminRoute,
+  AdminRoute: AdminRouteWithChildren,
   McpRoute: McpRoute,
   HealthLinksRoute: HealthLinksRoute,
   HealthIndexRoute: HealthIndexRoute,

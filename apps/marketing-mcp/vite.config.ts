@@ -1,3 +1,4 @@
+import tailwindcss from "@tailwindcss/vite";
 import viteReact from "@vitejs/plugin-react";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import { nitro } from "nitro/vite";
@@ -7,6 +8,7 @@ export default defineConfig({
   server: { port: 8809, strictPort: true },
   resolve: { tsconfigPaths: true },
   plugins: [
+    tailwindcss(),
     tanstackStart({ spa: { enabled: true, maskPath: "/admin" } }),
     nitro({
       preset: "bun",

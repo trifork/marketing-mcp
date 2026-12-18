@@ -1,4 +1,6 @@
-import { Node, type AnyExtension, type JSONContent } from "@tiptap/core";
+import { Extension, Node, type AnyExtension, type JSONContent } from "@tiptap/core";
+import type { Node as PmNode } from "@tiptap/pm/model";
+import { Plugin } from "@tiptap/pm/state";
 import { Table, TableKit } from "@tiptap/extension-table";
 import { MarkdownManager } from "@tiptap/markdown";
 import StarterKit from "@tiptap/starter-kit";
@@ -17,7 +19,13 @@ export const ValueChip = Node.create({
   atom: true,
   selectable: true,
   addAttributes: () => ({ key: { default: "" }, wrap: { default: "" } }),
-  parseHTML: () => [{ tag: "span[data-value-chip]" }],
+  // Copy and paste inside the editor keeps chips; an unknown key is reported before saving.
+  parseHTML: () => [
+    {
+      tag: "span[data-value-chip]",
+      getAttrs: (el) => ({ key: el.getAttribute("data-value-chip") ?? "", wrap: el.getAttribute("data-wrap") ?? "" }),
+    },
+  ],
   renderHTML: ({ node }) => [
     "span",
     { "data-value-chip": node.attrs.key, "data-wrap": node.attrs.wrap, class: "value-chip" },
@@ -50,7 +58,8 @@ export const GeneratedBlock = Node.create({
   atom: true,
   draggable: false,
   addAttributes: () => ({ key: { default: "" } }),
-  parseHTML: () => [{ tag: "div[data-generated-block]" }],
+  // No parse rules: pasted HTML can't create or fake a locked block.
+  parseHTML: () => [],
   renderHTML: ({ node }) => [
     "div",
     { "data-generated-block": node.attrs.key, class: "locked-block", contenteditable: "false" },
@@ -86,7 +95,7 @@ export const LockedCode = Node.create({
   atom: true,
   draggable: false,
   addAttributes: () => ({ markdown: { default: "" } }),
-  parseHTML: () => [{ tag: "pre[data-locked-code]" }],
+  parseHTML: () => [],
   renderHTML: ({ node }) => [
     "pre",
     { "data-locked-code": "", class: "locked-block", contenteditable: "false" },
@@ -112,17 +121,38 @@ const ProseTable = Table.extend({
   },
 });
 
-/** Locked nodes: they can't be edited or deleted in the prose editor. */
-export const lockedNodeTypes = ["generatedBlock", "lockedCode"] as const;
+const lockedNodeTypes = new Set(["generatedBlock", "lockedCode"]);
 
-/** The editor schema: Markdown prose, value chips and locked blocks. No raw HTML or editable code blocks. */
+/** The locked blocks in a document, in order, as their Markdown. */
+export function lockedBlocks(doc: PmNode): string[] {
+  const blocks: string[] = [];
+  doc.descendants((node) => {
+    if (lockedNodeTypes.has(node.type.name)) blocks.push(`${node.type.name}:${node.attrs.key ?? node.attrs.markdown}`);
+  });
+  return blocks;
+}
+
+/** Rejects any edit that removes, adds or changes a locked block: generated blocks and HTML/CSS stay as they are. */
+export const lockedBlocksPlugin = () =>
+  new Plugin({
+    filterTransaction: (tr, state) =>
+      !tr.docChanged || lockedBlocks(state.doc).join("\n") === lockedBlocks(tr.doc).join("\n"),
+  });
+
+const LockedBlocks = Extension.create({ name: "lockedBlocks", addProseMirrorPlugins: () => [lockedBlocksPlugin()] });
+
+/**
+ * The editor schema: Markdown prose, value chips and locked blocks. No raw HTML or editable code blocks, and no
+ * trailing-node paragraph, which would change the Markdown of a text that ends in a list or block.
+ */
 export const proseExtensions: AnyExtension[] = [
-  StarterKit.configure({ codeBlock: false, link: { openOnClick: false } }),
+  StarterKit.configure({ codeBlock: false, trailingNode: false, link: { openOnClick: false } }),
   TableKit.configure({ table: false }),
   ProseTable,
   ValueChip,
   GeneratedBlock,
   LockedCode,
+  LockedBlocks,
 ];
 
 export type ProseDoc = { doc: JSONContent; lead: string; trail: string };
@@ -135,8 +165,13 @@ export function parseProse(markdown: string, manager: MarkdownManager = defaultM
   return { doc: manager.parse(body.slice(0, body.length - trail.length)), lead, trail };
 }
 
+const isEmptyParagraph = (node: JSONContent) => node.type === "paragraph" && !node.content?.length;
+
+/** Empty paragraphs at the end (e.g. typed after a block, then deleted) carry no Markdown, so they're dropped. */
 export function serializeProse({ doc, lead, trail }: ProseDoc, manager: MarkdownManager = defaultManager()): string {
-  return `${lead}${manager.serialize(doc)}${trail}`;
+  const content = [...(doc.content ?? [])];
+  while (content.length > 0 && isEmptyParagraph(content.at(-1)!)) content.pop();
+  return `${lead}${manager.serialize({ ...doc, content })}${trail}`;
 }
 
 let manager: MarkdownManager | undefined;
