@@ -31,7 +31,7 @@ bun run db:up         # from P2: SQL Server in Docker (compose.yaml in the app f
 
 ## Working Rules
 
-- **One feature at a time:** work on one phase, and do its steps in order. Don't start the next phase until the previous phase's commits and its harness review are done.
+- **One feature at a time:** work on one phase, and do its steps in order. Each commit must pass `bun run verify`; if intermediate steps can't, commit them together and say which steps the commit covers. Don't start the next phase until the previous phase's commits and its harness review are done.
 - **Stay in scope:** follow the phase's `outOfScope` list in `feature_list.json` and the boundaries below. If something is out of scope, write it under "Notes for next session" in `progress.md` instead of doing it.
 - **Unknowns:** if a final decision turns out to be impossible, or a library behaves differently than the decision assumes, stop and ask the user. Don't work around it.
 - **Library APIs:** look up current docs (Context7) before using Drizzle v1 RC, TanStack Start/Form, Nitro, shadcn/ui, TipTap (`@tiptap/markdown`), azapi or the Azure SQL free offer. These APIs move fast.
@@ -52,7 +52,7 @@ bun run db:up         # from P2: SQL Server in Docker (compose.yaml in the app f
 
 ## Tests
 
-- Unit-test the domain, renderers, services and upgrade functions. Build test data with `createTestBrand()` (added in P0), not real brand data. The one exception is the P0 output-pinning snapshot test, which is deleted in P2.
+- Unit-test the domain, renderers, services and upgrade functions. Build test data with `createTestBrand()` (`src/create-test-brand.ts`), not real brand data. The one exception is the output-pinning snapshot test (`src/output-pin.test.ts`): never update its snapshot (`bun test -u`) before P2 deletes it; a diff there is a parity bug.
 - Don't test React components, repositories, or HTTP and framework wiring. Don't commit integration or e2e tests. The e2e reviewer checks end-to-end behaviour on the fly.
 
 ## Tool conventions (lint-enforced in `eslint.config.js`)

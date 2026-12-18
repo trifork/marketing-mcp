@@ -111,7 +111,7 @@
         "ac00a06",
         "a6f0e38"
       ],
-      "harnessReview": "pending",
+      "harnessReview": "done",
       "evidence": "Pin unchanged, HTTP dumps + gallery identical to ed645dc, verify green (96 tests). See progress.md."
     },
     {
@@ -121,17 +121,22 @@
       "dependencies": [
         "P0"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
           "id": "P1.1",
-          "do": "`git mv server apps/marketing-mcp` (history-preserving; no workspaces). Add TanStack Start (React, spa.enabled) and the nitro/vite plugin with preset 'bun', serving on port 8809 in both dev and prod. Adapt tsconfig, eslint and prettier (generated route tree ignored). Keep `bun test`, and add build to `verify`.",
+          "do": "`git mv server apps/marketing-mcp` (history-preserving; no workspaces). Add TanStack Start (React, spa.enabled) and the nitro/vite plugin with preset 'bun', serving on port 8809 in both dev and prod. Adapt tsconfig, eslint and prettier (generated route tree ignored). Keep `bun test`, and add build to `verify`. Vite must resolve the `@/` tsconfig path alias (used by src/brand and src/tools). Move output-pin.test.ts and its __snapshots__ with the folder; never run `bun test -u`.",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.1a",
+          "do": "Guardrail (repeated risk: server-only code leaking to the client): add an eslint no-restricted-imports rule so src/domain and src/routes (non-server files) can't import node:*, bun, @modelcontextprotocol/server or *.server modules. Enforced by `bun run verify`.",
           "status": "not-started"
         },
         {
           "id": "P1.2",
-          "do": "Move code into the target layout: src/domain (schema, renderers), *.server.ts (MCP server factory, brand file loader, link checker, telemetry), src/routes.",
+          "do": "Finish the target layout. Already in place from P0: src/domain (schema, renderers, sections), src/brand/load-brand.server.ts, src/tools/* via defineTool, src/create-test-brand.ts. Still to do: rename the MCP server factory (server.ts), link checker (health/links.ts) and telemetry.ts to *.server.ts, add src/routes, and keep src/domain free of node:*/bun imports. tool-calls.ts stays (output-pin.test.ts and server.test.ts use it).",
           "status": "not-started"
         },
         {
@@ -141,7 +146,7 @@
         },
         {
           "id": "P1.4",
-          "do": "Make sure the brand files are part of the server build (no runtime paths relative to source files) until P2 deletes them.",
+          "do": "Make load-brand.server.ts work in the Nitro bundle: it uses readFileSync(new URL('./logos/…', import.meta.url)) and reads slide/content files the same way, which breaks once bundled. Replace these with bundled imports (e.g. Vite `?raw`) or Nitro server assets — check the current Nitro/TanStack Start docs via Context7 first. JSON imports already bundle. Prove it on the BUILT output started from a different cwd.",
           "status": "not-started"
         },
         {
@@ -151,7 +156,7 @@
         },
         {
           "id": "P1.6",
-          "do": "Delete src/gallery, its tests and /tools/:name. Record in progress.md the last commit SHA that contains gallery/render-markdown.ts as GALLERY_SHA (P4 ports it).",
+          "do": "Delete src/gallery (index, pages, specimens, escape-html, render-markdown — note it uses Bun.markdown, which P4 must replace), its tests and /tools/:name. Record in progress.md the last commit SHA that contains gallery/render-markdown.ts as GALLERY_SHA (P4 ports it).",
           "status": "not-started"
         },
         {
@@ -167,12 +172,13 @@
       ],
       "acceptance": [
         "`cd apps/marketing-mcp && bun run verify` (including build) is green, and `git diff -M $P0_PIN -- '*/__snapshots__/*'` shows only the rename (content unchanged).",
-        "Built server (`bun run build` then start the output): the HTTP MCP dump is identical to the P0 dump.",
+        "Built server (`bun run build`, then start the output from a cwd other than the app folder): the HTTP MCP dump (docs/harness/mcp-dump.ts) is identical (`diff <(jq -S . a) <(jq -S . b)`) to a dump from P0_DONE (a6f0e38) run in a /tmp/opencode worktree.",
         "GET /health returns 200 {status:\"ok\"}. GET /health/links returns 200 or 503 JSON. GET / returns 404. GET /tools/get_trifork_colors returns 404. GET /admin returns 200 HTML.",
         "`docker build -t marketing-mcp:local apps/marketing-mcp` succeeds, and the container serves /mcp on 8809 as a non-root user.",
         "`git ls-files apps/marketing-mcp | grep -i gallery` is empty, and no orphaned helpers (escape-html, specimens, tool-calls if unused) remain.",
         "No server-only code in the client bundle: `grep -rlE \"@modelcontextprotocol/server|readFileSync\" apps/marketing-mcp/.output/public` is empty.",
-        "The release.yml paths, context and jq path all point at apps/marketing-mcp/, and `git grep -n 'server/' -- .github README.md AGENTS.md apps` finds no stale path. The version in package.json is unchanged."
+        "The release.yml paths, context and jq path all point at apps/marketing-mcp/, and `git grep -n 'server/' -- .github README.md AGENTS.md apps` finds no stale path. The version in package.json is unchanged.",
+        "`bun run verify` includes `build`, and lint fails if a file in src/domain imports node:fs (checked by temporarily adding such an import)."
       ],
       "outOfScope": [
         "DB",
@@ -190,16 +196,18 @@
         "Server/client boundary: only *.server.ts and server routes import the MCP SDK, fs or telemetry.",
         "MCP route parity with the old Bun.serve handler (methods, headers, status codes, stateless).",
         "Dockerfile: small image, frozen lockfile, non-root, correct entrypoint for the Nitro bun output.",
-        "Nothing left over from the gallery; generated files are not linted or formatted."
+        "Nothing left over from the gallery; generated files are not linted or formatted.",
+        "Brand file loading in the bundle: no readFileSync/import.meta.url paths left in load-brand.server.ts; output-pin snapshot not regenerated."
       ],
       "e2eScenarios": [
-        "Run the BUILT server (not dev). Dump all tool outputs over HTTP and diff them against the P0 dump.",
+        "Run the BUILT server (not dev) from a different cwd. Dump all tool outputs over HTTP and diff them against a dump of P0_DONE (a6f0e38) from a /tmp/opencode worktree.",
         "curl the route table: /, /tools/x, /health, /health/links, /admin, /mcp with GET and DELETE. Compare against the acceptance criteria.",
         "Build and run the Docker image. Do initialize + tools/list against it.",
         "Check that the repo opencode.json local MCP (http://localhost:8809/mcp) still works with `bun run dev`."
       ],
       "notes": [
-        "Bun text imports (`with { type: \"text\" }`) and readFileSync(new URL(..., import.meta.url)) don't survive a Vite/Nitro bundle. Check P1.4 on the built output, not only in dev."
+        "Bun text imports (`with { type: \"text\" }`) and readFileSync(new URL(..., import.meta.url)) don't survive a Vite/Nitro bundle. Check P1.4 on the built output, not only in dev.",
+        "Hardcoded rule/overview prose in tool code (icons, imagery, logos, typography heading) stays as-is in P1 (outOfScope: changing tool output); P2.3 moves it into the brand seed."
       ],
       "reviews": {
         "general": {
@@ -237,7 +245,7 @@
         },
         {
           "id": "P2.3",
-          "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed).",
+          "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed). Also move the rule/overview prose still hardcoded in tool code (icons, imagery, logos, typography heading '(1920 × 1080 slide canvas)') into brand fields so admins can edit it; output parity with the pin must hold.",
           "status": "not-started"
         },
         {
@@ -521,7 +529,7 @@
         },
         {
           "id": "P5.2",
-          "do": "Managed identity id-marketing-mcp-prod as a DB user with db_owner, created by a one-time SQL step that a marketing-mcp-admins member runs after the first apply (recommended over the mssql provider, see the harness README). Written into the deploy runbook.",
+          "do": "Managed identity id-marketing-mcp-prod as a DB user with db_owner, created by a one-time SQL step that a marketing-mcp-admins member runs after the first apply (recommended over the mssql provider, see docs/harness/README.md). Written into the deploy runbook.",
           "status": "not-started"
         },
         {

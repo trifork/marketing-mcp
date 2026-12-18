@@ -1,6 +1,6 @@
 # Harness for the data-driven brand project
 
-This is a proposed agent harness for `/home/lasse/GitRepos/trifork/marketing-mcp`. The build agent copies these files into the repo during P0.0, keeping the same relative paths. `validate-harness.mjs` scores the harness 100/100. That only checks structure; it says nothing yet about how well the harness works in practice.
+This is the agent harness for this repo, installed in P0.0 (`1fac12c`). The table below maps the original harness files to their repo paths. This README itself lives at `docs/harness/README.md`, not the repo root. `validate-harness.mjs` scores the harness 100/100. That only checks structure; it says nothing yet about how well the harness works in practice.
 
 ## Files → repo paths
 
@@ -20,7 +20,7 @@ This is a proposed agent harness for `/home/lasse/GitRepos/trifork/marketing-mcp
 
 **Install (step P0.0):**
 
-1. Copy the files.
+1. Copy the files (this README goes to `docs/harness/README.md`; never overwrite the repo `README.md`).
 2. `chmod +x init.sh`.
 3. Add `"verify": "bun run typecheck && bun run lint && bun run format:check && bun test"` to `server/package.json`.
 4. Run `./init.sh`.
