@@ -77,7 +77,7 @@ The plugin is skipped while `vite build` prerenders the `/admin` shell: TanStack
 
 ## Database
 
-- **Migrations** are in `drizzle/` and run on every boot; `migrate()` skips applied ones (journal: `drizzle.__drizzle_migrations`). The Docker image copies `drizzle/` next to `.output`, and the repository reads it from the working directory. To change the table, edit `src/db/schema.server.ts` and run `bunx drizzle-kit generate`. Brand content changes go through upgrades, not migrations.
+- **Migrations** are in `drizzle/` and run on every boot; `migrate()` skips applied ones (journal: `drizzle.__drizzle_migrations`). The repository bundles every `drizzle/*/migration.sql` into the server at build time (`import.meta.glob` with `?raw`) and writes them to a temporary folder for Drizzle's migrator, so the built server and the Docker image work from any working directory. To change the table, edit `src/db/schema.server.ts` and run `bunx drizzle-kit generate`. Brand content changes go through upgrades, not migrations.
 - **Connection** comes from env vars: `DB_SERVER`, `DB_PORT` (default 1433), `DB_NAME`, `DB_TRUST_SERVER_CERTIFICATE`, and `DB_AUTH`: `sql` (default; `DB_USER`, `DB_PASSWORD`) or `managed-identity` (Entra with the user-assigned identity in `AZURE_CLIENT_ID`). The `dev` and `start` scripts set the local values inline. Managed identity is first proven at the P5 deploy.
 - **Local**: `bun run db:up` starts SQL Server 2022 from `compose.yaml` (fixed local-only SA password) and creates the `marketing` database. The first app boot creates the table and seeds the brand.
 
