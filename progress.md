@@ -5,8 +5,8 @@ The project log. Newest entries go at the top of each section. Record facts and 
 ## Current State
 
 **Last Updated:** 2026-12-18
-**Active phase / step:** P3 done; next: harness review, then P4
-**Branch / HEAD:** main / 4ae2a7e
+**Active phase / step:** P4 done; next: harness review, then P5
+**Branch / HEAD:** main / ad73df2
 **`./init.sh`:** green
 
 ## Markers
@@ -17,6 +17,8 @@ Later phases refer to these SHAs.
 |---|---|---|
 | P0_BASE | 1fac12c | Harness installed; P0 diff base |
 | P0_PIN | ed645dc | Commit with the output-pinning snapshot test (P0.1) |
+| P4_BASE | 17a5c40 | P4 diff base |
+| P4_DONE | ad73df2 | Last P4 commit before harness review |
 | P3_BASE | 7024b8a | P3 diff base |
 | P3_DONE | 4ae2a7e | Last P3 commit before harness review |
 | P2_BASE | 61cf540 | P2 diff base |
@@ -33,6 +35,9 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 
 - **2026-12-18, P3:** server functions live in `src/server-fns/` (importable by the P4 UI); the `/admin` loader calls `getBrand`, because Start only bundles server functions reachable from the client.
 - **2026-12-18, P3:** auth middleware puts the ready `BrandService` on the context (503 until loaded); other failures map to a generic 500 (400 for a bad envelope).
+- **2026-12-18, P4.1 spike passed:** TipTap 3.35 + @tiptap/markdown round-trips every stored prose field byte for byte: value chips (inline atom for `{{key}}`), generated-block cards, locked fenced code, whitespace normalisation; a field is only re-serialised after an edit.
+- **2026-12-18, P4.7:** preview Markdown uses `marked` ^17 on its own `new Marked()` instance; gallery renderer ported, specimen cards not.
+- **2026-12-18, P4:** all `content.*` prose fields are editable, each on exactly one page. Friendlier zod messages (no shape change). shadcn keeps `@/` aliases. Admin routes `/admin` → `/admin/$section`, SSR'd via the getBrand loader.
 - **2026-12-18, P3 review (user choice):** audit events are App Insights custom events: OTel log records with `microsoft.custom_event.name`, via `AzureMonitorLogExporter`; added `@opentelemetry/api-logs` + `sdk-logs` ~0.200.0 to match the exporter. Real arrival in `customEvents` is checked after the P5 deploy.
 - **2026-12-18, P3:** `user` is the Entra object id; the display name is in `details.userName`.
 - **2026-12-18, P3:** `saveBrand` returns `{ok, brand, warnings} | {ok:false, errors, warnings}`; link checks are bounded (5 s per URL, 10 s total).
@@ -50,6 +55,16 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 | Step | Command / check | Result |
 |---|---|---|
 | P0.0 | `./init.sh` | green: typecheck, lint, format, 68 tests |
+| P4 review fix | `bun run verify` (orchestrator) + reviewer probes | chunks ≤ 147.4 KB gzip, budget 160 KB fails on a 199.7 KB probe and on TipTap in a non-prose chunk |
+| P4 review fix | e2e: /admin/tools resource entries | no prose-field/TipTap chunk; prose ARIA invalid/describedby/label correct; final dump byte-identical |
+| P4.0 | `bunx eslint` on probes in src/lib (node:fs, @/runtime.server, Bun) and src/admin (drizzle-orm) | 5 browser-safe errors; probes removed; `eslint .` clean |
+| P4.1 | `bun /tmp/opencode/impl-P4/roundtrip.ts` over the real DB brand | 32/32 prose fields byte-identical |
+| P4.1 | agent-browser: type "x" + Backspace in all 32 prose editors, save, sqlcmd compare | identical on every page |
+| P4.2–P4.8 | agent-browser no-op Save on all 11 pages, sqlcmd dump vs start | identical ×11; audit changes [] |
+| P4.7 | agent-browser edit → Save → `cmp` preview Markdown vs /mcp | equal for 9 tools; new values in /mcp |
+| P4.8 | UI: empty tool description / `{{nope}}` / broken photo URL / literal #FF6600 | blocked / server error at field / 404 warning / warning, saved |
+| P4 | `bun run db:down && bun run verify` | exit 0; 180 pass |
+| P4 | final sqlcmd dump vs start | identical |
 | P3 review fix | `bun /tmp/opencode/p3-fix/envelope.ts` (app audit sink → AzureMonitor `logToEnvelope`, no network) | `Microsoft.ApplicationInsights.Event`, baseType `EventData`, name `brand.saved`, audit.* properties |
 | P3 review fix | prod build with APPLICATIONINSIGHTS_CONNECTION_STRING, 2 saves, SIGTERM | boot OK, saves 200 ×2, clean shutdown; network send not captured (HTTPS only) |
 | P3 review fix | `bun run verify` (DB down) | exit 0; 139 pass |
@@ -88,6 +103,10 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 | P2 | general | 1 | 2 medium: tool prose hardcoded; P2 evidence missing in progress.md | Prose → 2→3 upgrade (50c95f2); evidence recorded at close |
 | P2 | general | 2 | none | SATISFIED |
 | P2 | e2e | 1 | 1 high: boot fails from another cwd (migrations path); 1 medium: progress.md | Fixed in 153cc3e; evidence recorded at close |
+| P4 | general | 1 | 1 medium: 881 KB admin chunk; 1 low: prose field ARIA | Fixed in ad73df2 |
+| P4 | general | 2 | none | SATISFIED |
+| P4 | e2e | 1 | none | SATISFIED |
+| P4 | e2e | 2 | none (focused re-test of ad73df2) | SATISFIED |
 | P3 | general | 1 | 1 medium: audit sent as a span (dependency), not a custom event | User chose custom event; fixed in 4ae2a7e |
 | P3 | general | 2 | none | SATISFIED |
 | P3 | e2e | 1 | none | SATISFIED |
@@ -101,6 +120,7 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 
 Out-of-scope findings, refactoring ideas and repeated mistakes go here. The harness review reads this section.
 
+- P4 fix subagent hung during its agent-browser check after committing; the user cancelled it. Subagent prompts should require `timeout` on long commands and background servers.
 - P1 decisions accepted by the review: the lint guard covers src/domain, src/tools and UI *.tsx routes; the SPA shell is at /admin; the Bun idleTimeout is a global 90 s; tests use a ?raw preload shim; telemetry flush works through the Nitro shutdown hook but isn't proven with a real connection string.
 - The P0 implementer committed P0.2–P0.5 as one commit, because the intermediate states didn't pass verify.
 - 
