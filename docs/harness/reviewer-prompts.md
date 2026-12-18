@@ -7,6 +7,8 @@ Before sending a template, replace every `<…>` in it with values from the phas
 ```text
 Review phase <PHASE_ID> "<PHASE_NAME>" of the repo /home/lasse/GitRepos/trifork/marketing-mcp.
 
+Only access files inside /home/lasse/GitRepos/trifork/marketing-mcp (e2e may also use /tmp/opencode/e2e-<PHASE_ID>/ for throwaway files and worktrees). Use Context7 for library docs; don't read package sources outside the repo.
+
 Diff to review: git diff <P_BASE>..HEAD (plus `git status --short` for anything uncommitted).
 App folder: <APP_DIR>/. Read AGENTS.md, every nested AGENTS.md, and docs/data-driven-brand.md (final decisions; they override everything else) before reading the diff.
 
@@ -26,6 +28,7 @@ Also check:
 - No dead code, unused exports, or files left orphaned by the diff. No filler comments.
 - Docs that describe changed behaviour (ARCHITECTURE.md, README.md) were updated.
 - Boundaries: no version bump, no HTML/CSS template content changed (`git diff <P_BASE>..HEAD -- '*.html' '*.css'` shows moves only, unless this is P2 moving them into the seed migration), no .env files.
+- Docs drift: grep ARCHITECTURE.md, README.md and every AGENTS.md for statements that contradict docs/data-driven-brand.md or the code at HEAD (auth, storage, paths, commands, boot); each one is a medium finding.
 - Library usage matches current docs (look up Drizzle v1 RC, TanStack Start, Nitro, the MCP SDK and azapi with Context7 when in doubt).
 
 Run `cd <APP_DIR> && bun run verify` yourself, and report the result.
@@ -39,6 +42,8 @@ VERDICT: NOT SATISFIED
 
 ```text
 End-to-end test phase <PHASE_ID> "<PHASE_NAME>" of /home/lasse/GitRepos/trifork/marketing-mcp. Act as a tester, not a code reviewer. Your job is to show, by running the app, that each acceptance criterion holds.
+
+Only access files inside /home/lasse/GitRepos/trifork/marketing-mcp (e2e may also use /tmp/opencode/e2e-<PHASE_ID>/ for throwaway files and worktrees). Use Context7 for library docs; don't read package sources outside the repo.
 
 Read AGENTS.md and docs/data-driven-brand.md first. App folder: <APP_DIR>/. Phase base commit: <P_BASE>. Markers: <MARKERS>.
 
@@ -71,5 +76,6 @@ VERDICT: NOT SATISFIED
 ```text
 Fixed in <SHAS>. How each finding was handled:
 <FINDING → FIX or DECLINED: reason>
+Only access files inside /home/lasse/GitRepos/trifork/marketing-mcp (e2e may also use /tmp/opencode/e2e-<PHASE_ID>/ for throwaway files and worktrees). Use Context7 for library docs; don't read package sources outside the repo.
 Re-check those findings, then re-run anything the fixes could have affected. Same output format and VERDICT line as before.
 ```

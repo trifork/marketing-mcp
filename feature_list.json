@@ -225,7 +225,7 @@
         "4cb4535",
         "a44abba"
       ],
-      "harnessReview": "pending",
+      "harnessReview": "done",
       "evidence": "Built-server MCP dump identical to a6f0e38 (327,318 B); routes, Docker non-root, dev MCP, lint probe all PASS; verify green (73 tests + build). See progress.md."
     },
     {
@@ -235,22 +235,22 @@
       "dependencies": [
         "P1"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
           "id": "P2.1",
-          "do": "SPIKE (time-boxed to half a day, throwaway in /tmp/opencode/spike-db, NOT committed). Prove: drizzle-orm v1 RC mssql-core + mssql/tedious on Bun; nvarchar max json round-trip; migrate() from the Nitro bun-preset BUILT output against Docker SQL Server, with SQL password auth. Managed identity is NOT part of the spike; it is first proven at the P5 deploy. Record the result and the chosen ORM under Decisions in progress.md. If it fails, use Prisma 7 + the SQL Server driver adapter (pre-approved) and tell the user.",
+          "do": "SPIKE (time-boxed to half a day, throwaway in /tmp/opencode/spike-db, NOT committed). Prove: drizzle-orm v1 RC mssql-core + mssql/tedious on Bun; nvarchar max json round-trip; migrate() from the Nitro bun-preset BUILT output against Docker SQL Server, with SQL password auth. Managed identity is NOT part of the spike; it is first proven at the P5 deploy. Record the result and the chosen ORM under Decisions in progress.md. If it fails, use Prisma 7 + the SQL Server driver adapter (pre-approved) and tell the user. Also prove: (a) the migrations folder is reachable from the built .output and from the Docker release stage (it copies only .output today: use Nitro serverAssets or a Dockerfile COPY, and pass migrationsFolder explicitly); (b) boot code in a Nitro plugin (definePlugin, like src/telemetry-plugin.server.ts) is skipped during the build's /admin prerender (import.meta.prerender), so `bun run build` and `bun test` never need a DB.",
           "status": "not-started"
         },
         {
           "id": "P2.2",
-          "do": "compose.yaml (SQL Server 2022) in apps/marketing-mcp/, scripts db:up (waits until healthy) / db:down. Local DB settings live inline in the dev/start scripts; no .env files.",
+          "do": "compose.yaml (SQL Server 2022) in apps/marketing-mcp/, scripts db:up (waits until healthy) / db:down. Local DB settings live inline in the dev/start scripts; no .env files. Healthcheck with /opt/mssql-tools18/bin/sqlcmd -C; host port 1433; the SA password is a fixed local-only value in compose.yaml and the scripts.",
           "status": "not-started"
         },
         {
           "id": "P2.3",
-          "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed). Also move the rule/overview prose still hardcoded in tool code (icons, imagery, logos, typography heading '(1920 × 1080 slide canvas)') into brand fields so admins can edit it; output parity with the pin must hold.",
+          "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed). Also move the rule/overview prose still hardcoded in tool code (icons, imagery, logos, typography heading '(1920 × 1080 slide canvas)') into brand fields so admins can edit it; output parity with the pin must hold. Migrations live in apps/marketing-mcp/drizzle/ (outside src/, so drizzle-kit's snapshot.json files don't break the git ls-files criterion).",
           "status": "not-started"
         },
         {
@@ -270,7 +270,7 @@
         },
         {
           "id": "P2.7",
-          "do": "Boot: migrate → load → upgrade → validate → render all → fill cache. Retry connection errors (including 40613) with backoff for about 2 min, then exit the process non-zero (Container Apps restarts it). /mcp and /health return 503 until the brand is loaded. Never fall back to files.",
+          "do": "Boot: migrate → load → upgrade → validate → render all → fill cache. Retry connection errors (including 40613) with backoff for about 2 min, then exit the process non-zero (Container Apps restarts it). /mcp and /health return 503 until the brand is loaded. Never fall back to files. Runs in a Nitro plugin registered in vite.config.ts (not at module init); src/runtime.server.ts stops calling loadBrand() and reads the cache instead.",
           "status": "not-started"
         },
         {
@@ -281,6 +281,11 @@
         {
           "id": "P2.9",
           "do": "Prove parity (DB-backed HTTP dump == P1 dump), THEN delete the snapshot pin test, the file loader and every brand JSON/MD/HTML/CSS/SVG file. /health/links extracts URLs from the live brand. brand-literals.test.ts is replaced by service rule tests. Add a note at the top of docs/ambiguities.md: it is frozen as a historical record of how the seeded values were chosen; the live values are in the DB, edited via /admin.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.11",
+          "do": "GUARDRAIL: eslint no-restricted-imports so only the repository module imports drizzle-orm/mssql, and src/routes/mcp.ts, src/routes/health/** and the service can't import the repository or DB client. Replaces the grep check with a lint error.",
           "status": "not-started"
         },
         {
@@ -302,7 +307,8 @@
         "The pool keeps no idle connections for long. Nothing polls the DB, and /health and /health/links never query it.",
         "DB connection is configured by env vars. Local uses SQL auth via compose/scripts; Azure uses managed identity, selected by env.",
         "The Docker image still builds and runs against the compose DB.",
-        "`bun run verify` is green."
+        "`bun run verify` is green.",
+        "`bun run verify` (including the build's /admin prerender) passes with the DB container stopped; no unit test needs a DB."
       ],
       "outOfScope": [
         "server functions, auth, audit, link warnings (P3)",
@@ -313,17 +319,20 @@
       "verification": [
         "cd apps/marketing-mcp && bun run db:up && bun run verify",
         "cd apps/marketing-mcp && bun run build",
-        "git ls-files apps/marketing-mcp/src | grep -E '\\.(json|md|html|css|svg)$'"
+        "git ls-files apps/marketing-mcp/src | grep -E '\\.(json|md|html|css|svg)$'",
+        "cd apps/marketing-mcp && bun run db:down && bun run verify"
       ],
       "reviewFocus": [
         "Layering: repository has persistence only, service has rules only, no ORM types leak upward.",
         "Boot: retry classification (only transient errors retried), timeout, non-zero exit after the window, no stale fallback.",
         "Cache swap is atomic; a failed save leaves both DB and cache unchanged.",
         "Free-tier safety: pool idle settings, no keep-alive or polling.",
-        "The seed migration is one INSERT, deterministic, and doesn't depend on deleted files at runtime."
+        "The seed migration is one INSERT, deterministic, and doesn't depend on deleted files at runtime.",
+        "/mcp, /health and /health/links never reach the DB (lint guard P2.11 + code path), and boot/DB code doesn't run during prerender or bun test.",
+        "Order of commits: parity proven against the P1 dump before the pin test and brand files are deleted (P2.9), and the migrations folder ships in the Docker image."
       ],
       "e2eScenarios": [
-        "`docker compose down -v` then up, start the app: check migrations + seed, MCP dump == P1 dump. Restart: no new rows (query via `docker compose exec` sqlcmd).",
+        "`docker compose down -v` then up, start the app: check migrations + seed, MCP dump == P1 dump (baseline: worktree at af4d356). Restart: no new rows (query via `docker compose exec` /opt/mssql-tools18/bin/sqlcmd -C).",
         "Stop the DB container, start the app: watch /health = 503 and /mcp = 503 during retries, then the process exits non-zero after about 2 min. Repeat, but start the DB after 30 s: the app becomes ready.",
         "Change the brand row by hand with sqlcmd (e.g. orange 500), restart the app: the MCP returns the new value. Restore it afterwards.",
         "Run the built Docker image against the compose DB (same network)."
