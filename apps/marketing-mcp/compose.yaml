@@ -21,10 +21,11 @@ services:
           "sa",
           "-P",
           "Local_dev_only_1",
+          "-b",
           "-Q",
-          "SELECT 1",
+          "IF EXISTS (SELECT 1 FROM sys.databases WHERE state_desc <> 'ONLINE') RAISERROR('Databases are still recovering', 16, 1)",
         ]
-      interval: 5s
+      interval: 2s
       timeout: 5s
       retries: 30
       start_period: 10s
