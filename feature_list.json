@@ -681,6 +681,72 @@
       ],
       "harnessReview": "pending",
       "evidence": "fmt/validate green; prod plan 14 add, 1 change, 0 destroy (user OK, not applied); prod Docker image passes member/non-member/overage/unset/401/CSRF and save retry (short outage saves, >90 s → 503 unconfirmed); verify green (193 tests). Post-deploy checks pending (runbook). See progress.md."
+    },
+    {
+      "id": "P6",
+      "name": "Admin polish",
+      "description": "Trifork look for /admin, one scroll area per pane, help text for non-technical editors, and an /admin overview page.",
+      "dependencies": [
+        "P5"
+      ],
+      "status": "done",
+      "appDir": "apps/marketing-mcp",
+      "steps": [
+        {
+          "id": "P6.1",
+          "do": "Trifork look: Poppins 400/500 via @fontsource, shadcn variables mapped to fixed Trifork values in styles.css (admin chrome only; the MCP brand stays in the DB), unused .dark block removed, Trifork-style sidebar.",
+          "status": "done"
+        },
+        {
+          "id": "P6.2",
+          "do": "Full-height shell: the page never scrolls; sidebar, editor and preview scroll separately; the preview iframe fits its content with no scrollbar; narrow screens stack in one scroll area.",
+          "status": "done"
+        },
+        {
+          "id": "P6.3",
+          "do": "Help text: per-page summary (sections.ts), group hints, hints on unclear fields (tool title/description, role use, font stack, URLs, title lengths, locked blocks), friendlier labels, preview and save explanations.",
+          "status": "done"
+        },
+        {
+          "id": "P6.4",
+          "do": "/admin overview page instead of the redirect: what the admin is, how editing works, tips, a card per page; Overview link in the sidebar.",
+          "status": "done"
+        }
+      ],
+      "acceptance": [
+        "Admin uses Poppins and Trifork colours/radii",
+        "At 1440 and 1024 px each pane has at most one scrollbar and the preview iframe none",
+        "Every page has a summary; tool title/description fields explain where they are used",
+        "/admin shows an overview with a card per page",
+        "Saving still reaches /mcp",
+        "bun run verify green"
+      ],
+      "outOfScope": [
+        "Dark mode",
+        "Mobile layout",
+        "Help text stored in the DB",
+        "Preview content CSS (brand-driven)"
+      ],
+      "reviews": {
+        "general": {
+          "status": "satisfied",
+          "rounds": 2
+        },
+        "e2e": {
+          "status": "satisfied",
+          "rounds": 2
+        }
+      },
+      "commits": [
+        "a0219a1",
+        "5b0eab3",
+        "8529cb5",
+        "4ae4639",
+        "9115218",
+        "39c1218"
+      ],
+      "harnessReview": "pending",
+      "evidence": "verify green (194 tests); all 11 pages at 1440 and 1024 px: root never scrolls, panes scroll separately, preview iframe fits; save reached /mcp and was reverted. 9115218 alone fails format:check (fixed in 39c1218). See progress.md."
     }
   ]
 }

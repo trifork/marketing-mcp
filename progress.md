@@ -5,8 +5,8 @@ The project log. Newest entries go at the top of each section. Record facts and 
 ## Current State
 
 **Last Updated:** 2026-12-18
-**Active phase / step:** P5 done (code, plan reviewed, not applied); next: user deploys via the runbook in infrastructure/AGENTS.md, then record post-deploy results; P5 harness review
-**Branch / HEAD:** main / 7d1057a
+**Active phase / step:** P6 done; P5 deployed (0.2.5). Next: user's browser checks on prod, P5/P6 harness review, then retire the harness files
+**Branch / HEAD:** main / 39c1218
 **`./init.sh`:** green
 
 ## Markers
@@ -57,6 +57,9 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 ## Evidence
 
 | Step | Command / check | Result |
+| P6 | `bun run verify` | green, 194 tests (9115218 alone fails format:check; fixed in 39c1218) |
+| P6 | agent-browser, 11 pages at 1440×900 and 1024×900, `scrollTo(0, 1e6)` | root scrollY 0 everywhere; editor/preview panes scroll separately at xl, one area below; preview iframe fits, no scrollbar |
+| P6 | e2e save of a tool title, `tools/list` on /mcp, revert | new title served, original restored |
 |---|---|---|
 | P0.0 | `./init.sh` | green: typecheck, lint, format, 68 tests |
 | P5 review fix | fmt -check + validate after 082c527 (secret end_date via time_rotating, tokenStore off, SQL-login fallback removed) and 8bed4ed (per-user editors) | FMT_OK; valid |
@@ -68,6 +71,9 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 | P5 e2e fix (503 across bundles) | grep DbUnavailableError .output/server | two class copies (Nitro plugins, server fns); instanceof failed across them |
 | P5 e2e fix (503 across bundles) | `timeout 600 bun run verify` | 193 pass, 0 fail; build + bundle check ok (2556af9) |
 | P5 e2e fix (503 across bundles) | prod build, DB stopped, saveBrand | 503 after 1m30s with clean message; 9 retry lines logged |
+| P5 deploy | user apply (5 added, 1 changed) of 0.2.5 + one-time SQL; `az containerapp revision list` | revision 0000005 Healthy, RunningAtMaxScale, 100% traffic; portal "Activation failed" was from before the SQL grant |
+| P5 deploy | `az containerapp logs show` | "Brand loaded (0 warnings)": managed identity connects to Azure SQL |
+| P5 deploy | curl prod `/health`, `/health/links`, `POST /mcp` initialize, `/admin`, `POST /_serverFn/x` | 200, 200, 200 (server 0.2.5), 302 to login.microsoftonline.com (401 for non-browser clients), 401 |
 | P5 | `terraform plan -input=false` re-run after editors-by-group, refactor and retry fixes (user OK; orchestrator) | 14 to add, 1 to change, 0 to destroy; no errors or warnings; ADMIN_EDITORS_GROUP_ID set, group_membership_claims on, assignment not required. Log /tmp/opencode/p5-plan2.log |
 | P5 | `terraform plan -input=false` in environments/prod (user OK; orchestrator) | 14 to add, 1 to change (container app: env vars, secrets, readiness probe), 0 to destroy; no errors. Log /tmp/opencode/p5-plan.log |
 | P5.1 | terraform validate (azapi DB with useFreeLimit + BillOverUsage, Entra-only server, firewall 0.0.0.0 + 4 dev ranges) | valid |
@@ -141,6 +147,10 @@ Decisions made during implementation. Decisions from the user go in `docs/data-d
 | P5 | general | 3 | 1 medium: "Nothing was saved" is unsupported; 1 low: ARCHITECTURE 503 cases | Fixed in 0fe08af |
 | P5 | general | 4 | 1 medium: UI title "Not saved" | Fixed in 7d1057a |
 | P5 | general | 5 | none | SATISFIED |
+| P6 | general | 1 | 1 medium: role opacity input lacked aria wiring | Fixed in 4ae4639 |
+| P6 | general | 2 | none | SATISFIED |
+| P6 | e2e | 1 | 1 high: Typography page scrolled the document (Radix hidden inputs escaped panes) | Fixed in 9115218 |
+| P6 | e2e | 2 | none | SATISFIED |
 
 ## Blockers / Risks
 
