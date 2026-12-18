@@ -19,6 +19,12 @@ function AdminError({ error }: ErrorComponentProps) {
   );
 }
 
+const navLink = "block rounded-lg border-l-2 border-transparent px-3 py-1.5 text-sm hover:bg-sidebar-accent";
+const activeNavLink = {
+  className: "border-sidebar-primary bg-sidebar-accent font-medium",
+  "aria-current": "page",
+} as const;
+
 function Admin() {
   return (
     <div className="flex h-dvh overflow-hidden">
@@ -26,24 +32,21 @@ function Admin() {
         <p className="text-xs font-medium tracking-[0.16em] text-sidebar-primary uppercase">Trifork</p>
         <p className="mb-6 text-lg">Brand admin</p>
         <ul className="grid gap-1">
+          <li className="mb-3">
+            <Link to="/admin" activeOptions={{ exact: true }} className={navLink} activeProps={activeNavLink}>
+              Overview
+            </Link>
+          </li>
           {adminSections.map((s) => (
             <li key={s.slug}>
-              <Link
-                to="/admin/$section"
-                params={{ section: s.slug }}
-                className="block rounded-lg border-l-2 border-transparent px-3 py-1.5 text-sm hover:bg-sidebar-accent"
-                activeProps={{
-                  className: "border-sidebar-primary bg-sidebar-accent font-medium",
-                  "aria-current": "page",
-                }}
-              >
+              <Link to="/admin/$section" params={{ section: s.slug }} className={navLink} activeProps={activeNavLink}>
                 {s.title}
               </Link>
             </li>
           ))}
         </ul>
       </nav>
-      <main className="min-w-0 flex-1 overflow-y-auto xl:overflow-hidden">
+      <main className="min-w-0 flex-1 overflow-y-auto">
         <Outlet />
       </main>
     </div>

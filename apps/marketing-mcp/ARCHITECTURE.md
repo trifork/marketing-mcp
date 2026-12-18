@@ -15,7 +15,7 @@ Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextpr
 | `/mcp`             | MCP endpoint, any method; 503 until the brand is loaded      |
 | `/health`          | `{"status":"ok"}`; 503 `{"status":"starting"}` until loaded  |
 | `/health/links`    | brand.trifork.com link check, 200 or 503 JSON, cached 30 min |
-| `/admin`           | redirects to `/admin/colors`                                 |
+| `/admin`           | overview for editors: how editing works, a card per page     |
 | `/admin/$section`  | brand editor page per section (`src/admin/sections.ts`)      |
 | `/_serverFn/*`     | server functions `getBrand` (GET) and `saveBrand` (POST)     |
 | `/`, anything else | 404                                                          |
@@ -91,6 +91,8 @@ serve: /mcp → createServer(cache tools) → stored outputs       (no rendering
 
 - **Prose** (`prose-markdown.ts`, `prose-field.tsx`): TipTap with `@tiptap/markdown`. `{{key}}` is an inline value-chip node (also as `` `{{key}}` `` and `**{{key}}**`), a generated block such as `{{social.formats}}` on its own line is a locked card (`blockKeys`), and fenced code (HTML, CSS) is a locked block kept verbatim. A plugin rejects any edit that removes or changes a locked block, and pasted HTML can't create one. Every stored prose field round-trips byte for byte; a field's Markdown is only re-serialised after an edit. Unknown placeholders and literal brand values are shown live. The editor is loaded with `React.lazy`, so pages without prose don't download TipTap; `scripts/check-bundle.ts` (part of `verify`) fails when a browser chunk exceeds 160 KB gzip or TipTap leaks into another chunk.
 - **Preview** (`tool-preview.tsx`, `preview-markdown.ts`): `renderTool` on the unsaved form values, so it equals the `/mcp` output after saving. The Markdown is rendered with `marked` (its own instance; `@tiptap/markdown` registers tokenizers on the global one) into a sandboxed `allow-scripts` iframe (never `allow-same-origin`), with nested iframes for HTML snippets, colour swatches and image/SVG thumbnails, ported from the old gallery.
+
+- **Look and help** (`src/styles.css`, `sections.ts`): the admin's own chrome uses fixed Trifork values (Poppins 400/500, ink, blue and orange) mapped onto the shadcn variables; they style only the editor, while the brand the MCP serves stays in the DB. Each section has a `summary` (shown on its page and on the `/admin` overview) and every prose field a title and hint in `proseHelp`. The shell is full-height: the sidebar, editor and preview scroll separately (stacked in one scroll area below `xl`), and the preview iframe is sized to its content.
 
 ## Boot
 
