@@ -50,7 +50,7 @@ export const auth = createMiddleware({ type: "function" }).server(async ({ next 
       invalid
         ? "Invalid request."
         : unavailable
-          ? "The database is waking up or unavailable. Nothing was saved; try again in a minute."
+          ? "The database is waking up or unavailable. The save could not be confirmed; try again in a minute."
           : "The request failed. Try again later.",
     );
   }
