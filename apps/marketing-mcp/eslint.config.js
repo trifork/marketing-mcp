@@ -75,6 +75,24 @@ const local = {
         };
       },
     },
+    "no-cwd-paths": {
+      meta: { type: "problem", schema: [] },
+      create(context) {
+        const message =
+          "Runtime paths must not depend on the working directory or the source location (the built server runs from anywhere).";
+        return {
+          "MemberExpression[object.name='process'][property.name='cwd']"(node) {
+            context.report({ node, message });
+          },
+          "MemberExpression[object.type='MetaProperty'][property.name=/^(dirname|filename)$/]"(node) {
+            context.report({ node, message });
+          },
+          "Identifier[name=/^__(dirname|filename)$/]"(node) {
+            context.report({ node, message });
+          },
+        };
+      },
+    },
   },
 };
 
@@ -119,6 +137,11 @@ export default tseslint.config(
         { selector: defineTool, message: "Define tools in src/tools/<tool-name>/index.ts, not here." },
       ],
     },
+  },
+  {
+    files: ["src/**"],
+    ignores: ["**/*.test.ts"],
+    rules: { "local/no-cwd-paths": "error" },
   },
   {
     // UI routes (*.tsx) ship to the browser; server routes (*.ts with server handlers) are stripped from the client bundle.
