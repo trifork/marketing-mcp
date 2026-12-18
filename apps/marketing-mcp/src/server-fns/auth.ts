@@ -2,22 +2,35 @@ import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { readyBrandService } from "@/runtime.server";
-import { parsePrincipal, type User } from "@/service/principal";
+import { editorAccess, parsePrincipal, type User } from "@/service/principal";
 
 /** Local dev has no Easy Auth in front; the production build drops this user entirely. */
 const devUser = (): User | undefined => (import.meta.env.DEV ? { id: "dev-fake-user", name: "Dev User" } : undefined);
 
-/**
- * Puts the signed-in editor (from Easy Auth's X-MS-CLIENT-PRINCIPAL) and the brand service on the context. Answers 401
- * without a valid principal and 503 until the brand is loaded. Other failures become a generic 500; the details are
- * logged on the server only.
- */
-export const auth = createMiddleware({ type: "function" }).server(async ({ next }) => {
-  const user = parsePrincipal(getRequestHeader("x-ms-client-principal")) ?? devUser();
-  if (!user) {
+/** A signed-in member of the editors group (ADMIN_EDITORS_GROUP_ID), or the dev user. Sets 401/403 otherwise. */
+function editor(): User {
+  const principal = parsePrincipal(getRequestHeader("x-ms-client-principal"));
+  if (!principal) {
+    const dev = devUser();
+    if (dev) return dev;
     setResponseStatus(401);
     throw new Error("Not signed in.");
   }
+  const access = editorAccess(principal, process.env.ADMIN_EDITORS_GROUP_ID);
+  if (!access.ok) {
+    setResponseStatus(403);
+    throw new Error(`Not authorized. ${access.reason}`);
+  }
+  return { id: principal.id, name: principal.name };
+}
+
+/**
+ * Puts the signed-in editor (from Easy Auth's X-MS-CLIENT-PRINCIPAL) and the brand service on the context. Answers 401
+ * without a valid principal, 403 for a user outside the editors group, and 503 until the brand is loaded. Other
+ * failures become a generic 500; the details are logged on the server only.
+ */
+export const auth = createMiddleware({ type: "function" }).server(async ({ next }) => {
+  const user = editor();
   const service = readyBrandService();
   if (!service) {
     setResponseStatus(503);

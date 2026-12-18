@@ -1,11 +1,22 @@
-import { createFileRoute, Link, Outlet } from "@tanstack/react-router";
+import { createFileRoute, type ErrorComponentProps, Link, Outlet } from "@tanstack/react-router";
 import { brandQuery } from "@/admin/brand-query";
 import { adminSections } from "@/admin/sections";
 
 export const Route = createFileRoute("/admin")({
+  // getBrand's auth middleware rejects non-editors (401/403), so this also guards the page and its SSR.
   loader: ({ context }) => context.queryClient.ensureQueryData(brandQuery),
   component: Admin,
+  errorComponent: AdminError,
 });
+
+function AdminError({ error }: ErrorComponentProps) {
+  return (
+    <main className="mx-auto max-w-xl p-8">
+      <h1 className="mb-2 text-xl font-semibold">Trifork brand admin</h1>
+      <p role="alert">{error instanceof Error ? error.message : "Something went wrong."}</p>
+    </main>
+  );
+}
 
 function Admin() {
   return (
