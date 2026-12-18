@@ -43,7 +43,7 @@ src/
 ├── create-test-brand.ts     # createTestBrand(): small synthetic brand for unit tests
 ├── db/                      # repository: the only code that imports Drizzle/mssql (schema, connection config, transient errors)
 ├── links/                   # LinkChecker adapter: HTTP HEAD checks of brand.trifork.com URLs, with the 30 min /health/links cache
-├── service/                 # framework-free: ports, brand rules, BrandService, boot + retry, rendered-output cache, principal parser, audit diff, brand link extraction
+├── service/                 # framework-free and browser-safe (I/O only through ports): ports, brand rules, BrandService, boot + retry, rendered-output cache, principal parser, audit diff, brand link extraction
 ├── upgrades/                # ordered schemaVersion upgrades (n → n + 1) and their runner
 ├── domain/                  # browser-safe: Brand zod schema, {{key}} templates, text fields + literal-value warnings, sections, tokens CSS, HTML document, value helpers
 └── tools/                   # browser-safe: define-tool.ts, registry.ts (tools + renderTool), render-all.ts, one folder per tool
@@ -58,7 +58,7 @@ Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `sch
 - **Components and social guidelines** are stored as ordered sections: prose Markdown, or a locked `html` snippet. `joinSections` joins them into the tool output.
 - `/health/links` checks every brand.trifork.com URL in the live brand.
 
-Browser code — `src/domain`, `src/tools`, `src/admin`, `src/components`, `src/lib`, `src/hooks` and every `*.tsx` — must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle, mssql and JSON imports there. Server-only code lives in `*.server.ts` and in server routes (`src/routes/**/*.ts`), whose handlers Start strips from the client bundle.
+Browser code — `src/domain`, `src/tools`, `src/service`, `src/admin`, `src/components`, `src/lib`, `src/hooks` and every `*.tsx` — must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle, mssql and JSON imports there. Server-only code lives in `*.server.ts` and in server routes (`src/routes/**/*.ts`), whose handlers Start strips from the client bundle.
 
 Lint (`local/no-cwd-paths`) rejects `process.cwd()`, `__dirname`, `__filename` and `import.meta.dirname`/`filename` in non-test `src` files, because the built server runs from any working directory. It also keeps the layers apart: only `src/db` (and `drizzle.config.ts`) may import `drizzle-orm`, `drizzle-kit`, `mssql` or `tedious`; `src/routes/mcp.ts`, `src/routes/health/**` and `src/service` may not import `@/db/*`; `src/service` may not import `@/links/*` (it gets the `LinkChecker` port injected), `@tanstack/*`, `@modelcontextprotocol/*` or `nitro`.
 
@@ -72,7 +72,7 @@ serve: /mcp → createServer(cache tools) → stored outputs       (no rendering
 
 - **Repository** (`src/db/brand-repository.server.ts`): `migrate()`, `get()`, `save(brand, user)`. Each call opens a connection and closes it afterwards (pool `min: 0`, `max: 1`), so nothing stays connected and the Azure SQL free tier can auto-pause. Transient errors (connection refused or dropped, timeouts, Azure SQL 40613 and similar, SQL Server still starting) become `DbUnavailableError`; nothing else is retried.
 - **Service** (`src/service/`): `validateBrand()` returns errors with field paths (zod shape, role → existing palette colour, social title sizes, unknown `{{placeholder}}`, empty or missing tool text) and warnings (literal brand colours, tints, radii and fonts in text). `BrandService.save` persists before it swaps the cache, so a failed write leaves the cache unchanged. Last write wins; there is no staleness check.
-- **Cache** (`src/service/brand-cache.server.ts`): one snapshot of the brand, every tool's metadata and its output for every argument combination (tools only take optional enum arguments), and a cached link check from the injected `LinkChecker` port. A swap is one assignment. `runtime.server.ts` creates the cache with the HTTP link checker (`src/links/http-link-checker.server.ts`) and keeps it on `globalThis` because the Nitro plugins and Start's routes are separate bundles.
+- **Cache** (`src/service/brand-cache.ts`): one snapshot of the brand, every tool's metadata and its output for every argument combination (tools only take optional enum arguments), and a cached link check from the injected `LinkChecker` port. A swap is one assignment. `runtime.server.ts` creates the cache with the HTTP link checker (`src/links/http-link-checker.server.ts`) and keeps it on `globalThis` because the Nitro plugins and Start's routes are separate bundles.
 - **Upgrades** (`src/upgrades/`): `upgrades[n - 1]` turns schemaVersion n into n + 1. When the brand's shape changes, bump `schemaVersion` in `src/domain/brand.ts` and append an upgrade. If boot upgraded the stored brand, it writes it back once as user `system` and logs a `brand.upgraded` audit event.
 
 ## Server functions, auth and audit

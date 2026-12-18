@@ -3,8 +3,8 @@ import { createBrandRepository } from "@/db/brand-repository.server";
 import { connectionConfig } from "@/db/connection.server";
 import { httpLinkChecker } from "@/links/http-link-checker.server";
 import { brandCache, setBrandService } from "@/runtime.server";
-import { bootBrand } from "@/service/boot.server";
-import { createBrandService } from "@/service/brand-service.server";
+import { bootBrand } from "@/service/boot";
+import { createBrandService } from "@/service/brand-service";
 import { consoleAuditSink } from "@/service/ports";
 import { telemetryAuditSink } from "@/telemetry.server";
 

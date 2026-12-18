@@ -1,7 +1,7 @@
 import type { Brand } from "@/domain/brand";
 import { upgradeBrand } from "@/upgrades/upgrade-brand";
 import { diff } from "@/service/audit-diff";
-import type { BrandCache } from "@/service/brand-cache.server";
+import type { BrandCache } from "@/service/brand-cache";
 import { validateBrand, type Issue, type Validation } from "@/service/brand-rules";
 import { changedBrandLinks } from "@/service/brand-links";
 import type { AuditSink, BrandRepository, LinkChecker } from "@/service/ports";

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "bun:test";
 import { createTestBrand } from "@/create-test-brand";
-import { createBrandCache } from "@/service/brand-cache.server";
+import { createBrandCache } from "@/service/brand-cache";
 import { FakeLinkChecker } from "@/service/fake-link-checker";
 
 describe("BrandCache.swap", () => {

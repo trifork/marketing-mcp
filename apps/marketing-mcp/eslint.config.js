@@ -62,6 +62,18 @@ const serviceFrameworkImports = {
   message: "The service is framework-free.",
 };
 
+const servicePatterns = [parentImports, ormImports, dbImports, adapterImports, serviceFrameworkImports];
+
+const browserMessage =
+  "Browser code (src/domain, src/tools, src/service, src/admin, components, lib, hooks, *.tsx) must stay browser-safe.";
+
+const builtinImports = builtinModules.map((name) => ({ name, message: browserMessage }));
+
+const serverImports = {
+  regex: String.raw`^(node:|bun$|bun:|@modelcontextprotocol/server|drizzle)|\.server(\.ts)?$|\.json$`,
+  message: "Browser code must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
+};
+
 const local = {
   rules: {
     "tool-name-matches-folder": {
@@ -130,10 +142,7 @@ export default tseslint.config(
   {
     files: ["src/service/**"],
     rules: {
-      "no-restricted-imports": [
-        "error",
-        { patterns: [parentImports, ormImports, dbImports, adapterImports, serviceFrameworkImports] },
-      ],
+      "no-restricted-imports": ["error", { patterns: servicePatterns }],
     },
   },
   {
@@ -156,6 +165,7 @@ export default tseslint.config(
     files: [
       "src/domain/**",
       "src/tools/**",
+      "src/service/**",
       "src/**/*.tsx",
       "src/admin/**",
       "src/components/**",
@@ -167,30 +177,25 @@ export default tseslint.config(
       "no-restricted-imports": [
         "error",
         {
-          paths: builtinModules.map((name) => ({
-            name,
-            message:
-              "Browser code (src/domain, src/tools, src/admin, components, lib, hooks, *.tsx) must stay browser-safe.",
-          })),
-          patterns: [
-            parentImports,
-            ormImports,
-            {
-              regex: String.raw`^(node:|bun$|bun:|@modelcontextprotocol/server|drizzle)|\.server(\.ts)?$|\.json$`,
-              message:
-                "Browser code must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
-            },
-          ],
+          paths: builtinImports,
+          patterns: [parentImports, ormImports, serverImports],
         },
       ],
       "no-restricted-globals": [
         "error",
         {
           name: "Bun",
-          message:
-            "Browser code (src/domain, src/tools, src/admin, components, lib, hooks, *.tsx) must stay browser-safe.",
+          message: browserMessage,
         },
       ],
+    },
+  },
+  {
+    // The service is browser-safe as well as framework-free; its non-test files get both import rules.
+    files: ["src/service/**"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": ["error", { paths: builtinImports, patterns: [...servicePatterns, serverImports] }],
     },
   },
 );

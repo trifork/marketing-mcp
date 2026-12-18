@@ -1,5 +1,5 @@
 import { DbUnavailableError, type BrandRepository } from "@/service/ports";
-import type { BrandService } from "@/service/brand-service.server";
+import type { BrandService } from "@/service/brand-service";
 
 export type RetryOptions = {
   /** How long to keep retrying an unavailable database, in ms. */

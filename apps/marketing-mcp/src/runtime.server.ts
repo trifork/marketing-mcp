@@ -1,6 +1,6 @@
 import { httpLinkChecker } from "@/links/http-link-checker.server";
-import { createBrandCache, type BrandCache } from "@/service/brand-cache.server";
-import type { BrandService } from "@/service/brand-service.server";
+import { createBrandCache, type BrandCache } from "@/service/brand-cache";
+import type { BrandService } from "@/service/brand-service";
 
 type Runtime = { cache: BrandCache; service?: BrandService };
 

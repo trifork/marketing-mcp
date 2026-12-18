@@ -1,8 +1,8 @@
 import { describe, expect, it } from "bun:test";
 import { createTestBrand } from "@/create-test-brand";
-import { bootBrand, retryWhileUnavailable, type RetryOptions } from "@/service/boot.server";
-import { createBrandCache } from "@/service/brand-cache.server";
-import { createBrandService } from "@/service/brand-service.server";
+import { bootBrand, retryWhileUnavailable, type RetryOptions } from "@/service/boot";
+import { createBrandCache } from "@/service/brand-cache";
+import { createBrandService } from "@/service/brand-service";
 import { FakeLinkChecker } from "@/service/fake-link-checker";
 import { InMemoryBrandRepository } from "@/service/in-memory-repository";
 import { DbUnavailableError } from "@/service/ports";
