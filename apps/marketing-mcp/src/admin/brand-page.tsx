@@ -56,7 +56,7 @@ function Outcome({ outcome }: { outcome: SaveOutcome | undefined }) {
       )}
       {outcome.status === "failed" && (
         <Alert variant="destructive">
-          <AlertTitle>Not saved</AlertTitle>
+          <AlertTitle>Save not confirmed</AlertTitle>
           <AlertDescription>{outcome.message}</AlertDescription>
         </Alert>
       )}
