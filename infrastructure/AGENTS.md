@@ -24,7 +24,7 @@ The agent prepares code and this runbook. Every step below is run by the **user*
 
 1. **Editors:** add or remove members of the Entra group `marketing-mcp-editors` (Entra admin center → Groups). No Terraform change is needed. A change takes effect at the user's next sign-in (`/.auth/logout`, then open `/admin` again).
 2. **Version:** set `local.version` in `environments/prod/tf_locals.tf` to the released image tag (git tag `v0.2.6` → `0.2.6`), and commit.
-3. **Plan and apply** from the repo root (signed in with `az login` as someone who can create app registrations and assign Entra groups):
+3. **Plan and apply** from the repo root (signed in with `az login` as someone who can create app registrations and service principals):
 
    ```sh
    terraform -chdir=infrastructure/environments/prod init -input=false
