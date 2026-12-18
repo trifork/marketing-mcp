@@ -4,9 +4,11 @@
   "type": "module",
   "private": true,
   "scripts": {
-    "dev": "bun --bun vite dev",
+    "dev": "DB_SERVER=localhost DB_NAME=marketing DB_USER=sa DB_PASSWORD=Local_dev_only_1 DB_TRUST_SERVER_CERTIFICATE=true bun --bun vite dev",
     "build": "bun --bun vite build",
-    "start": "bun run .output/server/index.mjs",
+    "start": "DB_SERVER=localhost DB_NAME=marketing DB_USER=sa DB_PASSWORD=Local_dev_only_1 DB_TRUST_SERVER_CERTIFICATE=true bun run .output/server/index.mjs",
+    "db:up": "docker compose up -d --wait && docker compose exec db /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P Local_dev_only_1 -Q \"IF DB_ID('marketing') IS NULL CREATE DATABASE marketing\"",
+    "db:down": "docker compose down",
     "test": "bun test",
     "lint": "eslint .",
     "format": "prettier --write .",
