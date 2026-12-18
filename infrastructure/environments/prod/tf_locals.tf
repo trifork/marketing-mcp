@@ -53,6 +53,6 @@ locals {
   # (Entra ID Free can't assign groups to an enterprise app). Manage editors by group membership.
   editors_group_id = "f643a48c-5277-420a-80c7-728d0d95e72b" # marketing-mcp-editors
 
-  version = "0.2.5"
+  version = "0.2.6"
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"
 }
