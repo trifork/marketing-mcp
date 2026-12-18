@@ -5,11 +5,22 @@ import { createBrandCache } from "@/service/brand-cache";
 import { createBrandService } from "@/service/brand-service";
 import { InMemoryBrandRepository } from "@/service/in-memory-repository";
 import { FakeLinkChecker } from "@/service/fake-link-checker";
-import type { AuditEvent, BrokenLink } from "@/service/ports";
+import { DbUnavailableError, type AuditEvent, type BrokenLink } from "@/service/ports";
 
 const editor = { id: "editor-id", name: "Editor" };
 
 function setup(stored: unknown = createTestBrand(), broken: BrokenLink[] = []) {
+  // A fake clock for the save retry: sleeping advances time instead of waiting.
+  let time = 0;
+  const sleeps: number[] = [];
+  const saveRetry = {
+    windowMs: 90_000,
+    now: () => time,
+    sleep: async (ms: number) => {
+      sleeps.push(ms);
+      time += ms;
+    },
+  };
   const repository = new InMemoryBrandRepository(stored);
   const linkChecker = new FakeLinkChecker(broken);
   const cache = createBrandCache(linkChecker);
@@ -20,8 +31,9 @@ function setup(stored: unknown = createTestBrand(), broken: BrokenLink[] = []) {
     audit: { log: (event) => events.push(event) },
     linkChecker,
     now: () => new Date("2026-12-18T12:00:00Z"),
+    saveRetry,
   });
-  return { repository, cache, events, linkChecker, service };
+  return { repository, cache, events, linkChecker, service, sleeps };
 }
 
 /** The test brand as it was stored before schemaVersions 2 and 3 moved the tool guidance into content. */
@@ -135,6 +147,54 @@ describe("BrandService.save", () => {
     expect(result.ok).toBe(true);
     expect(result.warnings).toContainEqual({ path: "content.toneOfVoice", message: `Broken link ${url} (HTTP 404)` });
     expect(cache.get()?.brand.content.toneOfVoice).toContain(url);
+  });
+});
+
+describe("BrandService.save while the database is unavailable", () => {
+  const unavailable = () => new DbUnavailableError("Database unavailable");
+  const changed = () => {
+    const brand = createTestBrand();
+    brand.typography.family = "Othersans";
+    return brand;
+  };
+
+  it("retries until the database is back, then saves once, swaps the cache and logs one audit event", async () => {
+    const { repository, cache, events, service, sleeps } = setup();
+    await service.load(createTestBrand());
+    repository.failures.push(unavailable(), unavailable());
+
+    const result = await service.save(changed(), editor);
+
+    expect(result.ok).toBe(true);
+    expect(sleeps).toEqual([1_000, 2_000]);
+    expect(repository.saves).toHaveLength(1);
+    expect(cache.get()?.brand.typography.family).toBe("Othersans");
+    expect(events.filter((e) => e.action === "brand.saved")).toHaveLength(1);
+  });
+
+  it("gives up after the window without swapping the cache or logging", async () => {
+    const { repository, cache, events, service, sleeps } = setup();
+    await service.load(createTestBrand());
+    const before = cache.get();
+    repository.failures.push(...Array.from({ length: 50 }, unavailable));
+
+    await expect(service.save(changed(), editor)).rejects.toBeInstanceOf(DbUnavailableError);
+
+    expect(sleeps.reduce((a, b) => a + b, 0)).toBe(90_000);
+    expect(repository.saves).toEqual([]);
+    expect(cache.get()).toBe(before!);
+    expect(events.filter((e) => e.action === "brand.saved")).toEqual([]);
+  });
+
+  it("doesn't retry other errors", async () => {
+    const { repository, service, sleeps } = setup();
+    await service.load(createTestBrand());
+    repository.failures.push(new Error("write failed"));
+
+    await expect(service.save(changed(), editor)).rejects.toThrow("write failed");
+
+    expect(sleeps).toEqual([]);
+    expect(repository.saves).toEqual([]);
   });
 });
 

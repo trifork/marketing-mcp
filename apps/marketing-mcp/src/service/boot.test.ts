@@ -1,6 +1,7 @@
 import { describe, expect, it } from "bun:test";
 import { createTestBrand } from "@/create-test-brand";
-import { bootBrand, retryWhileUnavailable, type RetryOptions } from "@/service/boot";
+import { bootBrand } from "@/service/boot";
+import { retryWhileUnavailable, type RetryOptions } from "@/service/retry";
 import { createBrandCache } from "@/service/brand-cache";
 import { createBrandService } from "@/service/brand-service";
 import { FakeLinkChecker } from "@/service/fake-link-checker";

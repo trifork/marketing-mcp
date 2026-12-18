@@ -6,6 +6,7 @@ import { validateBrand, type Issue, type Validation } from "@/service/brand-rule
 import { changedBrandLinks } from "@/service/brand-links";
 import type { AuditSink, BrandRepository, LinkChecker } from "@/service/ports";
 import type { User } from "@/service/principal";
+import { retryWhileUnavailable, type RetryOptions } from "@/service/retry";
 
 type Deps = {
   repository: BrandRepository;
@@ -14,7 +15,12 @@ type Deps = {
   /** Checks the brand.trifork.com URLs a save added or changed. */
   linkChecker: LinkChecker;
   now?: () => Date;
+  /** Retry for a save while the database resumes from auto-pause; defaults to a 90 s window. */
+  saveRetry?: RetryOptions;
 };
+
+/** Covers a typical Azure SQL resume (about a minute), well below the 240 s Container Apps request timeout. */
+const saveRetryWindowMs = 90_000;
 
 export type SaveResult =
   { ok: true; brand: Brand; warnings: Issue[] } | { ok: false; errors: Issue[]; warnings: Issue[] };
@@ -22,7 +28,14 @@ export type SaveResult =
 export type BrandService = ReturnType<typeof createBrandService>;
 
 /** Business rules around the brand, independent of the framework and the database. */
-export function createBrandService({ repository, cache, audit, linkChecker, now = () => new Date() }: Deps) {
+export function createBrandService({
+  repository,
+  cache,
+  audit,
+  linkChecker,
+  now = () => new Date(),
+  saveRetry = {},
+}: Deps) {
   return {
     validate: validateBrand,
 
@@ -31,13 +44,17 @@ export function createBrandService({ repository, cache, audit, linkChecker, now 
 
     /**
      * Validates, persists (last write wins), swaps the cache and logs one `brand.saved` audit event with the changes.
-     * If persisting fails, the cache is unchanged and nothing is logged. Broken links the save added are warnings.
+     * While the database is unavailable (e.g. resuming from auto-pause) persisting is retried; if it still fails, the
+     * cache is unchanged, nothing is logged and the error is thrown. Broken links the save added are warnings.
      */
     async save(input: unknown, user: User): Promise<SaveResult> {
       const result = validateBrand(input);
       if (!result.ok) return result;
       const old = cache.get()?.brand;
-      await repository.save(result.brand, user.id);
+      await retryWhileUnavailable(() => repository.save(result.brand, user.id), {
+        windowMs: saveRetryWindowMs,
+        ...saveRetry,
+      });
       cache.swap(result.brand, result.rendered);
       audit.log({
         user: user.id,

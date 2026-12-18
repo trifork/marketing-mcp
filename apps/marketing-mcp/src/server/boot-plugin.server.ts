@@ -5,7 +5,7 @@ import { httpLinkChecker } from "@/links/http-link-checker.server";
 import { brandCache, setBrandService } from "@/server/runtime.server";
 import { bootBrand } from "@/service/boot";
 import { createBrandService } from "@/service/brand-service";
-import { consoleAuditSink } from "@/service/ports";
+import { consoleAuditSink, type DbUnavailableError } from "@/service/ports";
 import { telemetryAuditSink } from "@/server/telemetry.server";
 
 // Loads the brand from the database in the background; /mcp and /health answer 503 until it is cached.
@@ -17,12 +17,17 @@ export default definePlugin(() => {
   void (async () => {
     const repository = createBrandRepository(connectionConfig());
     const audit = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING ? telemetryAuditSink : consoleAuditSink;
-    const service = createBrandService({ repository, cache: brandCache, audit, linkChecker: httpLinkChecker });
-    setBrandService(service);
-    const { warnings } = await bootBrand(repository, service, {
-      onRetry: (error, delayMs) =>
-        console.warn(`Database unavailable, retrying in ${delayMs} ms: ${String((error.cause as Error)?.message)}`),
+    const onRetry = (error: DbUnavailableError, delayMs: number) =>
+      console.warn(`Database unavailable, retrying in ${delayMs} ms: ${String((error.cause as Error)?.message)}`);
+    const service = createBrandService({
+      repository,
+      cache: brandCache,
+      audit,
+      linkChecker: httpLinkChecker,
+      saveRetry: { onRetry },
     });
+    setBrandService(service);
+    const { warnings } = await bootBrand(repository, service, { onRetry });
     console.log(`Brand loaded (${warnings.length} warnings)`);
   })().catch((error: unknown) => {
     console.error("Boot failed:", error);
