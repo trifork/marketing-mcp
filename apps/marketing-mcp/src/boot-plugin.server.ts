@@ -16,7 +16,8 @@ export default definePlugin(() => {
     const repository = createBrandRepository(connectionConfig());
     const service = createBrandService({ repository, cache: brandCache, audit: consoleAuditSink });
     const { warnings } = await bootBrand(repository, service, {
-      onRetry: (error, delayMs) => console.warn(`Database unavailable, retrying in ${delayMs} ms:`, error.cause),
+      onRetry: (error, delayMs) =>
+        console.warn(`Database unavailable, retrying in ${delayMs} ms: ${String((error.cause as Error)?.message)}`),
     });
     console.log(`Brand loaded (${warnings.length} warnings)`);
   })().catch((error: unknown) => {
