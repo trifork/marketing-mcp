@@ -1,5 +1,6 @@
 import type { Brand } from "@/domain/brand";
-import { createLinkChecker, extractBrandLinks, type LinkReport } from "@/health/links.server";
+import { extractBrandLinks } from "@/service/brand-links";
+import type { LinkChecker, LinkReport } from "@/service/ports";
 import type { RenderedTool } from "@/tools/render-all";
 
 /** Everything the server routes serve for one brand version. */
@@ -16,12 +17,12 @@ export type BrandCache = {
   swap(brand: Brand, tools: RenderedTool[]): void;
 };
 
-export function createBrandCache(): BrandCache {
+export function createBrandCache(linkChecker: LinkChecker): BrandCache {
   let current: BrandSnapshot | undefined;
   return {
     get: () => current,
     swap(brand, tools) {
-      current = { brand, tools, checkLinks: createLinkChecker(extractBrandLinks([JSON.stringify(brand)])) };
+      current = { brand, tools, checkLinks: linkChecker.cached(extractBrandLinks([JSON.stringify(brand)])) };
     },
   };
 }

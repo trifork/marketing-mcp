@@ -15,6 +15,17 @@ export class DbUnavailableError extends Error {
   override name = "DbUnavailableError";
 }
 
+export type BrokenLink = { url: string; status?: number; error?: string };
+export type LinkReport = { checked: number; broken: BrokenLink[] };
+
+/** Checks that URLs answer. Implemented over HTTP in src/links; faked in tests. */
+export interface LinkChecker {
+  /** Checks the URLs once, with a short time bound, so a save never hangs on it. */
+  check(urls: string[]): Promise<LinkReport>;
+  /** A check of the URLs whose report is cached and shared between concurrent callers, for /health/links. */
+  cached(urls: string[]): () => Promise<LinkReport>;
+}
+
 export type AuditEvent = { user: string; at: string; action: string; details: Record<string, unknown> };
 
 export interface AuditSink {

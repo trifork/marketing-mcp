@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkLinks, createLinkChecker, extractBrandLinks } from "./links.server";
+import { checkLinks, createLinkChecker } from "@/links/http-link-checker.server";
 
 const base = "https://brand.trifork.com/wp-content/uploads";
 
@@ -8,18 +8,6 @@ const fakeFetch = (statuses: Record<string, number | Error>) => async (url: stri
   if (status instanceof Error) throw status;
   return new Response(null, { status });
 };
-
-describe("extractBrandLinks", () => {
-  it("finds unique brand.trifork.com URLs across texts and strips trailing punctuation", () => {
-    const links = extractBrandLinks([
-      `See ${base}/a.png, and "${base}/b.svg".`,
-      `| ${base}/a.png | https://example.com/c.png |`,
-      `<img src="${base}/c.jpg" />`,
-    ]);
-
-    expect(links).toEqual([`${base}/a.png`, `${base}/b.svg`, `${base}/c.jpg`]);
-  });
-});
 
 describe("checkLinks", () => {
   it("reports non-OK statuses and network errors as broken", async () => {

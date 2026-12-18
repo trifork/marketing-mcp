@@ -52,6 +52,11 @@ const dbImports = {
     "/mcp, /health and the service never reach the database; read the brand cache or use the BrandRepository port.",
 };
 
+const adapterImports = {
+  regex: String.raw`^@/links/`,
+  message: "The service checks links through the LinkChecker port; the composition root injects the HTTP adapter.",
+};
+
 const serviceFrameworkImports = {
   regex: "^(@tanstack/|@modelcontextprotocol/|nitro)",
   message: "The service is framework-free.",
@@ -125,7 +130,10 @@ export default tseslint.config(
   {
     files: ["src/service/**"],
     rules: {
-      "no-restricted-imports": ["error", { patterns: [parentImports, ormImports, dbImports, serviceFrameworkImports] }],
+      "no-restricted-imports": [
+        "error",
+        { patterns: [parentImports, ormImports, dbImports, adapterImports, serviceFrameworkImports] },
+      ],
     },
   },
   {

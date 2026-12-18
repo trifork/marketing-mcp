@@ -1,37 +1,28 @@
 import type { Brand } from "@/domain/brand";
-import { checkLinks, type LinkReport } from "@/health/links.server";
 import { upgradeBrand } from "@/upgrades/upgrade-brand";
 import { diff } from "@/service/audit-diff";
 import type { BrandCache } from "@/service/brand-cache.server";
 import { validateBrand, type Issue, type Validation } from "@/service/brand-rules";
-import { changedBrandLinks } from "@/service/changed-links";
-import type { AuditSink, BrandRepository } from "@/service/ports";
+import { changedBrandLinks } from "@/service/brand-links";
+import type { AuditSink, BrandRepository, LinkChecker } from "@/service/ports";
 import type { User } from "@/service/principal";
 
 type Deps = {
   repository: BrandRepository;
   cache: BrandCache;
   audit: AuditSink;
+  /** Checks the brand.trifork.com URLs a save added or changed. */
+  linkChecker: LinkChecker;
   now?: () => Date;
-  /** Checks the brand.trifork.com URLs a save added or changed; time-bounded, so a save never hangs on it. */
-  checkLinks?: (urls: string[]) => Promise<LinkReport>;
 };
 
 export type SaveResult =
   { ok: true; brand: Brand; warnings: Issue[] } | { ok: false; errors: Issue[]; warnings: Issue[] };
 
-const checkChangedLinks = (urls: string[]) => checkLinks(urls, { timeoutMs: 5_000, totalTimeoutMs: 10_000 });
-
 export type BrandService = ReturnType<typeof createBrandService>;
 
 /** Business rules around the brand, independent of the framework and the database. */
-export function createBrandService({
-  repository,
-  cache,
-  audit,
-  now = () => new Date(),
-  checkLinks = checkChangedLinks,
-}: Deps) {
+export function createBrandService({ repository, cache, audit, linkChecker, now = () => new Date() }: Deps) {
   return {
     validate: validateBrand,
 
@@ -56,7 +47,7 @@ export function createBrandService({
       });
 
       const links = changedBrandLinks(old, result.brand);
-      const { broken } = await checkLinks(links.map((l) => l.url));
+      const { broken } = await linkChecker.check(links.map((l) => l.url));
       const linkWarnings = broken.map(({ url, status, error }) => ({
         path: links.find((l) => l.url === url)?.path ?? "",
         message: `Broken link ${url} (${status ? `HTTP ${status}` : (error ?? "unreachable")})`,

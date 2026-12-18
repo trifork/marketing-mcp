@@ -3,6 +3,7 @@ import { createTestBrand } from "@/create-test-brand";
 import { bootBrand, retryWhileUnavailable, type RetryOptions } from "@/service/boot.server";
 import { createBrandCache } from "@/service/brand-cache.server";
 import { createBrandService } from "@/service/brand-service.server";
+import { FakeLinkChecker } from "@/service/fake-link-checker";
 import { InMemoryBrandRepository } from "@/service/in-memory-repository";
 import { DbUnavailableError } from "@/service/ports";
 
@@ -60,8 +61,9 @@ describe("retryWhileUnavailable", () => {
 describe("bootBrand", () => {
   const setup = (stored: unknown) => {
     const repository = new InMemoryBrandRepository(stored);
-    const cache = createBrandCache();
-    const service = createBrandService({ repository, cache, audit: { log: () => {} } });
+    const linkChecker = new FakeLinkChecker();
+    const cache = createBrandCache(linkChecker);
+    const service = createBrandService({ repository, cache, audit: { log: () => {} }, linkChecker });
     return { repository, cache, service };
   };
 

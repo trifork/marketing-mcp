@@ -42,10 +42,10 @@ src/
 ├── not-found.server.ts      # the 404 response for / and unknown paths
 ├── create-test-brand.ts     # createTestBrand(): small synthetic brand for unit tests
 ├── db/                      # repository: the only code that imports Drizzle/mssql (schema, connection config, transient errors)
-├── service/                 # framework-free: ports, brand rules, BrandService, boot + retry, rendered-output cache, principal parser, audit diff, changed links
+├── links/                   # LinkChecker adapter: HTTP HEAD checks of brand.trifork.com URLs, with the 30 min /health/links cache
+├── service/                 # framework-free: ports, brand rules, BrandService, boot + retry, rendered-output cache, principal parser, audit diff, brand link extraction
 ├── upgrades/                # ordered schemaVersion upgrades (n → n + 1) and their runner
 ├── domain/                  # browser-safe: Brand zod schema, {{key}} templates, text fields + literal-value warnings, sections, tokens CSS, HTML document, value helpers
-├── health/                  # brand.trifork.com link extraction and checking (links.server.ts)
 └── tools/                   # browser-safe: define-tool.ts, registry.ts (tools + renderTool), render-all.ts, one folder per tool
     └── get-trifork-tone-of-voice/
         └── index.ts         # defineTool({ name, icon, annotations, render })
@@ -60,7 +60,7 @@ Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `sch
 
 Browser code — `src/domain`, `src/tools`, `src/admin`, `src/components`, `src/lib`, `src/hooks` and every `*.tsx` — must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle, mssql and JSON imports there. Server-only code lives in `*.server.ts` and in server routes (`src/routes/**/*.ts`), whose handlers Start strips from the client bundle.
 
-Lint (`local/no-cwd-paths`) rejects `process.cwd()`, `__dirname`, `__filename` and `import.meta.dirname`/`filename` in non-test `src` files, because the built server runs from any working directory. It also keeps the layers apart: only `src/db` (and `drizzle.config.ts`) may import `drizzle-orm`, `drizzle-kit`, `mssql` or `tedious`; `src/routes/mcp.ts`, `src/routes/health/**` and `src/service` may not import `@/db/*`; and `src/service` may not import `@tanstack/*`, `@modelcontextprotocol/*` or `nitro`.
+Lint (`local/no-cwd-paths`) rejects `process.cwd()`, `__dirname`, `__filename` and `import.meta.dirname`/`filename` in non-test `src` files, because the built server runs from any working directory. It also keeps the layers apart: only `src/db` (and `drizzle.config.ts`) may import `drizzle-orm`, `drizzle-kit`, `mssql` or `tedious`; `src/routes/mcp.ts`, `src/routes/health/**` and `src/service` may not import `@/db/*`; `src/service` may not import `@/links/*` (it gets the `LinkChecker` port injected), `@tanstack/*`, `@modelcontextprotocol/*` or `nitro`.
 
 ## Data flow
 
@@ -72,7 +72,7 @@ serve: /mcp → createServer(cache tools) → stored outputs       (no rendering
 
 - **Repository** (`src/db/brand-repository.server.ts`): `migrate()`, `get()`, `save(brand, user)`. Each call opens a connection and closes it afterwards (pool `min: 0`, `max: 1`), so nothing stays connected and the Azure SQL free tier can auto-pause. Transient errors (connection refused or dropped, timeouts, Azure SQL 40613 and similar, SQL Server still starting) become `DbUnavailableError`; nothing else is retried.
 - **Service** (`src/service/`): `validateBrand()` returns errors with field paths (zod shape, role → existing palette colour, social title sizes, unknown `{{placeholder}}`, empty or missing tool text) and warnings (literal brand colours, tints, radii and fonts in text). `BrandService.save` persists before it swaps the cache, so a failed write leaves the cache unchanged. Last write wins; there is no staleness check.
-- **Cache** (`src/service/brand-cache.server.ts`): one snapshot of the brand, every tool's metadata and its output for every argument combination (tools only take optional enum arguments), and a link checker. A swap is one assignment. `runtime.server.ts` keeps the cache on `globalThis` because the Nitro plugins and Start's routes are separate bundles.
+- **Cache** (`src/service/brand-cache.server.ts`): one snapshot of the brand, every tool's metadata and its output for every argument combination (tools only take optional enum arguments), and a cached link check from the injected `LinkChecker` port. A swap is one assignment. `runtime.server.ts` creates the cache with the HTTP link checker (`src/links/http-link-checker.server.ts`) and keeps it on `globalThis` because the Nitro plugins and Start's routes are separate bundles.
 - **Upgrades** (`src/upgrades/`): `upgrades[n - 1]` turns schemaVersion n into n + 1. When the brand's shape changes, bump `schemaVersion` in `src/domain/brand.ts` and append an upgrade. If boot upgraded the stored brand, it writes it back once as user `system` and logs a `brand.upgraded` audit event.
 
 ## Server functions, auth and audit
@@ -81,7 +81,7 @@ serve: /mcp → createServer(cache tools) → stored outputs       (no rendering
 - **Auth** (`src/server-fns/auth.ts`): function middleware on every server function. It decodes Easy Auth's `X-MS-CLIENT-PRINCIPAL` (base64 JSON claims; `parsePrincipal` in `src/service/principal.ts`) into the user (object id, display name) and their `groups` claims. Without a valid principal it answers 401; a user outside the editors group (`ADMIN_EDITORS_GROUP_ID`, checked by `editorAccess`; unset or a group overage denies) gets 403. The `/admin` loader calls `getBrand`, so the page shows the same 401/403 message and no brand data; only in `vite dev` it falls back to the fake user `dev-fake-user` (`import.meta.env.DEV`, so the production build doesn't contain it). It answers 503 until boot has loaded the brand, and turns any other failure into a generic 500 (400 for a bad envelope); details are logged on the server only. Start's built-in CSRF check additionally requires a same-origin `Sec-Fetch-Site`, `Origin` or `Referer` header.
 - **One service:** the boot plugin creates the `BrandService` and registers it in `runtime.server.ts` next to the cache, so a save swaps the cache `/mcp` reads.
 - **Audit:** after a successful persist, `service.save` logs exactly one `brand.saved` event: the user id, `details.userName` and `details.changes`, the changed leaf paths with old → new (`diff` in `src/service/audit-diff.ts`; strings over 120 characters and replaced objects appear as `{ length, hash }`). With `APPLICATIONINSIGHTS_CONNECTION_STRING` the boot plugin uses `telemetryAuditSink`: an OpenTelemetry log record with `microsoft.custom_event.name` set to the action, which the Azure Monitor log exporter sends as an Application Insights custom event (`customEvents` table) with `audit.user`, `audit.at`, `audit.userName` and `audit.changes` (JSON) as customDimensions. Otherwise events are JSON on stdout.
-- **Link warnings:** a save checks only the brand.trifork.com URLs it added (`changedBrandLinks`), within 10 s, and returns broken ones as warnings with their field path. Literal-value warnings (`literalWarnings` in `src/domain/brand-text.ts`) are browser-safe for live UI hints.
+- **Link warnings:** a save checks only the brand.trifork.com URLs it added (`changedBrandLinks`) through the `LinkChecker` port, within 10 s, and returns broken ones as warnings with their field path. Literal-value warnings (`literalWarnings` in `src/domain/brand-text.ts`) are browser-safe for live UI hints.
 - **Database access:** only boot and `saveBrand` touch the database. `getBrand`, `/mcp`, `/health` and `/health/links` read the cache.
 
 ## Admin UI
@@ -140,7 +140,7 @@ Expose content as a tool first. Add a resource or prompt only if a client needs 
 
 ## Testing
 
-Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`, both from `@modelcontextprotocol/client` (see `src/server.test.ts`). Test tool output directly with `renderTool(name, createTestBrand(), args)` (see `src/tools/registry.test.ts`). Test the service with `InMemoryBrandRepository` (`src/service/in-memory-repository.ts`) and `createTestBrand()`. Don't test the repository or the HTTP wiring; no unit test needs a database.
+Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`, both from `@modelcontextprotocol/client` (see `src/server.test.ts`). Test tool output directly with `renderTool(name, createTestBrand(), args)` (see `src/tools/registry.test.ts`). Test the service with `InMemoryBrandRepository` (`src/service/in-memory-repository.ts`), `FakeLinkChecker` (`src/service/fake-link-checker.ts`) and `createTestBrand()`. Don't test the repository or the HTTP wiring; no unit test needs a database.
 
 ## Not yet done
 

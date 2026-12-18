@@ -1,4 +1,12 @@
-import { extractBrandLinks } from "@/health/links.server";
+const brandLinkPattern = /https:\/\/brand\.trifork\.com\/[^\s"'`<>()|\\]+/g;
+
+export function extractBrandLinks(texts: string[]): string[] {
+  const links = new Set<string>();
+  for (const text of texts) {
+    for (const [match] of text.matchAll(brandLinkPattern)) links.add(match.replace(/[.,;:]+$/, ""));
+  }
+  return [...links].sort();
+}
 
 export type BrandLink = { path: string; url: string };
 

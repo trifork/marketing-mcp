@@ -1,3 +1,4 @@
+import { httpLinkChecker } from "@/links/http-link-checker.server";
 import { createBrandCache, type BrandCache } from "@/service/brand-cache.server";
 import type { BrandService } from "@/service/brand-service.server";
 
@@ -11,7 +12,7 @@ const global = globalThis as typeof globalThis & { [key]?: Runtime };
  * server functions read them. They live on globalThis because Nitro plugins and Start routes are separate bundles with
  * their own copies of this module.
  */
-const runtime: Runtime = (global[key] ??= { cache: createBrandCache() });
+const runtime: Runtime = (global[key] ??= { cache: createBrandCache(httpLinkChecker) });
 
 export const brandCache: BrandCache = runtime.cache;
 

@@ -4,27 +4,24 @@ import type { Brand } from "@/domain/brand";
 import { createBrandCache } from "@/service/brand-cache.server";
 import { createBrandService } from "@/service/brand-service.server";
 import { InMemoryBrandRepository } from "@/service/in-memory-repository";
-import type { AuditEvent } from "@/service/ports";
-import type { BrokenLink } from "@/health/links.server";
+import { FakeLinkChecker } from "@/service/fake-link-checker";
+import type { AuditEvent, BrokenLink } from "@/service/ports";
 
 const editor = { id: "editor-id", name: "Editor" };
 
 function setup(stored: unknown = createTestBrand(), broken: BrokenLink[] = []) {
   const repository = new InMemoryBrandRepository(stored);
-  const cache = createBrandCache();
+  const linkChecker = new FakeLinkChecker(broken);
+  const cache = createBrandCache(linkChecker);
   const events: AuditEvent[] = [];
-  const checked: string[][] = [];
   const service = createBrandService({
     repository,
     cache,
     audit: { log: (event) => events.push(event) },
+    linkChecker,
     now: () => new Date("2026-12-18T12:00:00Z"),
-    checkLinks: async (urls) => {
-      checked.push(urls);
-      return { checked: urls.length, broken: broken.filter((b) => urls.includes(b.url)) };
-    },
   });
-  return { repository, cache, events, checked, service };
+  return { repository, cache, events, linkChecker, service };
 }
 
 /** The test brand as it was stored before schemaVersions 2 and 3 moved the tool guidance into content. */
@@ -127,14 +124,14 @@ describe("BrandService.save", () => {
 
   it("checks only the links the save added and returns broken ones as warnings", async () => {
     const url = "https://brand.trifork.com/new-logo.svg";
-    const { checked, cache, service } = setup(createTestBrand(), [{ url, status: 404 }]);
+    const { linkChecker, cache, service } = setup(createTestBrand(), [{ url, status: 404 }]);
     await service.load(createTestBrand());
     const brand = createTestBrand();
     brand.content.toneOfVoice = `${brand.content.toneOfVoice}\n\nSee ${url}`;
 
     const result = await service.save(brand, editor);
 
-    expect(checked).toEqual([[url]]);
+    expect(linkChecker.checked).toEqual([[url]]);
     expect(result.ok).toBe(true);
     expect(result.warnings).toContainEqual({ path: "content.toneOfVoice", message: `Broken link ${url} (HTTP 404)` });
     expect(cache.get()?.brand.content.toneOfVoice).toContain(url);

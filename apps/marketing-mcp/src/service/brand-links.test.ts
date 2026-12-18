@@ -1,8 +1,21 @@
 import { describe, expect, it } from "bun:test";
-import { changedBrandLinks } from "@/service/changed-links";
+import { changedBrandLinks, extractBrandLinks } from "@/service/brand-links";
 
 const a = "https://brand.trifork.com/a.png";
 const b = "https://brand.trifork.com/b.png";
+const base = "https://brand.trifork.com/wp-content/uploads";
+
+describe("extractBrandLinks", () => {
+  it("finds unique brand.trifork.com URLs across texts and strips trailing punctuation", () => {
+    const links = extractBrandLinks([
+      `See ${base}/a.png, and "${base}/b.svg".`,
+      `| ${base}/a.png | https://example.com/c.png |`,
+      `<img src="${base}/c.jpg" />`,
+    ]);
+
+    expect(links).toEqual([`${base}/a.png`, `${base}/b.svg`, `${base}/c.jpg`]);
+  });
+});
 
 describe("changedBrandLinks", () => {
   it("returns nothing when no link changed", () => {

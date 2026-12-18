@@ -1,6 +1,7 @@
 import { definePlugin } from "nitro";
 import { createBrandRepository } from "@/db/brand-repository.server";
 import { connectionConfig } from "@/db/connection.server";
+import { httpLinkChecker } from "@/links/http-link-checker.server";
 import { brandCache, setBrandService } from "@/runtime.server";
 import { bootBrand } from "@/service/boot.server";
 import { createBrandService } from "@/service/brand-service.server";
@@ -16,7 +17,7 @@ export default definePlugin(() => {
   void (async () => {
     const repository = createBrandRepository(connectionConfig());
     const audit = process.env.APPLICATIONINSIGHTS_CONNECTION_STRING ? telemetryAuditSink : consoleAuditSink;
-    const service = createBrandService({ repository, cache: brandCache, audit });
+    const service = createBrandService({ repository, cache: brandCache, audit, linkChecker: httpLinkChecker });
     setBrandService(service);
     const { warnings } = await bootBrand(repository, service, {
       onRetry: (error, delayMs) =>

@@ -1,15 +1,4 @@
-const brandLinkPattern = /https:\/\/brand\.trifork\.com\/[^\s"'`<>()|\\]+/g;
-
-export function extractBrandLinks(texts: string[]): string[] {
-  const links = new Set<string>();
-  for (const text of texts) {
-    for (const [match] of text.matchAll(brandLinkPattern)) links.add(match.replace(/[.,;:]+$/, ""));
-  }
-  return [...links].sort();
-}
-
-export type BrokenLink = { url: string; status?: number; error?: string };
-export type LinkReport = { checked: number; broken: BrokenLink[] };
+import type { BrokenLink, LinkChecker, LinkReport } from "@/service/ports";
 
 type Fetch = (url: string, init: RequestInit) => Promise<Response>;
 type CheckOptions = { fetch?: Fetch; concurrency?: number; timeoutMs?: number; totalTimeoutMs?: number };
@@ -54,3 +43,9 @@ export function createLinkChecker(urls: string[], options: CacheOptions = {}): (
     return cached.report;
   };
 }
+
+/** The LinkChecker over HTTP: a save's check is capped at 10 s; /health/links' at 60 s and cached for 30 min. */
+export const httpLinkChecker: LinkChecker = {
+  check: (urls) => checkLinks(urls, { timeoutMs: 5_000, totalTimeoutMs: 10_000 }),
+  cached: (urls) => createLinkChecker(urls),
+};
