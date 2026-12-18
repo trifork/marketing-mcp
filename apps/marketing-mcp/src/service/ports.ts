@@ -10,9 +10,20 @@ export interface BrandRepository {
   save(brand: Brand, user: string): Promise<void>;
 }
 
-/** The database is unreachable or resuming (e.g. Azure SQL error 40613); worth retrying. */
+const dbUnavailable = Symbol.for("marketing-mcp.DbUnavailableError");
+
+/** The database is unreachable or resuming (e.g. Azure SQL error 40613); worth retrying. Check with isDbUnavailable. */
 export class DbUnavailableError extends Error {
   override name = "DbUnavailableError";
+  readonly [dbUnavailable] = true;
+}
+
+/**
+ * Whether `error` is a DbUnavailableError. Use this instead of `instanceof`: the Nitro plugins and Start's server
+ * functions are separate bundles with their own copy of the class, so the brand is a global symbol.
+ */
+export function isDbUnavailable(error: unknown): error is DbUnavailableError {
+  return typeof error === "object" && error !== null && (error as Record<symbol, unknown>)[dbUnavailable] === true;
 }
 
 export type BrokenLink = { url: string; status?: number; error?: string };

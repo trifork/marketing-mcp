@@ -2,7 +2,7 @@ import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
 import { readyBrandService } from "@/server/runtime.server";
-import { DbUnavailableError } from "@/service/ports";
+import { isDbUnavailable } from "@/service/ports";
 import { editorAccess, parsePrincipal, type User } from "@/service/principal";
 
 /** Local dev has no Easy Auth in front; the production build drops this user entirely. */
@@ -41,7 +41,7 @@ export const auth = createMiddleware({ type: "function" }).server(async ({ next 
     return await next({ context: { user, service } });
   } catch (error) {
     const invalid = error instanceof z.ZodError;
-    const unavailable = error instanceof DbUnavailableError;
+    const unavailable = isDbUnavailable(error);
     if (!invalid) console.error("Server function failed:", error);
     setResponseStatus(invalid ? 400 : unavailable ? 503 : 500);
     // No `cause`: the thrown error is serialised to the client, so it must not carry internals.

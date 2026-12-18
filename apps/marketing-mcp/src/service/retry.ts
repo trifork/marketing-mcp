@@ -1,4 +1,4 @@
-import { DbUnavailableError } from "@/service/ports";
+import { isDbUnavailable, type DbUnavailableError } from "@/service/ports";
 
 export type RetryOptions = {
   /** How long to keep retrying an unavailable database, in ms. */
@@ -25,7 +25,7 @@ export async function retryWhileUnavailable<T>(run: () => Promise<T>, options: R
     try {
       return await run();
     } catch (error) {
-      if (!(error instanceof DbUnavailableError)) throw error;
+      if (!isDbUnavailable(error)) throw error;
       const wait = Math.min(delay, deadline - now());
       if (wait <= 0) throw error;
       onRetry?.(error, wait);
