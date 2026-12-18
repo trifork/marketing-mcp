@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
-import { brandCache, notReady } from "@/runtime.server";
-import { createServer } from "@/server.server";
+import { brandCache, notReady } from "@/server/runtime.server";
+import { createServer } from "@/server/mcp-server.server";
 
 export const Route = createFileRoute("/mcp")({
   server: {

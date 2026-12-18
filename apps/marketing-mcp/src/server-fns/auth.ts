@@ -1,7 +1,7 @@
 import { createMiddleware } from "@tanstack/react-start";
 import { getRequestHeader, setResponseStatus } from "@tanstack/react-start/server";
 import { z } from "zod";
-import { readyBrandService } from "@/runtime.server";
+import { readyBrandService } from "@/server/runtime.server";
 import { editorAccess, parsePrincipal, type User } from "@/service/principal";
 
 /** Local dev has no Easy Auth in front; the production build drops this user entirely. */

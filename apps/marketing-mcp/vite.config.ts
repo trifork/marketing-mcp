@@ -12,8 +12,8 @@ export default defineConfig({
     tanstackStart({ spa: { enabled: true, maskPath: "/admin" } }),
     nitro({
       preset: "bun",
-      serverEntry: "./src/server-options.server.ts",
-      plugins: ["./src/telemetry-plugin.server.ts", "./src/boot-plugin.server.ts"],
+      serverEntry: "./src/server/server-options.server.ts",
+      plugins: ["./src/server/telemetry-plugin.server.ts", "./src/server/boot-plugin.server.ts"],
     }),
     viteReact(),
   ],

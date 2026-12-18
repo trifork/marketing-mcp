@@ -4,7 +4,7 @@ MCP server that gives AI agents Trifork marketing context (brand, tone of voice)
 
 ## Layout
 
-- `apps/marketing-mcp/` is the app (TanStack Start + Nitro) and the only code CI builds and tests. Convention: applications go in `apps/`, and shared libraries would go in `packages/`. There are no Bun workspaces while there is only one app. Read the app's `ARCHITECTURE.md` before changing tools.
+- `apps/marketing-mcp/` is the app (TanStack Start + Nitro) and the only code CI builds and tests. Convention: applications go in `apps/`, and shared libraries would go in `packages/`. There are no Bun workspaces while there is only one app. In its `src/`, `service/` holds the framework-free core and its ports, `db/` and `links/` the adapters, and `server/` the wiring (Nitro plugins, runtime, composition root). Read the app's `ARCHITECTURE.md` before changing tools.
 - `infrastructure/` holds the Terraform for Azure Container Apps. See `infrastructure/AGENTS.md`.
 - `claude-design-reference-project/` is an imported Trifork design system. It is reference material only and is not built, linted or deployed.
 - `docs/ambiguities.md` records brand decisions where the sources conflict. Check it before changing brand values or tool content.
@@ -46,7 +46,7 @@ bun run db:up         # SQL Server in Docker (compose.yaml in the app folder); d
 - **Brand data:** the brand lives in the database (seeded by `drizzle/`); don't add brand JSON, MD, HTML, CSS or SVG files under `src/`.
 - **Env files:** don't create `.env` files. Agent permissions deny reading them. Local config goes in `compose.yaml` and the `package.json` scripts. Azure config comes from Container App env vars, Key Vault and the managed identity.
 - **DB access:** `/mcp`, `/health` and `/health/links` never query the DB. Don't poll it or keep idle connections open. Either would stop the free-tier DB from auto-pausing.
-- **Browser safety:** `src/domain` must stay browser-safe, so it can't import `node:*`, `bun`, Drizzle, the MCP server SDK or `*.server.ts`.
+- **Browser safety:** `src/domain` and `src/service` must stay browser-safe, so it can't import `node:*`, `bun`, Drizzle, the MCP server SDK or `*.server.ts`.
 - **Terraform:** never run `terraform apply` or `destroy`. Run `plan` only after the user agrees.
 - **Build sessions only:** implement only in a build session. Plan-mode sessions write only under `~/.opencode/plan/`.
 

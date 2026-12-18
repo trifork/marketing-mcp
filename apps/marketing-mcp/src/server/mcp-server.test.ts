@@ -1,9 +1,9 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
-import pkg from "../package.json";
-import { createTestBrand } from "./create-test-brand";
-import { createServer } from "./server.server";
-import { argumentSets, renderAllTools } from "./tools/render-all";
+import pkg from "../../package.json";
+import { createTestBrand } from "@/create-test-brand";
+import { createServer } from "@/server/mcp-server.server";
+import { argumentSets, renderAllTools } from "@/tools/render-all";
 
 const expectedTools = [
   "get_trifork_tone_of_voice",

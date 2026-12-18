@@ -1,5 +1,5 @@
 import { definePlugin } from "nitro";
-import { startTelemetry } from "@/telemetry.server";
+import { startTelemetry } from "@/server/telemetry.server";
 
 export default definePlugin((nitroApp) => {
   const shutdownTelemetry = startTelemetry();

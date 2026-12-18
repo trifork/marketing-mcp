@@ -1,7 +1,7 @@
 import { McpServer } from "@modelcontextprotocol/server";
-import pkg from "../package.json";
-import type { ToolOutput } from "./tools/define-tool";
-import { argsKey, type RenderedTool } from "./tools/render-all";
+import pkg from "../../package.json";
+import type { ToolOutput } from "@/tools/define-tool";
+import { argsKey, type RenderedTool } from "@/tools/render-all";
 
 const toResult = ({ text, structuredContent }: ToolOutput) => ({
   content: [{ type: "text" as const, text }],
