@@ -86,6 +86,33 @@ resource "azurerm_monitor_metric_alert" "health" {
 }
 
 # ---------------------------------------------------------------------------
+# Azure SQL free offer: warn before the monthly free vCore seconds run out
+# ---------------------------------------------------------------------------
+
+resource "azurerm_monitor_metric_alert" "sql_free_amount" {
+  name                = "alert-sql-free-amount-remaining"
+  resource_group_name = azurerm_resource_group.marketing.name
+  scopes              = [azapi_resource.sql_database.id]
+  description         = "Less than 10% of the Azure SQL free monthly vCore seconds remain; overage is billed (BillOverUsage)."
+  severity            = 2
+  frequency           = "PT1H"
+  window_size         = "PT1H"
+  tags                = local.azure.tags
+
+  criteria {
+    metric_namespace = "Microsoft.Sql/servers/databases"
+    metric_name      = "free_amount_remaining"
+    aggregation      = "Minimum"
+    operator         = "LessThan"
+    threshold        = 10000 # of 100,000 vCore seconds per month
+  }
+
+  action {
+    action_group_id = azurerm_monitor_action_group.alerts.id
+  }
+}
+
+# ---------------------------------------------------------------------------
 # Dashboard
 # ---------------------------------------------------------------------------
 

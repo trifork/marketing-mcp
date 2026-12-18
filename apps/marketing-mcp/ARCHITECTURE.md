@@ -100,7 +100,7 @@ The plugin is skipped while `vite build` prerenders the `/admin` shell: TanStack
 ## Database
 
 - **Migrations** are in `drizzle/` and run on every boot; `migrate()` skips applied ones (journal: `drizzle.__drizzle_migrations`). The repository bundles every `drizzle/*/migration.sql` into the server at build time (`import.meta.glob` with `?raw`) and writes them to a temporary folder for Drizzle's migrator, so the built server and the Docker image work from any working directory. To change the table, edit `src/db/schema.server.ts` and run `bunx drizzle-kit generate`. Brand content changes go through upgrades, not migrations.
-- **Connection** comes from env vars: `DB_SERVER`, `DB_PORT` (default 1433), `DB_NAME`, `DB_TRUST_SERVER_CERTIFICATE`, and `DB_AUTH`: `sql` (default; `DB_USER`, `DB_PASSWORD`) or `managed-identity` (Entra with the user-assigned identity in `AZURE_CLIENT_ID`). The `dev` and `start` scripts set the local values inline. Managed identity is first proven at the P5 deploy.
+- **Connection** comes from env vars: `DB_SERVER`, `DB_PORT` (default 1433), `DB_NAME`, `DB_TRUST_SERVER_CERTIFICATE`, and `DB_AUTH`: `sql` (default; `DB_USER`, `DB_PASSWORD`) or `managed-identity` (Entra with the user-assigned identity in `AZURE_CLIENT_ID`). The `dev` and `start` scripts set the local values inline. In Azure, Terraform (`infrastructure/environments/prod/app_marketing_mcp.tf`) sets `DB_SERVER`, `DB_NAME`, `DB_AUTH=managed-identity` and `AZURE_CLIENT_ID`; Easy Auth (`app_easy_auth.tf`) requires login everywhere except `/mcp`, `/health` and `/health/links`.
 - **Local**: `bun run db:up` starts SQL Server 2022 from `compose.yaml` (fixed local-only SA password) and creates the `marketing` database. The first app boot creates the table and seeds the brand.
 
 ## Adding a tool
@@ -144,6 +144,5 @@ Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`,
 
 ## Not yet done
 
-- **Easy Auth**: P5 configures Container Apps Easy Auth with Entra for everything except `/mcp`, `/health` and `/health/links` (see `docs/data-driven-brand.md`).
 - **Host/origin validation**: `hostHeaderValidationResponse` / `originValidationResponse` from the SDK, once the public hostname is fixed.
 - **Structured logging.**

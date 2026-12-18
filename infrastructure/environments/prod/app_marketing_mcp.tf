@@ -21,16 +21,30 @@ module "app_marketing_mcp" {
   }
 
   environment_variables = {
-    # empty for now
+    DB_SERVER       = azurerm_mssql_server.marketing.fully_qualified_domain_name
+    DB_NAME         = azapi_resource.sql_database.name
+    DB_AUTH         = "managed-identity"
+    AZURE_CLIENT_ID = azurerm_user_assigned_identity.mcp.client_id
   }
 
   secrets_from_keyvault = {
     APPLICATIONINSIGHTS_CONNECTION_STRING = azurerm_key_vault_secret.app_insights_connection_string.versionless_id
   }
 
+  platform_secrets_from_keyvault = {
+    (local.easy_auth_secret_setting_name) = azurerm_key_vault_secret.easy_auth_client_secret.versionless_id
+  }
+
+  # /health answers 503 until the brand is loaded; it never queries the DB
+  readiness_probe = {
+    path = "/health"
+    port = 8809
+  }
+
   ingress = {
     external_enabled = true
     target_port      = 8809
+    allow_insecure   = false
   }
 
   min_replicas = 1

@@ -94,6 +94,17 @@ resource "azurerm_container_app" "this" {
           sub_path = lookup(volume_mounts.value, "sub_path", null)
         }
       }
+
+      dynamic "readiness_probe" {
+        for_each = var.readiness_probe == null ? [] : [var.readiness_probe]
+        content {
+          transport               = "HTTP"
+          path                    = readiness_probe.value.path
+          port                    = readiness_probe.value.port
+          interval_seconds        = readiness_probe.value.interval_seconds
+          failure_count_threshold = readiness_probe.value.failure_count_threshold
+        }
+      }
     }
 
     dynamic "container" {
@@ -183,6 +194,15 @@ resource "azurerm_container_app" "this" {
     for_each = local.sorted_all_secrets
     content {
       name                = lower(replace(replace(secret.key, "_", "-"), ".", "-"))
+      key_vault_secret_id = secret.value
+      identity            = var.identity
+    }
+  }
+
+  dynamic "secret" {
+    for_each = var.platform_secrets_from_keyvault
+    content {
+      name                = secret.key
       key_vault_secret_id = secret.value
       identity            = var.identity
     }

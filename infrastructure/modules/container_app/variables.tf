@@ -90,6 +90,23 @@ variable "secrets_from_keyvault" {
   default     = {}
 }
 
+variable "platform_secrets_from_keyvault" {
+  description = "Map of Container App secret names to Key Vault secret versionless IDs, for platform features such as Easy Auth. Not exposed to the containers as env vars."
+  type        = map(string)
+  default     = {}
+}
+
+variable "readiness_probe" {
+  description = "Optional HTTP readiness probe on the main container. Null disables it."
+  type = object({
+    path                    = string
+    port                    = number
+    interval_seconds        = optional(number)
+    failure_count_threshold = optional(number)
+  })
+  default = null
+}
+
 variable "volumes" {
   description = "Optional volume definitions mounted into the container app template."
   type = list(object({
