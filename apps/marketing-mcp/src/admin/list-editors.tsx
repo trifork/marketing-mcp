@@ -27,7 +27,7 @@ export function IconsEditor({ form, brand }: { form: BrandForm; brand: Brand }) 
           {brand.icons[variant].map((icon, i) => (
             <div key={icon.name} className="flex items-end gap-3">
               <span
-                className={`flex size-12 shrink-0 items-center justify-center rounded-md ${variant === "light" ? "bg-neutral-900" : "bg-neutral-100"}`}
+                className={`flex size-12 shrink-0 items-center justify-center rounded-md ${variant === "light" ? "bg-primary" : "bg-muted"}`}
               >
                 <form.Subscribe selector={(s) => s.values.icons[variant][i]?.url}>
                   {(url) => <img src={url} alt="" className="max-h-8 max-w-8" />}

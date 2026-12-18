@@ -188,6 +188,7 @@ const withTypeRoles = (html: string) =>
 
 const previewCss = (brand: Brand) => `${tokenRules(brand)}
 * { box-sizing: border-box; }
+html { overflow: hidden; }
 body { margin: 0; padding: var(--tf-s-4); background: var(--tf-card-light); }
 a { color: inherit; }
 h1 { margin: 0 0 var(--tf-s-4); }

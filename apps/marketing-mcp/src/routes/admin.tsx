@@ -12,7 +12,8 @@ export const Route = createFileRoute("/admin")({
 function AdminError({ error }: ErrorComponentProps) {
   return (
     <main className="mx-auto max-w-xl p-8">
-      <h1 className="mb-2 text-xl font-semibold">Trifork brand admin</h1>
+      <p className="mb-2 text-xs font-medium tracking-[0.16em] text-[var(--tf-orange-500)] uppercase">Trifork</p>
+      <h1 className="mb-2 text-2xl">Brand admin</h1>
       <p role="alert">{error instanceof Error ? error.message : "Something went wrong."}</p>
     </main>
   );
@@ -20,17 +21,21 @@ function AdminError({ error }: ErrorComponentProps) {
 
 function Admin() {
   return (
-    <div className="flex min-h-screen">
-      <nav aria-label="Brand sections" className="w-52 shrink-0 border-r bg-muted/40 p-4">
-        <p className="mb-4 font-semibold">Trifork brand</p>
+    <div className="flex h-dvh overflow-hidden">
+      <nav aria-label="Brand sections" className="w-56 shrink-0 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground">
+        <p className="text-xs font-medium tracking-[0.16em] text-sidebar-primary uppercase">Trifork</p>
+        <p className="mb-6 text-lg">Brand admin</p>
         <ul className="grid gap-1">
           {adminSections.map((s) => (
             <li key={s.slug}>
               <Link
                 to="/admin/$section"
                 params={{ section: s.slug }}
-                className="block rounded-md px-2 py-1 text-sm hover:bg-muted"
-                activeProps={{ className: "bg-muted font-medium", "aria-current": "page" }}
+                className="block rounded-lg border-l-2 border-transparent px-3 py-1.5 text-sm hover:bg-sidebar-accent"
+                activeProps={{
+                  className: "border-sidebar-primary bg-sidebar-accent font-medium",
+                  "aria-current": "page",
+                }}
               >
                 {s.title}
               </Link>
@@ -38,7 +43,7 @@ function Admin() {
           ))}
         </ul>
       </nav>
-      <main className="min-w-0 flex-1 px-6 pb-12">
+      <main className="min-w-0 flex-1 overflow-y-auto xl:overflow-hidden">
         <Outlet />
       </main>
     </div>

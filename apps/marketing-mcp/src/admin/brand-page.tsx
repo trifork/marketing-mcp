@@ -84,39 +84,43 @@ export function BrandPage({ section, brand }: { section: AdminSection; brand: Br
   const values = useSelector(form.store, (s) => s.values);
   return (
     <form
-      className="grid gap-6 xl:grid-cols-2"
+      className="grid xl:h-full xl:grid-cols-2 xl:grid-rows-[minmax(0,1fr)]"
       onSubmit={(e) => {
         e.preventDefault();
         e.stopPropagation();
         void form.handleSubmit();
       }}
     >
-      <div className="grid content-start gap-4">
-        <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background py-3">
-          <h1 className="text-xl font-semibold">{section.title}</h1>
-          <form.Subscribe selector={(s) => [s.isSubmitting, s.isDirty, s.canSubmit] as const}>
-            {([submitting, dirty, canSubmit]) => (
-              <div className="flex items-center gap-3">
-                {!canSubmit && <span className="text-sm text-destructive">Fix the marked fields to save</span>}
-                {canSubmit && dirty && <span className="text-sm text-muted-foreground">Unsaved changes</span>}
-                <Button type="submit" disabled={submitting}>
-                  {submitting ? "Saving…" : "Save"}
-                </Button>
-              </div>
-            )}
-          </form.Subscribe>
+      <div className="px-6 pb-12 xl:overflow-y-auto">
+        <div className="grid gap-4">
+          <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background py-3">
+            <h1 className="text-2xl">{section.title}</h1>
+            <form.Subscribe selector={(s) => [s.isSubmitting, s.isDirty, s.canSubmit] as const}>
+              {([submitting, dirty, canSubmit]) => (
+                <div className="flex items-center gap-3">
+                  {!canSubmit && <span className="text-sm text-destructive">Fix the marked fields to save</span>}
+                  {canSubmit && dirty && <span className="text-sm text-muted-foreground">Unsaved changes</span>}
+                  <Button type="submit" disabled={submitting}>
+                    {submitting ? "Saving…" : "Save"}
+                  </Button>
+                </div>
+              )}
+            </form.Subscribe>
+          </div>
+          <Outcome outcome={outcome} />
+          <SectionEditor slug={section.slug} form={form} brand={brand} />
+          <ProseEditors form={form} brand={values} paths={section.prose} />
         </div>
-        <Outcome outcome={outcome} />
-        <SectionEditor slug={section.slug} form={form} brand={brand} />
-        <ProseEditors form={form} brand={values} paths={section.prose} />
       </div>
-      <aside className="grid content-start gap-3 xl:sticky xl:top-0 xl:max-h-screen xl:overflow-auto">
-        <h2 className="pt-3 text-lg font-semibold">Preview</h2>
-        {section.tools.length > 0 ? (
-          <ToolPreview brand={values} toolNames={section.tools} />
-        ) : (
-          <MarkdownPreview brand={values} markdown={toolListMarkdown(values)} />
-        )}
+      <aside className="bg-muted px-6 pb-12 xl:overflow-y-auto">
+        <div className="grid gap-3">
+          <h2 className="pt-3 text-lg">Preview</h2>
+          {section.tools.length > 0 ? (
+            <ToolPreview brand={values} toolNames={section.tools} />
+          ) : (
+            <MarkdownPreview brand={values} markdown={toolListMarkdown(values)} />
+          )}
+        </div>
       </aside>
     </form>
   );
