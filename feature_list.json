@@ -235,63 +235,63 @@
       "dependencies": [
         "P1"
       ],
-      "status": "in-progress",
+      "status": "done",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
           "id": "P2.1",
           "do": "SPIKE (time-boxed to half a day, throwaway in /tmp/opencode/spike-db, NOT committed). Prove: drizzle-orm v1 RC mssql-core + mssql/tedious on Bun; nvarchar max json round-trip; migrate() from the Nitro bun-preset BUILT output against Docker SQL Server, with SQL password auth. Managed identity is NOT part of the spike; it is first proven at the P5 deploy. Record the result and the chosen ORM under Decisions in progress.md. If it fails, use Prisma 7 + the SQL Server driver adapter (pre-approved) and tell the user. Also prove: (a) the migrations folder is reachable from the built .output and from the Docker release stage (it copies only .output today: use Nitro serverAssets or a Dockerfile COPY, and pass migrationsFolder explicitly); (b) boot code in a Nitro plugin (definePlugin, like src/telemetry-plugin.server.ts) is skipped during the build's /admin prerender (import.meta.prerender), so `bun run build` and `bun test` never need a DB.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.2",
           "do": "compose.yaml (SQL Server 2022) in apps/marketing-mcp/, scripts db:up (waits until healthy) / db:down. Local DB settings live inline in the dev/start scripts; no .env files. Healthcheck with /opt/mssql-tools18/bin/sqlcmd -C; host port 1433; the SA password is a fixed local-only value in compose.yaml and the scripts.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.3",
           "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed). Also move the rule/overview prose still hardcoded in tool code (icons, imagery, logos, typography heading '(1920 × 1080 slide canvas)') into brand fields so admins can edit it; output parity with the pin must hold. Migrations live in apps/marketing-mcp/drizzle/ (outside src/, so drizzle-kit's snapshot.json files don't break the git ls-files criterion).",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.4",
           "do": "Repository: the only module that imports the ORM. get() and save(brand, user).",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.5",
           "do": "schemaVersion upgrade functions (ordered, n → n+1) and a runner that runs after migrate() and before zod validation. If an upgrade changed the brand, write it back to the DB once, with an audit event by user 'system' (the P3 audit sink; until then, the port's dev sink). Unit tests for the runner and every upgrade.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.6",
           "do": "BrandService (framework-free). Errors with field paths: zod shape, role → existing palette step, social title-size refine, unknown {{placeholder}}, empty tool description. Warning: literal brand values in text. save = validate → persist (last write wins, no staleness check) → swap cache. The cache is unchanged if persisting fails. Tested with an in-memory repository + createTestBrand().",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.7",
           "do": "Boot: migrate → load → upgrade → validate → render all → fill cache. Retry connection errors (including 40613) with backoff for about 2 min, then exit the process non-zero (Container Apps restarts it). /mcp and /health return 503 until the brand is loaded. Never fall back to files. Runs in a Nitro plugin registered in vite.config.ts (not at module init); src/runtime.server.ts stops calling loadBrand() and reads the cache instead.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.8",
           "do": "MCP tools/list + tools/call are served from the rendered-output cache. The swap is atomic, and no DB is touched per request.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.9",
           "do": "Prove parity (DB-backed HTTP dump == P1 dump), THEN delete the snapshot pin test, the file loader and every brand JSON/MD/HTML/CSS/SVG file. /health/links extracts URLs from the live brand. brand-literals.test.ts is replaced by service rule tests. Add a note at the top of docs/ambiguities.md: it is frozen as a historical record of how the seeded values were chosen; the live values are in the DB, edited via /admin.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.11",
           "do": "GUARDRAIL: eslint no-restricted-imports so only the repository module imports drizzle-orm/mssql, and src/routes/mcp.ts, src/routes/health/** and the service can't import the repository or DB client. Replaces the grep check with a lint error.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P2.10",
           "do": "Update ARCHITECTURE.md (data flow, boot, local DB) and README.md (local dev with Docker).",
-          "status": "not-started"
+          "status": "done"
         }
       ],
       "acceptance": [
@@ -339,17 +339,30 @@
       ],
       "reviews": {
         "general": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 2
         },
         "e2e": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 2
         }
       },
-      "commits": [],
+      "commits": [
+        "4210637",
+        "1938f3c",
+        "91e4a92",
+        "ba13640",
+        "132ff0a",
+        "46839cd",
+        "678f3a6",
+        "aac581c",
+        "bb0dd27",
+        "f9b72b0",
+        "50c95f2",
+        "153cc3e"
+      ],
       "harnessReview": "pending",
-      "evidence": ""
+      "evidence": "DB-backed MCP dump identical to af4d356 (fresh and existing DB, unrelated cwd, Docker); 503 then exit after 120 s; no idle sessions; verify green with DB down (122 tests). See progress.md."
     },
     {
       "id": "P3",
