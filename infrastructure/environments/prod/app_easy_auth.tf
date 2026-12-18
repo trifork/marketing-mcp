@@ -8,8 +8,9 @@ locals {
 # ---------------------------------------------------------------------------
 
 resource "azuread_application" "admin" {
-  display_name     = local.names.admin_app_registration
-  sign_in_audience = "AzureADMyOrg"
+  display_name            = local.names.admin_app_registration
+  sign_in_audience        = "AzureADMyOrg"
+  group_membership_claims = ["SecurityGroup"] # the app checks the editors group in the ID token
 
   web {
     redirect_uris = ["https://${local.app_fqdn}/.auth/login/aad/callback"]
@@ -29,24 +30,11 @@ resource "azuread_application" "admin" {
   }
 }
 
-# Enterprise app: only assigned principals may sign in
+# Any tenant user can sign in; the app only lets members of the editors group use /admin
+# (Entra ID Free can't assign groups to an enterprise app).
 resource "azuread_service_principal" "admin" {
   client_id                    = azuread_application.admin.client_id
-  app_role_assignment_required = true
-
-  lifecycle {
-    precondition {
-      condition     = length(local.editor_user_object_ids) > 0
-      error_message = "local.editor_user_object_ids is empty: nobody could sign in to /admin. Add the editors' Entra user object IDs in tf_locals.tf (see the deploy runbook in infrastructure/AGENTS.md)."
-    }
-  }
-}
-
-resource "azuread_app_role_assignment" "editors" {
-  for_each            = toset(local.editor_user_object_ids)
-  app_role_id         = "00000000-0000-0000-0000-000000000000" # Default access
-  principal_object_id = each.value
-  resource_object_id  = azuread_service_principal.admin.object_id
+  app_role_assignment_required = false
 }
 
 # Re-applying after 23 months replaces the secret before its 2-year expiry

@@ -50,7 +50,7 @@ Admins only get structured inputs: colour pickers, sliders, switches, list edito
 - **Auth:** Entra-only authentication; no SQL logins in Azure, unless the managed-identity fallback below is needed.
   - **Server Entra admin:** the Entra group `marketing-mcp-admins`, object ID `45bf3ea2-c4f2-4af2-90a7-75f11fc7c2e5`, tenant `71fc5d3e-dd2d-4818-bd3a-f1b1ac3b7bbf` (the same tenant as `tf_locals.tf`). The group is for developers only and gives SQL access.
   - **App:** the existing user-assigned identity `id-marketing-mcp-prod` becomes a database user with `db_owner`. A group member sets this up once: `CREATE USER [id-marketing-mcp-prod] FROM EXTERNAL PROVIDER; ALTER ROLE db_owner ADD MEMBER [id-marketing-mcp-prod];`
-  - **Marketing editors** are not in this group. They are assigned separately to the Easy Auth enterprise app (see Runtime → Auth).
+  - **Marketing editors** are not in this group. They are members of the Entra group `marketing-mcp-editors` (see Runtime → Auth).
 - **Model:** one JSON row holds the whole brand. No history.
 - **ORM:** Drizzle v1 RC (`drizzle-orm/mssql-core`, `nvarchar({ length: "max", mode: "json" })`). It's only adopted after a half-day spike in P2 proves Bun + mssql/tedious + the Nitro `bun` preset build, locally, with SQL password auth. If the spike fails, fall back to Prisma 7 with the SQL Server driver adapter.
 - **Managed identity:** first proven at the P5 deploy. If it fails there, fix it, or fall back to a SQL password stored in Key Vault.
@@ -79,7 +79,7 @@ Admins only get structured inputs: colour pickers, sliders, switches, list edito
 - **Auth:**
   - Azure Container Apps Easy Auth (Entra), configured with azapi `Microsoft.App/containerApps/authConfigs` because azurerm has no block for it
   - `RedirectToLoginPage`, with `/mcp`, `/health` and `/health/links` as excluded paths
-  - Access is restricted through the Easy Auth enterprise app's "assignment required" setting. The editors are assigned there as individual users (`local.editor_user_object_ids`), because the tenant is on Entra ID Free and group assignment needs P1/P2. This is a separate set of people from the `marketing-mcp-admins` SQL group. The Entra group `marketing-mcp-editors` is not used.
+  - The tenant is on Entra ID Free, so the enterprise app can't be restricted by group assignment, and Easy Auth's `allowedPrincipals` only takes identities. Any tenant user can sign in; the app checks the ID token's `groups` claim for the Entra group `marketing-mcp-editors` (`f643a48c-5277-420a-80c7-728d0d95e72b`, env var `ADMIN_EDITORS_GROUP_ID`) on `/admin` and every server function, and answers 403 otherwise. A missing env var denies everyone. A user in more than ~200 groups gets a group overage claim instead of the list and is denied. This is a separate set of people from the `marketing-mcp-admins` SQL group.
   - a Start middleware reads `X-MS-CLIENT-PRINCIPAL` to get the audit user
   - local dev uses a fake principal
 - **UI:** shadcn/ui, TanStack Form and zod. TanStack Router and Query come with Start.

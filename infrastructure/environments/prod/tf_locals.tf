@@ -49,9 +49,9 @@ locals {
     ]
   }
 
-  # The people who may use /admin, assigned one by one to the Easy Auth enterprise app
-  # (Entra ID Free has no group assignment). User object IDs from Entra admin center → Users.
-  editor_user_object_ids = []
+  # Members of this Entra group may use /admin, checked by the app against the ID token's groups claims
+  # (Entra ID Free can't assign groups to an enterprise app). Manage editors by group membership.
+  editors_group_id = "f643a48c-5277-420a-80c7-728d0d95e72b" # marketing-mcp-editors
 
   version = "0.2.4"
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"

@@ -21,10 +21,11 @@ module "app_marketing_mcp" {
   }
 
   environment_variables = {
-    DB_SERVER       = azurerm_mssql_server.marketing.fully_qualified_domain_name
-    DB_NAME         = azapi_resource.sql_database.name
-    DB_AUTH         = "managed-identity"
-    AZURE_CLIENT_ID = azurerm_user_assigned_identity.mcp.client_id
+    DB_SERVER              = azurerm_mssql_server.marketing.fully_qualified_domain_name
+    DB_NAME                = azapi_resource.sql_database.name
+    DB_AUTH                = "managed-identity"
+    AZURE_CLIENT_ID        = azurerm_user_assigned_identity.mcp.client_id
+    ADMIN_EDITORS_GROUP_ID = local.editors_group_id
   }
 
   secrets_from_keyvault = {
