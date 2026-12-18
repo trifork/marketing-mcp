@@ -41,6 +41,22 @@ const parentImports = {
   message: "Use the @/ alias instead of parent imports.",
 };
 
+const ormImports = {
+  regex: "^(drizzle-orm|drizzle-kit|mssql|tedious)(/|$)",
+  message: "Only the repository (src/db) talks to the database.",
+};
+
+const dbImports = {
+  regex: String.raw`^@/db/`,
+  message:
+    "/mcp, /health and the service never reach the database; read the brand cache or use the BrandRepository port.",
+};
+
+const serviceFrameworkImports = {
+  regex: "^(@tanstack/|@modelcontextprotocol/|nitro)",
+  message: "The service is framework-free.",
+};
+
 const local = {
   rules: {
     "tool-name-matches-folder": {
@@ -77,7 +93,21 @@ export default tseslint.config(
       ],
       "local/tool-name-matches-folder": "error",
       "no-restricted-syntax": ["error", ...toolRules],
-      "no-restricted-imports": ["error", { patterns: [parentImports] }],
+      "no-restricted-imports": ["error", { patterns: [parentImports, ormImports] }],
+    },
+  },
+  {
+    files: ["src/db/**", "drizzle.config.ts"],
+    rules: { "no-restricted-imports": ["error", { patterns: [parentImports] }] },
+  },
+  {
+    files: ["src/routes/mcp.ts", "src/routes/health/**"],
+    rules: { "no-restricted-imports": ["error", { patterns: [parentImports, ormImports, dbImports] }] },
+  },
+  {
+    files: ["src/service/**"],
+    rules: {
+      "no-restricted-imports": ["error", { patterns: [parentImports, ormImports, dbImports, serviceFrameworkImports] }],
     },
   },
   {
@@ -104,6 +134,7 @@ export default tseslint.config(
           })),
           patterns: [
             parentImports,
+            ormImports,
             {
               regex: String.raw`^(node:|bun$|bun:|@modelcontextprotocol/server|drizzle)|\.server(\.ts)?$|\.json$`,
               message:
