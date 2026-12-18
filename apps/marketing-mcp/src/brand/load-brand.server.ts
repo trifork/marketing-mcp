@@ -1,5 +1,6 @@
 import { brandSchema, type Brand } from "@/domain/brand";
 import { parseSections } from "@/domain/sections";
+import { upgradeBrand } from "@/upgrades/upgrade-brand";
 import colors from "./colors.json";
 import icons from "./icons.json";
 import layout from "./layout.json";
@@ -92,9 +93,9 @@ const standardVariants = (id: string) => [
   { label: "Negative (dark backgrounds)", file: `${id}-negative.svg` },
 ];
 
-/** Builds the brand from the files in src/brand. */
-export function loadBrand(): Brand {
-  return brandSchema.parse({
+/** The brand in the files in src/brand, at schemaVersion 1. */
+export function brandFromFiles() {
+  return {
     schemaVersion: 1,
     colors,
     typography,
@@ -132,5 +133,10 @@ export function loadBrand(): Brand {
       ),
     },
     tools,
-  });
+  };
+}
+
+/** Builds the brand from the files in src/brand. */
+export function loadBrand(): Brand {
+  return brandSchema.parse(upgradeBrand(brandFromFiles()).brand);
 }

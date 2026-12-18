@@ -1,21 +1,11 @@
 import { z } from "zod";
 import type { Brand, PhotoCategory } from "@/domain/brand";
-import { role } from "@/domain/values";
+import { renderTemplate } from "@/domain/template";
 import { defineTool } from "@/tools/define-tool";
 
 const categories = (brand: Brand) => Object.keys(brand.photos) as [PhotoCategory, ...PhotoCategory[]];
 
-const rules = (brand: Brand) => `# Trifork imagery
-
-Use only real Trifork photography from brand.trifork.com: Trifork people, offices, events and engagements.
-
-## Rules
-
-- No stock photos of strangers, and no handshake clichés.
-- Photos sit in containers with ${brand.layout.radius.lg.value} px corners, or bleed full-slide.
-- Text on a photo needs a flat ink 950 overlay: \`${role(brand, "overlay-slide")}\` on slides and \`${role(brand, "overlay-social")}\` on social posts. No gradients, no other tints.
-- Use the web size in HTML and slides; use the full size only for print.
-- Don't stretch, recolour or filter photos.`;
+const rules = (brand: Brand) => renderTemplate(brand.content.imagery, brand);
 
 function categoryList(brand: Brand, category: PhotoCategory): string {
   const { title, photos } = brand.photos[category];

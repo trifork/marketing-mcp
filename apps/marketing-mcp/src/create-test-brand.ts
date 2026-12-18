@@ -1,4 +1,4 @@
-import { brandSchema, type Brand, type PhotoCategory, type SlideLayout } from "@/domain/brand";
+import { brandSchema, schemaVersion, type Brand, type PhotoCategory, type SlideLayout } from "@/domain/brand";
 import { tools } from "@/tools/registry";
 
 const roles = [
@@ -57,7 +57,7 @@ const iconNames = [...new Set(tools.map((t) => t.icon))];
 /** A small, obviously fake brand for unit tests; real brand data lives in the brand files. */
 export function createTestBrand(): Brand {
   return brandSchema.parse({
-    schemaVersion: 1,
+    schemaVersion,
     colors: {
       scales: { blue: { "500": "#0000AA" }, orange: { "500": "#AA5500" }, ink: { "900": "#111111" } },
       white: "#FFFFFF",
@@ -145,6 +145,9 @@ export function createTestBrand(): Brand {
         { kind: "markdown", markdown: "\n" },
       ],
       socialPostGuidelines: [{ kind: "markdown", markdown: "# Test social\n\n{{social.formats}}\n" }],
+      icons: "# Test icons\n\nUse {{role.text.color}} `{{role.text}}`.",
+      imagery: "# Test imagery\n\nCorners: {{radius.lg.value}} px.",
+      logos: "# Test logos\n\nOn slides: {{slide.chrome.logo}}",
     },
     slides: {
       baseCss: ".slide { width: {{slide.width}}; }",

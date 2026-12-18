@@ -1,5 +1,5 @@
 import type { Brand, PhotoCategory } from "./brand";
-import { paletteEntries, resolvedColors, socialFormatsTable } from "./values";
+import { paletteEntries, resolvedColors, slideChrome, socialFormatsTable } from "./values";
 
 const px = (value: number) => `${value}px`;
 
@@ -33,7 +33,12 @@ export function templateVars(brand: Brand): Record<string, string> {
   return {
     ...Object.fromEntries(paletteEntries(brand.colors).map(([name, step, value]) => [`color.${name}.${step}`, value])),
     "color.white": brand.colors.white,
-    ...Object.fromEntries(resolvedColors(brand).roles.map((r) => [`role.${r.name}`, r.value])),
+    ...Object.fromEntries(
+      resolvedColors(brand).roles.flatMap((r) => [
+        [`role.${r.name}`, r.value],
+        [`role.${r.name}.color`, r.color],
+      ]),
+    ),
     "font.stack": typography.stack,
     "font.url": typography.googleFontsUrl,
     ...Object.fromEntries(
@@ -43,11 +48,18 @@ export function templateVars(brand: Brand): Record<string, string> {
       ]),
     ),
     "slide.width": px(slide.width),
+    "slide.width.value": String(slide.width),
     "slide.height": px(slide.height),
     "slide.canvas": `${slide.width} × ${slide.height}`,
     "slide.margin": px(slide.margin),
     "slide.logoHeight": px(slide.logoHeight),
-    ...Object.fromEntries(Object.entries(layout.radius).map(([name, r]) => [`radius.${name}`, px(r.value)])),
+    "slide.chrome.logo": slideChrome(brand).logo,
+    ...Object.fromEntries(
+      Object.entries(layout.radius).flatMap(([name, r]) => [
+        [`radius.${name}`, px(r.value)],
+        [`radius.${name}.value`, String(r.value)],
+      ]),
+    ),
     "logo.positive": brand.logos.trifork.positive,
     "logo.negative": brand.logos.trifork.negative,
     ...Object.fromEntries(

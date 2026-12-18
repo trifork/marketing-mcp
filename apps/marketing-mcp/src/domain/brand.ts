@@ -93,8 +93,11 @@ export const sectionSchema = z.discriminatedUnion("kind", [
 
 const slideLayout = z.object({ description: text, html: text });
 
+/** Bump with a new upgrade in src/upgrades whenever the brand's shape changes. */
+export const schemaVersion = 2;
+
 export const brandSchema = z.object({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(schemaVersion),
   colors: colorsSchema,
   typography: typographySchema,
   layout: layoutSchema,
@@ -119,6 +122,9 @@ export const brandSchema = z.object({
     toneOfVoice: text,
     components: z.array(sectionSchema),
     socialPostGuidelines: z.array(sectionSchema),
+    icons: text,
+    imagery: text,
+    logos: text,
   }),
   slides: z.object({
     baseCss: text,

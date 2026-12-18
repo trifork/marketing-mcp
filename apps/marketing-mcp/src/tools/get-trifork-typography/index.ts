@@ -1,7 +1,7 @@
 import { typographySchema, type Brand } from "@/domain/brand";
 import { defineTool } from "@/tools/define-tool";
 
-const typographyMarkdown = ({ typography }: Brand) => `# Trifork typography
+const typographyMarkdown = ({ typography, layout: { slide } }: Brand) => `# Trifork typography
 
 Typeface: **${typography.family}** only. Load it from Google Fonts:
 
@@ -17,7 +17,7 @@ CSS font stack: \`font-family: ${typography.stack};\`
 | ------ | ---- | --- |
 ${typography.weights.map((w) => `| ${w.weight} | ${w.name} | ${w.use} |`).join("\n")}
 
-## Type scale (1920 × 1080 slide canvas)
+## Type scale (${slide.width} × ${slide.height} slide canvas)
 
 | Role | Size | Weight | Line height | Letter spacing | Use |
 | ---- | ---- | ------ | ----------- | -------------- | --- |
