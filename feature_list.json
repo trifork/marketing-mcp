@@ -121,53 +121,53 @@
       "dependencies": [
         "P0"
       ],
-      "status": "in-progress",
+      "status": "done",
       "appDir": "apps/marketing-mcp",
       "steps": [
         {
           "id": "P1.1",
           "do": "`git mv server apps/marketing-mcp` (history-preserving; no workspaces). Add TanStack Start (React, spa.enabled) and the nitro/vite plugin with preset 'bun', serving on port 8809 in both dev and prod. Adapt tsconfig, eslint and prettier (generated route tree ignored). Keep `bun test`, and add build to `verify`. Vite must resolve the `@/` tsconfig path alias (used by src/brand and src/tools). Move output-pin.test.ts and its __snapshots__ with the folder; never run `bun test -u`.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.1a",
           "do": "Guardrail (repeated risk: server-only code leaking to the client): add an eslint no-restricted-imports rule so src/domain and src/routes (non-server files) can't import node:*, bun, @modelcontextprotocol/server or *.server modules. Enforced by `bun run verify`.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.2",
           "do": "Finish the target layout. Already in place from P0: src/domain (schema, renderers, sections), src/brand/load-brand.server.ts, src/tools/* via defineTool, src/create-test-brand.ts. Still to do: rename the MCP server factory (server.ts), link checker (health/links.ts) and telemetry.ts to *.server.ts, add src/routes, and keep src/domain free of node:*/bun imports. tool-calls.ts stays (output-pin.test.ts and server.test.ts use it).",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.3",
           "do": "Server routes: /mcp (stateless, a fresh McpServer + transport per request, every method today's route handles), /health, /health/links (long check still allowed to finish), / and unknown paths return 404. /admin serves the SPA shell (a placeholder page).",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.4",
           "do": "Make load-brand.server.ts work in the Nitro bundle: it uses readFileSync(new URL('./logos/…', import.meta.url)) and reads slide/content files the same way, which breaks once bundled. Replace these with bundled imports (e.g. Vite `?raw`) or Nitro server assets — check the current Nitro/TanStack Start docs via Context7 first. JSON imports already bundle. Prove it on the BUILT output started from a different cwd.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.5",
           "do": "Start telemetry once in the server runtime and flush it on shutdown.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.6",
           "do": "Delete src/gallery (index, pages, specimens, escape-html, render-markdown — note it uses Bun.markdown, which P4 must replace), its tests and /tools/:name. Record in progress.md the last commit SHA that contains gallery/render-markdown.ts as GALLERY_SHA (P4 ports it).",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.7",
           "do": "Dockerfile (vite build, run the Nitro output with bun as non-root on 8809) and release.yml (trigger paths apps/marketing-mcp/**, ci working-directory apps/marketing-mcp, docker context ./apps/marketing-mcp, version read/bump in apps/marketing-mcp/package.json instead of server/package.json). This was moved here from P5 so main keeps releasing.",
-          "status": "not-started"
+          "status": "done"
         },
         {
           "id": "P1.8",
           "do": "Update README.md and ARCHITECTURE.md.",
-          "status": "not-started"
+          "status": "done"
         }
       ],
       "acceptance": [
@@ -211,17 +211,22 @@
       ],
       "reviews": {
         "general": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 2
         },
         "e2e": {
-          "status": "pending",
-          "rounds": 0
+          "status": "satisfied",
+          "rounds": 1
         }
       },
-      "commits": [],
+      "commits": [
+        "1d96ad9",
+        "c193a1e",
+        "4cb4535",
+        "a44abba"
+      ],
       "harnessReview": "pending",
-      "evidence": ""
+      "evidence": "Built-server MCP dump identical to a6f0e38 (327,318 B); routes, Docker non-root, dev MCP, lint probe all PASS; verify green (73 tests + build). See progress.md."
     },
     {
       "id": "P2",
