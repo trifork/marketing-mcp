@@ -33,14 +33,17 @@ resource "azuread_application" "admin" {
 resource "azuread_service_principal" "admin" {
   client_id                    = azuread_application.admin.client_id
   app_role_assignment_required = true
-}
 
-locals {
-  editor_assignments = length(local.editor_user_object_ids) > 0 ? toset(local.editor_user_object_ids) : toset([local.editors_group.object_id])
+  lifecycle {
+    precondition {
+      condition     = length(local.editor_user_object_ids) > 0
+      error_message = "local.editor_user_object_ids is empty: nobody could sign in to /admin. Add the editors' Entra user object IDs in tf_locals.tf (see the deploy runbook in infrastructure/AGENTS.md)."
+    }
+  }
 }
 
 resource "azuread_app_role_assignment" "editors" {
-  for_each            = local.editor_assignments
+  for_each            = toset(local.editor_user_object_ids)
   app_role_id         = "00000000-0000-0000-0000-000000000000" # Default access
   principal_object_id = each.value
   resource_object_id  = azuread_service_principal.admin.object_id

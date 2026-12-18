@@ -79,7 +79,7 @@ Admins only get structured inputs: colour pickers, sliders, switches, list edito
 - **Auth:**
   - Azure Container Apps Easy Auth (Entra), configured with azapi `Microsoft.App/containerApps/authConfigs` because azurerm has no block for it
   - `RedirectToLoginPage`, with `/mcp`, `/health` and `/health/links` as excluded paths
-  - Access is restricted through the Easy Auth enterprise app's "assignment required" setting. The editors are assigned there in P5, either as individual users or as an editor group (group assignment needs Entra ID P1/P2). This is a separate set of people from the `marketing-mcp-admins` SQL group. The editor group is `marketing-mcp-editors` (tenant `71fc5d3e-dd2d-4818-bd3a-f1b1ac3b7bbf`); its object ID is `f643a48c-5277-420a-80c7-728d0d95e72b`.
+  - Access is restricted through the Easy Auth enterprise app's "assignment required" setting. The editors are assigned there as individual users (`local.editor_user_object_ids`), because the tenant is on Entra ID Free and group assignment needs P1/P2. This is a separate set of people from the `marketing-mcp-admins` SQL group. The Entra group `marketing-mcp-editors` is not used.
   - a Start middleware reads `X-MS-CLIENT-PRINCIPAL` to get the audit user
   - local dev uses a fake principal
 - **UI:** shadcn/ui, TanStack Form and zod. TanStack Router and Query come with Start.
