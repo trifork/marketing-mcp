@@ -93,6 +93,6 @@ Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`,
 
 ## Not yet done
 
-- **Auth**: add a check in `src/routes/mcp.ts` before the transport, with the secret coming from Key Vault through `secrets_from_keyvault`.
+- **Admin auth**: P5 configures Container Apps Easy Auth with Entra for `/admin`. `/mcp` and `/health` stay excluded; Start middleware reads `X-MS-CLIENT-PRINCIPAL` for the audit user (see `docs/data-driven-brand.md`).
 - **Host/origin validation**: `hostHeaderValidationResponse` / `originValidationResponse` from the SDK, once the public hostname is fixed.
 - **Structured logging.**
