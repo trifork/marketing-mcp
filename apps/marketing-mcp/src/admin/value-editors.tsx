@@ -77,10 +77,11 @@ function RoleColorField({ label, help, bases }: { label: string; help?: string; 
   const options = bases.includes(base) ? bases : [base, ...bases];
   return (
     <FieldShell label={label} help={help}>
-      {(props) => (
+      {({ id, ...a11y }) => (
         <div className="flex items-center gap-2">
           <select
-            {...props}
+            id={id}
+            {...a11y}
             className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
             value={base}
             onChange={(e) => field.handleChange(formatRoleColor({ base: e.target.value, alpha }))}
@@ -90,7 +91,9 @@ function RoleColorField({ label, help, bases }: { label: string; help?: string; 
             ))}
           </select>
           <Input
+            {...a11y}
             aria-label={`${label} opacity (%)`}
+            onBlur={field.handleBlur}
             className="w-20"
             type="number"
             min={1}
