@@ -451,7 +451,7 @@
         "08aca6a",
         "4ae2a7e"
       ],
-      "harnessReview": "pending",
+      "harnessReview": "done",
       "evidence": "Prod 401 without principal, saves update /mcp immediately with one audit custom event, invalid/DB-down saves change nothing, verify green (139 tests). See progress.md."
     },
     {
@@ -461,9 +461,14 @@
       "dependencies": [
         "P3"
       ],
-      "status": "not-started",
+      "status": "in-progress",
       "appDir": "apps/marketing-mcp",
       "steps": [
+        {
+          "id": "P4.0",
+          "do": "Guardrail first: extend the browser-safe lint block in eslint.config.js from `src/routes/**/*.tsx` to every folder that ships to the browser (at least `src/**/*.tsx`, `src/components/**`, `src/lib/**`, `src/hooks/**`, and any `src/admin/**`), so shadcn/ui output and admin modules can't import node:*, bun, Drizzle, the MCP server SDK, *.server.ts or JSON. Prove it with a throwaway import that lint rejects (evidence), then remove it.",
+          "status": "not-started"
+        },
         {
           "id": "P4.1",
           "do": "TipTap spike (time-boxed, throwaway): @tiptap/markdown + a custom inline atom node for {{key}} chips + a locked atom block node for generated blocks (e.g. {{social.formats}}), each with its own Markdown tokenizer/renderer. Load every real prose field from the DB and serialise it back unchanged. Record the result in progress.md Decisions. If the round-trip isn't byte-identical (list markers, tables, escaping), show the diff to the user and ask whether a one-time normalisation is acceptable. Don't switch editors without the user.",
@@ -471,7 +476,7 @@
         },
         {
           "id": "P4.2",
-          "do": "Admin shell: shadcn/ui, navigation per brand section, data via TanStack Query over the P3 server functions, forms via TanStack Form + subsets of the Brand zod schema.",
+          "do": "Admin shell: shadcn/ui, navigation per brand section, data via TanStack Query over the P3 server functions, forms via TanStack Form + subsets of the Brand zod schema. shadcn/ui: init it via the CLI with Vite/TanStack Start settings (check current docs with Context7; the CLI may now use package.json#imports aliases — keep the repo's existing `@/` alias style). It writes into src/components/ui, src/lib, src/hooks, which P4.0 lint-guards. Use getBrand/saveBrand from src/server-fns/brand.ts as-is; saveBrand returns {ok:true,brand,warnings} | {ok:false,errors,warnings}.",
           "status": "not-started"
         },
         {
@@ -486,7 +491,7 @@
         },
         {
           "id": "P4.5",
-          "do": "TipTap prose editors (built on the P4.1 spike nodes): tone of voice, and the component/social prose sections, with a value-chip picker, literal-value warnings and locked block cards. HTML snippet fields are shown read-only.",
+          "do": "TipTap prose editors (built on the P4.1 spike nodes): tone of voice, and the component/social prose sections, with a value-chip picker, literal-value warnings and locked block cards. HTML snippet fields are shown read-only. Use templates()/literalWarnings() from src/domain/brand-text.ts and src/domain/blocks.ts (templateVars) for chips, warnings and block cards instead of re-deriving them.",
           "status": "not-started"
         },
         {
@@ -496,7 +501,7 @@
         },
         {
           "id": "P4.7",
-          "do": "Live preview on each page: the real output of the affected tools via the shared renderers. Markdown, sandboxed iframes for HTML, colour swatches, image/SVG thumbnails. Port the logic from `git show $GALLERY_SHA:server/src/gallery/render-markdown.ts`.",
+          "do": "Live preview on each page: the real output of the affected tools via the shared renderers. Markdown, sandboxed iframes for HTML, colour swatches, image/SVG thumbnails. Port the logic from `git show $GALLERY_SHA:server/src/gallery/render-markdown.ts`. The gallery used Bun.markdown, which doesn't run in the browser: use a browser-safe Markdown renderer (marked is already pulled in by @tiptap/markdown; record the choice in Decisions). Call renderTool from src/tools/registry.ts with the unsaved form state; don't duplicate renderers.",
           "status": "not-started"
         },
         {
@@ -507,11 +512,13 @@
       ],
       "acceptance": [
         "Every item listed as editable in docs/data-driven-brand.md can be edited. There is no UI path to add, remove or rename keys, edit HTML/CSS, upload logos or rename slide layouts.",
-        "Opening any page and saving without edits leaves the stored brand JSON byte-identical, and the audit event has no changed paths.",
+        "Opening any page and saving without edits leaves the stored brand JSON byte-identical (sqlcmd before/after), and the audit event has no changed paths (locally the audit sink has no exporter: prove it via the audit-diff unit test for identical brands).",
         "Every prose field survives a load → save round-trip without edits exactly (Markdown and placeholders).",
         "The preview updates on every edit without a server round-trip, and after saving it equals the /mcp output for the same tool and arguments.",
         "Preview iframes are sandboxed without allow-same-origin combined with allow-scripts.",
         "Non-component logic added here (Markdown ↔ editor document conversion, chip/literal detection, section → affected tools map) has unit tests. There are no component tests.",
+        "An agent-browser run drives the real editor UI in dev for every admin page (edit → preview changes → save through the UI → /mcp returns the new value); screenshots are in /tmp/opencode/e2e-P4/ and listed in the evidence. Scripted server-function calls alone don't count.",
+        "Browser-only code (routes *.tsx, components, lib, hooks) is covered by the browser-safe lint rule (P4.0).",
         "`bun run verify` is green."
       ],
       "outOfScope": [
@@ -522,16 +529,19 @@
         "logo upload"
       ],
       "verification": [
-        "cd apps/marketing-mcp && bun run db:up && bun run verify"
+        "cd apps/marketing-mcp && bun run db:up && bun run verify",
+        "Scripted saveBrand calls (curl/fetch) must send same-origin Sec-Fetch-Site/Origin/Referer headers, or Start's CSRF check rejects them."
       ],
       "reviewFocus": [
         "Components stay thin; logic lives in domain/pure modules with unit tests.",
         "No HTML/CSS editability anywhere (including devtools-free paths like paste into the rich-text editor).",
         "Value-chip storage format is exactly {{key}}; unknown keys can't be produced by the UI.",
         "Bundle: renderers are shared, not duplicated in the UI; no server-only imports in client code.",
-        "Accessibility basics on forms (labels, keyboard, focus)."
+        "Accessibility basics on forms (labels, keyboard, focus).",
+        "Lint guard really covers every browser-shipped folder (P4.0); preview Markdown renderer is browser-safe and matches /mcp output."
       ],
       "e2eScenarios": [
+        "Implementer throwaway files go in /tmp/opencode/impl-P4/; the e2e reviewer uses /tmp/opencode/e2e-P4/. Never share the folder.",
         "agent-browser in dev: for each admin page, take a screenshot (into /tmp/opencode/e2e-P4/), change one value, watch the preview change, save, and confirm /mcp returns the new value. Restore everything at the end.",
         "Palette: change orange 500. The roles preview and the components/slide previews update. A role can't point at a missing step.",
         "Prose: insert a chip, type a literal brand hex (warning, save allowed), try to remove a locked block card's content (not possible), check that HTML snippets are read-only.",
@@ -590,7 +600,7 @@
         },
         {
           "id": "P5.6",
-          "do": "Final Dockerfile/CI review. Deploy runbook in infrastructure/AGENTS.md (apply order, one-time SQL, secrets to set, tf_locals version).",
+          "do": "Final Dockerfile/CI review. Deploy runbook in infrastructure/AGENTS.md (apply order, one-time SQL, secrets to set, tf_locals version). The runbook includes the post-deploy check that the brand.saved custom event arrives in App Insights customEvents.",
           "status": "not-started"
         }
       ],
@@ -605,6 +615,7 @@
         "The SQL server uses the public endpoint with 'Allow Azure services' plus developer-IP firewall rules; there is no private endpoint.",
         "Managed identity is proven at the first deploy (done by the user): the app boots and serves /mcp from Azure SQL. If it fails, the fix or the fallback (SQL password in Key Vault, referenced like ghcr-token) is recorded in progress.md.",
         "The prod Docker image runs locally against the compose DB with production settings: no fake principal, server functions return 401 without a header.",
+        "After the first deploy (done by the user), an admin save shows up as a `brand.saved` row in Application Insights customEvents with the user and changed paths; the query and result are in progress.md.",
         "The deploy runbook exists and lists every manual step."
       ],
       "inputs": [
@@ -631,7 +642,8 @@
       "e2eScenarios": [
         "Run the static checks listed in verification.",
         "Run the prod image + compose DB with production env: /health, /mcp, /admin shell; server functions return 401 without a principal and work with a hand-made one.",
-        "Walk through the runbook against the Terraform code and check that every referenced resource/output exists. Ask the user before running `terraform plan`."
+        "Walk through the runbook against the Terraform code and check that every referenced resource/output exists. Ask the user before running `terraform plan`.",
+        "Smoke-test server functions with same-origin Sec-Fetch-Site/Origin/Referer headers (Start CSRF check); a cross-origin call must be rejected."
       ],
       "reviews": {
         "general": {
