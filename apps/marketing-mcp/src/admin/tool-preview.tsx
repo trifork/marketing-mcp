@@ -26,7 +26,7 @@ function argumentOptions(name: string, brand: Brand): Record<string, string>[] {
 const argsLabel = (args: Record<string, string>) =>
   Object.entries(args)
     .map(([key, value]) => `${key}: ${value}`)
-    .join(", ") || "No arguments";
+    .join(", ") || "Overview";
 
 /** The real output of a tool for the unsaved brand, rendered in the browser with the same renderers as /mcp. */
 export function ToolPreview({ brand, toolNames }: { brand: Brand; toolNames: readonly string[] }) {
@@ -59,7 +59,7 @@ export function ToolPreview({ brand, toolNames }: { brand: Brand; toolNames: rea
         </div>
         {argSets.length > 1 && (
           <div className="grid gap-1.5">
-            <Label htmlFor="preview-args">Arguments</Label>
+            <Label htmlFor="preview-args">Variant</Label>
             <select
               id="preview-args"
               className="h-8 rounded-lg border border-input bg-transparent px-2 text-sm"
@@ -110,7 +110,7 @@ export function MarkdownPreview({ brand, markdown }: { brand: Brand; markdown: s
         srcDoc={previewDocument(brand, markdown)}
       />
       <details>
-        <summary className="cursor-pointer text-sm text-muted-foreground">Markdown output</summary>
+        <summary className="cursor-pointer text-sm text-muted-foreground">Raw text (Markdown) the AI receives</summary>
         <pre data-testid="preview-markdown" className="mt-2 max-h-96 overflow-auto rounded-lg bg-muted p-3 text-xs">
           {markdown}
         </pre>

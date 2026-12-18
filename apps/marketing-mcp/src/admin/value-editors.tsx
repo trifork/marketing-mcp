@@ -4,7 +4,7 @@ import { formatRoleColor, parseRoleColor, roleColorBases } from "@/admin/brand-f
 import { FieldShell, useFieldContext } from "@/admin/form";
 import type { BrandForm } from "@/admin/use-brand-form";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -14,11 +14,12 @@ import type { Brand } from "@/domain/brand";
 /** A brand field path; for paths built at runtime from brand keys. */
 export type BrandField = DeepKeys<Brand>;
 
-export function Group({ title, children }: { title: string; children: ReactNode }) {
+export function Group({ title, hint, children }: { title: string; hint?: ReactNode; children: ReactNode }) {
   return (
     <Card>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
+        {hint && <CardDescription>{hint}</CardDescription>}
       </CardHeader>
       <CardContent className="grid gap-4">{children}</CardContent>
     </Card>
@@ -70,12 +71,12 @@ export function TextList({ form, name, label }: { form: BrandForm; name: BrandFi
 }
 
 /** A role colour: one of the palette steps (or white/black) plus an optional opacity, stored as e.g. "ink 950 90%". */
-function RoleColorField({ label, bases }: { label: string; bases: string[] }) {
+function RoleColorField({ label, help, bases }: { label: string; help?: string; bases: string[] }) {
   const field = useFieldContext<string>();
   const { base, alpha } = parseRoleColor(field.state.value);
   const options = bases.includes(base) ? bases : [base, ...bases];
   return (
-    <FieldShell label={label}>
+    <FieldShell label={label} help={help}>
       {(props) => (
         <div className="flex items-center gap-2">
           <select
@@ -113,7 +114,10 @@ export function ColorsEditor({ form, brand }: { form: BrandForm; brand: Brand })
   const bases = roleColorBases(brand.colors);
   return (
     <>
-      <Group title="Palette">
+      <Group
+        title="Palette"
+        hint="The exact colour values. Changing one updates every role and text that uses it, so check the preview."
+      >
         {Object.entries(brand.colors.scales).map(([scale, steps]) => (
           <fieldset key={scale} className={grid}>
             <legend className="mb-2 text-sm font-medium capitalize">{scale}</legend>
@@ -126,19 +130,33 @@ export function ColorsEditor({ form, brand }: { form: BrandForm; brand: Brand })
         ))}
         <form.AppField name="colors.white">{(field) => <field.ColorField label="White" />}</form.AppField>
       </Group>
-      <Group title="Roles">
+      <Group
+        title="Roles"
+        hint="A role is a named job for a colour, such as the accent or body text. Designs use roles, never raw colours."
+      >
         {brand.colors.roles.map((role, i) => (
           <div key={role.name} className="grid gap-3 border-b pb-4 last:border-0 sm:grid-cols-2">
             <form.AppField name={`colors.roles[${i}].color`}>
-              {() => <RoleColorField label={`Role ${role.name}`} bases={bases} />}
+              {() => (
+                <RoleColorField
+                  label={`Colour for ${role.name}`}
+                  bases={bases}
+                  help="Pick a palette colour; leave opacity empty for solid."
+                />
+              )}
             </form.AppField>
             <form.AppField name={`colors.roles[${i}].use`}>
-              {(field) => <field.TextField label={`Use of ${role.name}`} />}
+              {(field) => (
+                <field.TextField
+                  label={`When to use ${role.name}`}
+                  help="Shown to AI assistants in the colour guide."
+                />
+              )}
             </form.AppField>
           </div>
         ))}
       </Group>
-      <Group title="Rules">
+      <Group title="Rules" hint="Short do's and don'ts that AI assistants follow. One rule per field.">
         <TextList form={form} name="colors.rules" label="Colour rule" />
       </Group>
     </>
@@ -193,16 +211,30 @@ function UppercaseSwitch({ label }: { label: string }) {
 export function TypographyEditor({ form, brand }: { form: BrandForm; brand: Brand }) {
   return (
     <>
-      <Group title="Typeface">
+      <Group title="Typeface" hint="Change these only if Trifork changes its font. All three must name the same font.">
         <div className={grid}>
-          <form.AppField name="typography.family">{(field) => <field.TextField label="Family" />}</form.AppField>
-          <form.AppField name="typography.stack">{(field) => <field.TextField label="CSS font stack" />}</form.AppField>
+          <form.AppField name="typography.family">
+            {(field) => <field.TextField label="Font name" help="The name people see, e.g. Poppins." />}
+          </form.AppField>
+          <form.AppField name="typography.stack">
+            {(field) => (
+              <field.TextField
+                label="Font list for web pages"
+                help="The font name plus fallbacks, used in generated HTML and CSS."
+              />
+            )}
+          </form.AppField>
           <form.AppField name="typography.googleFontsUrl">
-            {(field) => <field.TextField label="Google Fonts URL" />}
+            {(field) => (
+              <field.TextField
+                label="Google Fonts link"
+                help="Where generated pages and this preview load the font from."
+              />
+            )}
           </form.AppField>
         </div>
       </Group>
-      <Group title="Weights">
+      <Group title="Weights" hint="How thick the letters are: 400 is regular, 500 is medium.">
         {brand.typography.weights.map((w, i) => (
           <div key={i} className={grid}>
             <form.AppField name={`typography.weights[${i}].weight`}>
@@ -217,7 +249,10 @@ export function TypographyEditor({ form, brand }: { form: BrandForm; brand: Bran
           </div>
         ))}
       </Group>
-      <Group title="Type scale">
+      <Group
+        title="Type scale"
+        hint="One entry per kind of text, from the large display title to small labels. Sizes are for 1920 × 1080 slides."
+      >
         {brand.typography.scale.map((s, i) => (
           <fieldset key={s.role} className="grid gap-3 border-b pb-4 last:border-0">
             <legend className="mb-2 font-mono text-sm font-medium">{s.role}</legend>
@@ -244,7 +279,7 @@ export function TypographyEditor({ form, brand }: { form: BrandForm; brand: Bran
           </fieldset>
         ))}
       </Group>
-      <Group title="Rules">
+      <Group title="Rules" hint="Short do's and don'ts that AI assistants follow. One rule per field.">
         <TextList form={form} name="typography.rules" label="Typography rule" />
       </Group>
     </>
@@ -272,7 +307,10 @@ export function LayoutEditor({ form, brand }: { form: BrandForm; brand: Brand })
   const { layout } = brand;
   return (
     <>
-      <Group title="Spacing">
+      <Group
+        title="Spacing"
+        hint="The allowed gaps between elements. Every step should be a multiple of the base unit."
+      >
         <div className={grid}>
           <form.AppField name="layout.spacing.unit">
             {() => <SliderField label="Base unit (px)" min={1} max={32} />}
@@ -284,7 +322,10 @@ export function LayoutEditor({ form, brand }: { form: BrandForm; brand: Brand })
           ))}
         </div>
       </Group>
-      <Group title="Corner radii">
+      <Group
+        title="Corner rounding"
+        hint="How round corners are, in pixels. The text says which elements use each size."
+      >
         {Object.keys(layout.radius).map((name) => (
           <div key={name} className="grid gap-3 sm:grid-cols-2">
             <form.AppField name={`layout.radius.${name as keyof Brand["layout"]["radius"]}.value`}>
@@ -296,7 +337,7 @@ export function LayoutEditor({ form, brand }: { form: BrandForm; brand: Brand })
           </div>
         ))}
       </Group>
-      <Group title="Slides">
+      <Group title="Slides" hint="The slide size and the fixed elements on every slide: label, page number and logo.">
         <div className={grid}>
           {slideNumbers.map(([key, label, min, max]) => (
             <form.AppField key={key} name={`layout.slide.${key}`}>
@@ -312,11 +353,20 @@ export function LayoutEditor({ form, brand }: { form: BrandForm; brand: Brand })
           ))}
         </div>
       </Group>
-      <Group title="Social posts">
+      <Group
+        title="Social posts"
+        hint="Post sizes and title sizes. Shorter titles get bigger text: each length limit picks the next title size."
+      >
         <div className={grid}>
           {layout.social.titleLengths.map((_, i) => (
             <form.AppField key={i} name={`layout.social.titleLengths[${i}]`}>
-              {(field) => <field.NumberField label={`Title length ${i + 1} (characters)`} min={1} />}
+              {(field) => (
+                <field.NumberField
+                  label={`Title length limit ${i + 1} (characters)`}
+                  help={`Titles up to this length use title size ${i + 1}.`}
+                  min={1}
+                />
+              )}
             </form.AppField>
           ))}
         </div>
@@ -344,7 +394,7 @@ export function LayoutEditor({ form, brand }: { form: BrandForm; brand: Brand })
           </fieldset>
         ))}
       </Group>
-      <Group title="Rules">
+      <Group title="Rules" hint="Short do's and don'ts that AI assistants follow. One rule per field.">
         <TextList form={form} name="layout.rules" label="Layout rule" />
       </Group>
     </>

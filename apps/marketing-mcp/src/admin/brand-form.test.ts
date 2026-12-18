@@ -7,7 +7,7 @@ import {
   roleColorBases,
   unknownPlaceholders,
 } from "@/admin/brand-form";
-import { adminSections } from "@/admin/sections";
+import { adminSections, proseHelp } from "@/admin/sections";
 import { createTestBrand } from "@/create-test-brand";
 import { blockKeys } from "@/domain/blocks";
 import { templates } from "@/domain/brand-text";
@@ -66,5 +66,10 @@ describe("admin sections", () => {
       .map(([path]) => path.replace(/^(content\.(?:components|socialPostGuidelines))\.\d+\.(markdown|html)$/, "$1"))
       .filter((path) => path.startsWith("content."));
     expect([...new Set(fields)].sort()).toEqual([...prose].sort());
+  });
+
+  test("explain every Markdown content field", () => {
+    const prose = adminSections.flatMap((s) => s.prose as readonly string[]);
+    expect(Object.keys(proseHelp).sort()).toEqual([...prose].sort());
   });
 });

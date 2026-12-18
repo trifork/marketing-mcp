@@ -94,7 +94,10 @@ export function BrandPage({ section, brand }: { section: AdminSection; brand: Br
       <div className="px-6 pb-12 xl:overflow-y-auto">
         <div className="grid gap-4">
           <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background py-3">
-            <h1 className="text-2xl">{section.title}</h1>
+            <div>
+              <p className="text-xs font-medium tracking-[0.16em] text-[var(--tf-orange-500)] uppercase">Brand</p>
+              <h1 className="text-2xl">{section.title}</h1>
+            </div>
             <form.Subscribe selector={(s) => [s.isSubmitting, s.isDirty, s.canSubmit] as const}>
               {([submitting, dirty, canSubmit]) => (
                 <div className="flex items-center gap-3">
@@ -107,6 +110,9 @@ export function BrandPage({ section, brand }: { section: AdminSection; brand: Br
               )}
             </form.Subscribe>
           </div>
+          <p className="text-sm text-muted-foreground">
+            {section.summary} Changes show in the preview as you type and go live for everyone when you save.
+          </p>
           <Outcome outcome={outcome} />
           <SectionEditor slug={section.slug} form={form} brand={brand} />
           <ProseEditors form={form} brand={values} paths={section.prose} />
@@ -114,7 +120,14 @@ export function BrandPage({ section, brand }: { section: AdminSection; brand: Br
       </div>
       <aside className="bg-muted px-6 pb-12 xl:overflow-y-auto">
         <div className="grid gap-3">
-          <h2 className="pt-3 text-lg">Preview</h2>
+          <div className="pt-3">
+            <h2 className="text-lg">Preview</h2>
+            <p className="text-sm text-muted-foreground">
+              {section.tools.length > 0
+                ? "Exactly what an AI assistant receives from a tool, with your unsaved changes. Pick a tool to see other output this page affects."
+                : "The tool list as AI apps show it, with your unsaved changes."}
+            </p>
+          </div>
           {section.tools.length > 0 ? (
             <ToolPreview brand={values} toolNames={section.tools} />
           ) : (

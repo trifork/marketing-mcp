@@ -18,25 +18,33 @@ export const fieldErrors = (errors: unknown[]) =>
 
 export const fieldId = (name: string) => `field-${name.replaceAll(/[^\w-]/g, "-")}`;
 
-/** Label, control and error message, wired up for screen readers. */
+/** Label, help text, control and error message, wired up for screen readers. `hint` is live feedback below the control. */
 export function FieldShell({
   label,
+  help,
   hint,
   children,
 }: {
   label: string;
+  help?: string;
   hint?: ReactNode;
   children: (props: { id: string; "aria-invalid": boolean; "aria-describedby"?: string }) => ReactNode;
 }) {
   const field = useFieldContext<unknown>();
   const id = fieldId(field.name);
   const error = fieldErrors(field.state.meta.errors);
+  const describedBy = [help && `${id}-help`, error && `${id}-error`].filter(Boolean).join(" ") || undefined;
   return (
     <div className="grid gap-1.5">
       <Label id={`${id}-label`} htmlFor={id}>
         {label}
       </Label>
-      {children({ id, "aria-invalid": !!error, "aria-describedby": error ? `${id}-error` : undefined })}
+      {help && (
+        <p id={`${id}-help`} className="-mt-1 text-xs text-muted-foreground">
+          {help}
+        </p>
+      )}
+      {children({ id, "aria-invalid": !!error, "aria-describedby": describedBy })}
       {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
       {error && (
         <p id={`${id}-error`} role="alert" className="text-sm text-destructive">
@@ -47,10 +55,12 @@ export function FieldShell({
   );
 }
 
-function TextField({ label, hint }: { label: string; hint?: ReactNode }) {
+type FieldText = { label: string; help?: string };
+
+function TextField({ label, help, hint }: FieldText & { hint?: ReactNode }) {
   const field = useFieldContext<string>();
   return (
-    <FieldShell label={label} hint={hint}>
+    <FieldShell label={label} help={help} hint={hint}>
       {(props) => (
         <Input
           {...props}
@@ -63,10 +73,10 @@ function TextField({ label, hint }: { label: string; hint?: ReactNode }) {
   );
 }
 
-function TextAreaField({ label, rows = 3 }: { label: string; rows?: number }) {
+function TextAreaField({ label, help, rows = 3 }: FieldText & { rows?: number }) {
   const field = useFieldContext<string>();
   return (
-    <FieldShell label={label}>
+    <FieldShell label={label} help={help}>
       {(props) => (
         <Textarea
           {...props}
@@ -81,10 +91,10 @@ function TextAreaField({ label, rows = 3 }: { label: string; rows?: number }) {
 }
 
 /** Keeps the number type in the brand; an empty input becomes NaN, which validation rejects. */
-function NumberField({ label, step = 1, min, max }: { label: string; step?: number; min?: number; max?: number }) {
+function NumberField({ label, help, step = 1, min, max }: FieldText & { step?: number; min?: number; max?: number }) {
   const field = useFieldContext<number>();
   return (
-    <FieldShell label={label}>
+    <FieldShell label={label} help={help}>
       {(props) => (
         <Input
           {...props}

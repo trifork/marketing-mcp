@@ -27,7 +27,7 @@ export function TextHints({ brand, text }: { brand: Brand; text: string }) {
 }
 
 /** Plain text with `{{key}}` placeholders, such as a tool description; the picker inserts at the cursor. */
-export function TemplateTextField({ label, brand }: { label: string; brand: Brand }) {
+export function TemplateTextField({ label, help, brand }: { label: string; help?: string; brand: Brand }) {
   const field = useFieldContext<string>();
   const textarea = useRef<HTMLTextAreaElement>(null);
   const insert = (key: string) => {
@@ -38,7 +38,7 @@ export function TemplateTextField({ label, brand }: { label: string; brand: Bran
     field.handleChange(`${value.slice(0, at)}{{${key}}}${value.slice(end)}`);
   };
   return (
-    <FieldShell label={label} hint={<TextHints brand={brand} text={field.state.value} />}>
+    <FieldShell label={label} help={help} hint={<TextHints brand={brand} text={field.state.value} />}>
       {(props) => (
         <div className="grid gap-1">
           <Textarea
