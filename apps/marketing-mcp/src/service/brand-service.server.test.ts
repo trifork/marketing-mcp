@@ -19,12 +19,25 @@ function setup(stored: unknown = createTestBrand()) {
   return { repository, cache, events, service };
 }
 
-/** The test brand as it was stored before schemaVersion 2 moved the tool guidance into content. */
+/** The test brand as it was stored before schemaVersions 2 and 3 moved the tool guidance into content. */
 function v1Brand() {
   const brand: Record<string, unknown> & { content: Partial<Brand["content"]> } = createTestBrand();
-  delete brand.content.icons;
-  delete brand.content.imagery;
-  delete brand.content.logos;
+  for (const field of [
+    "icons",
+    "imagery",
+    "logos",
+    "colors",
+    "typography",
+    "layout",
+    "designTokens",
+    "iconVariants",
+    "imageryCategories",
+    "logoList",
+    "companyLogo",
+    "slideTemplates",
+    "slideRules",
+  ] as const)
+    delete brand.content[field];
   return { ...brand, schemaVersion: 1 };
 }
 
@@ -92,14 +105,14 @@ describe("BrandService.load", () => {
 
     expect(repository.saves).toHaveLength(1);
     expect(repository.saves[0]?.user).toBe("system");
-    expect(repository.saves[0]?.brand.schemaVersion).toBe(2);
+    expect(repository.saves[0]?.brand.schemaVersion).toBe(3);
     expect(cache.get()?.brand.content.icons).toStartWith("# Trifork icons");
     expect(events).toEqual([
       {
         user: "system",
         at: "2026-12-18T12:00:00.000Z",
         action: "brand.upgraded",
-        details: { fromSchemaVersion: 1, toSchemaVersion: 2 },
+        details: { fromSchemaVersion: 1, toSchemaVersion: 3 },
       },
     ]);
 

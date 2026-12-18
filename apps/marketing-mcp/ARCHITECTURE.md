@@ -45,10 +45,10 @@ src/
         └── index.ts         # defineTool({ name, icon, annotations, render })
 ```
 
-Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `schemaVersion: 2`): `renderTool(name, brand, args)` in `src/tools/registry.ts`. Nothing in `src/domain` or `src/tools` holds brand data at module level, so a different brand (a save, or an edit in the admin preview) renders without a restart.
+Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `schemaVersion: 3`): `renderTool(name, brand, args)` in `src/tools/registry.ts`. Nothing in `src/domain` or `src/tools` holds brand data at module level, so a different brand (a save, or an edit in the admin preview) renders without a restart.
 
-- **Values, prose and templates** live in the brand row. Tool titles and descriptions are in `brand.tools`, slide layout descriptions in `brand.slides.layouts`, and the icon, imagery and logo guidance in `brand.content`.
-- **Templates** (content Markdown, slide HTML and `baseCss`, tool descriptions) use `{{key}}` placeholders. `templateVars(brand)` derives every key from the brand, and `renderTemplate()` throws on an unknown key.
+- **Values, prose and templates** live in the brand row. Tool titles and descriptions are in `brand.tools`, slide layout descriptions in `brand.slides.layouts`, and every tool's prose (headings, intros, guidance) in `brand.content` as Markdown templates. Tools only add structure around brand data; nothing they output as guidance is hardcoded.
+- **Templates** (content Markdown, slide HTML and `baseCss`, tool descriptions) use `{{key}}` placeholders. `templateVars(brand)` derives every key from the brand: values such as `{{role.accent}}` or `{{slide.margin.value}}`, and generated blocks (`src/domain/blocks.ts`) such as `{{colors.palette}}` or `{{tokens.css}}`, which the admin shows as locked cards. `renderTemplate()` throws on an unknown key.
 - **Components and social guidelines** are stored as ordered sections: prose Markdown, or a locked `html` snippet. `joinSections` joins them into the tool output.
 - `/health/links` checks every brand.trifork.com URL in the live brand.
 

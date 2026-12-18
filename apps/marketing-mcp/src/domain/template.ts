@@ -1,3 +1,4 @@
+import { blockVars } from "./blocks";
 import type { Brand, PhotoCategory } from "./brand";
 import { paletteEntries, resolvedColors, slideChrome, socialFormatsTable } from "./values";
 
@@ -39,12 +40,14 @@ export function templateVars(brand: Brand): Record<string, string> {
         [`role.${r.name}.color`, r.color],
       ]),
     ),
+    "font.family": typography.family,
     "font.stack": typography.stack,
     "font.url": typography.googleFontsUrl,
     ...Object.fromEntries(
       typography.scale.flatMap((s) => [
         [`type.${s.role}.font`, `${s.weight} ${px(s.size)}/${s.lineHeight} ${typography.stack}`],
         [`type.${s.role}.tracking`, s.letterSpacing],
+        [`type.${s.role}.size`, String(s.size)],
       ]),
     ),
     "slide.width": px(slide.width),
@@ -52,8 +55,17 @@ export function templateVars(brand: Brand): Record<string, string> {
     "slide.height": px(slide.height),
     "slide.canvas": `${slide.width} × ${slide.height}`,
     "slide.margin": px(slide.margin),
+    "slide.margin.value": String(slide.margin),
+    "slide.columns": String(slide.columns),
+    "slide.gutter.value": String(slide.gutter),
+    "slide.titleGap.value": String(slide.titleGap),
     "slide.logoHeight": px(slide.logoHeight),
+    "slide.chrome.label": slideChrome(brand).label,
+    "slide.chrome.pageNumber": slideChrome(brand).pageNumber,
     "slide.chrome.logo": slideChrome(brand).logo,
+    "slide.closing": slide.closing,
+    "spacing.unit": String(layout.spacing.unit),
+    "spacing.scale": layout.spacing.scale.join(", "),
     ...Object.fromEntries(
       Object.entries(layout.radius).flatMap(([name, r]) => [
         [`radius.${name}`, px(r.value)],
@@ -71,6 +83,7 @@ export function templateVars(brand: Brand): Record<string, string> {
     "social.formats": socialFormatsTable(brand),
     "social.title-sizes": titleSizesTable(brand),
     "social.text-sizes": textSizesTable(brand),
+    ...blockVars(brand),
   };
 }
 

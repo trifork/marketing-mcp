@@ -1,10 +1,11 @@
 import { v1ToV2 } from "@/upgrades/v1-to-v2";
+import { v2ToV3 } from "@/upgrades/v2-to-v3";
 
 export type BrandJson = { schemaVersion: number } & Record<string, unknown>;
 export type Upgrade = (brand: BrandJson) => BrandJson;
 
 /** `upgrades[n - 1]` upgrades a brand from schemaVersion n to n + 1. Append new upgrades; never reorder or edit old ones. */
-export const upgrades: Upgrade[] = [v1ToV2];
+export const upgrades: Upgrade[] = [v1ToV2, v2ToV3];
 
 export type UpgradeResult = { brand: BrandJson; from: number; to: number; changed: boolean };
 

@@ -20,10 +20,13 @@ function templates(brand: Brand): [string, string][] {
       s.kind === "markdown" ? [`content.${name}.${i}.markdown`, s.markdown] : [`content.${name}.${i}.html`, s.html],
     );
   return [
-    ["content.toneOfVoice", brand.content.toneOfVoice],
-    ["content.icons", brand.content.icons],
-    ["content.imagery", brand.content.imagery],
-    ["content.logos", brand.content.logos],
+    ...Object.entries(brand.content)
+      .filter((entry): entry is [string, string] => typeof entry[1] === "string")
+      .map(([name, text]): [string, string] => [`content.${name}`, text]),
+    ...Object.entries(brand.content.iconVariants).map(([name, text]): [string, string] => [
+      `content.iconVariants.${name}`,
+      text,
+    ]),
     ...sections("components"),
     ...sections("socialPostGuidelines"),
     ["slides.baseCss", brand.slides.baseCss],

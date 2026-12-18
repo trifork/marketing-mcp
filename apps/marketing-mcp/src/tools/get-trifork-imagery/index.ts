@@ -15,13 +15,7 @@ function categoryList(brand: Brand, category: PhotoCategory): string {
 
 const overview = (brand: Brand) => `${rules(brand)}
 
-## Categories
-
-Call this tool with \`category\` to get the photo links.
-
-${categories(brand)
-  .map((c) => `- \`${c}\`: ${brand.photos[c].title}, ${brand.photos[c].photos.length} photos`)
-  .join("\n")}`;
+${renderTemplate(brand.content.imageryCategories, brand)}`;
 
 export const imagery = defineTool({
   name: "get_trifork_imagery",
