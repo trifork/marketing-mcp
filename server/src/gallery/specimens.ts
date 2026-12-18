@@ -1,8 +1,8 @@
 import type { z } from "zod";
-import { colorsSchema, layoutSchema, typographySchema } from "@/brand";
+import { layoutSchema, resolvedColorsSchema, typographySchema } from "@/domain/brand";
 import { escapeHtml } from "./escape-html";
 
-type Colors = z.infer<typeof colorsSchema>;
+type Colors = z.infer<typeof resolvedColorsSchema>;
 type Typography = z.infer<typeof typographySchema>;
 type Layout = z.infer<typeof layoutSchema>;
 
@@ -91,7 +91,7 @@ const specimen =
   };
 
 const specimens = [
-  specimen(colorsSchema, colorsSpecimen),
+  specimen(resolvedColorsSchema, colorsSpecimen),
   specimen(typographySchema, typographySpecimen),
   specimen(layoutSchema, layoutSpecimen),
 ];

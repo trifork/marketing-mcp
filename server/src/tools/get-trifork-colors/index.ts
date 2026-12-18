@@ -1,11 +1,15 @@
-import type { McpServer } from "@modelcontextprotocol/server";
-import { colors, colorsSchema, paletteEntries, toolIcons } from "@/brand";
+import type { Brand } from "@/domain/brand";
+import { resolvedColorsSchema } from "@/domain/brand";
+import { paletteEntries, resolvedColors } from "@/domain/values";
+import { defineTool } from "@/tools/define-tool";
 
-const steps = [...new Set(paletteEntries.map(([, step]) => step))].sort((a, b) => Number(b) - Number(a));
-const scales = Object.keys(colors.scales) as (keyof typeof colors.scales)[];
 const cell = (value: string | undefined) => (value ? `\`${value}\`` : "—");
 
-const colorsMarkdown = `# Trifork colours
+function colorsMarkdown(brand: Brand): string {
+  const colors = resolvedColors(brand);
+  const steps = [...new Set(paletteEntries(colors).map(([, step]) => step))].sort((a, b) => Number(b) - Number(a));
+  const scales = Object.keys(colors.scales) as (keyof typeof colors.scales)[];
+  return `# Trifork colours
 
 Only the colours below and white \`${colors.white}\` are allowed. No green, no other tints, no gradients.
 The official logo files keep their own colours.
@@ -24,18 +28,12 @@ ${colors.roles.map((r) => `| ${r.name} | ${r.color} | \`${r.value}\` | ${r.use} 
 
 ${colors.rules.map((r) => `- ${r}`).join("\n")}
 `;
-
-export function registerColors(server: McpServer) {
-  server.registerTool(
-    "get_trifork_colors",
-    {
-      title: "Trifork colours",
-      description:
-        "Trifork's colour palette (blue, orange and ink scales), colour roles and usage rules. Use before choosing any colour for Trifork-branded output.",
-      outputSchema: colorsSchema,
-      icons: toolIcons("pie chart"),
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => ({ content: [{ type: "text", text: colorsMarkdown }], structuredContent: colors }),
-  );
 }
+
+export const colors = defineTool({
+  name: "get_trifork_colors",
+  icon: "pie chart",
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  outputSchema: resolvedColorsSchema,
+  render: (brand) => ({ text: colorsMarkdown(brand), structuredContent: resolvedColors(brand) }),
+});

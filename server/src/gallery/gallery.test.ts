@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it } from "bun:test";
+import { loadBrand } from "@/brand/load-brand.server";
 import { createGallery, type Gallery } from ".";
 
 let gallery: Gallery;
 
 beforeAll(async () => {
-  gallery = await createGallery();
+  gallery = await createGallery(loadBrand());
 });
 
 describe("createGallery", () => {

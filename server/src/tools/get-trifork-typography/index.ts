@@ -1,7 +1,7 @@
-import type { McpServer } from "@modelcontextprotocol/server";
-import { toolIcons, typography, typographySchema } from "@/brand";
+import { typographySchema, type Brand } from "@/domain/brand";
+import { defineTool } from "@/tools/define-tool";
 
-const typographyMarkdown = `# Trifork typography
+const typographyMarkdown = ({ typography }: Brand) => `# Trifork typography
 
 Typeface: **${typography.family}** only. Load it from Google Fonts:
 
@@ -30,17 +30,10 @@ For web pages and documents, scale the sizes down proportionally; keep weights a
 ${typography.rules.map((r) => `- ${r}`).join("\n")}
 `;
 
-export function registerTypography(server: McpServer) {
-  server.registerTool(
-    "get_trifork_typography",
-    {
-      title: "Trifork typography",
-      description:
-        "Trifork's typeface (Poppins), allowed weights, type scale and capitalisation rules. Use before setting any text in Trifork-branded output.",
-      outputSchema: typographySchema,
-      icons: toolIcons("paper edit"),
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => ({ content: [{ type: "text", text: typographyMarkdown }], structuredContent: typography }),
-  );
-}
+export const typography = defineTool({
+  name: "get_trifork_typography",
+  icon: "paper edit",
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  outputSchema: typographySchema,
+  render: (brand) => ({ text: typographyMarkdown(brand), structuredContent: brand.typography }),
+});

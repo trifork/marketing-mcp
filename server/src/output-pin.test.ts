@@ -1,5 +1,6 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { expect, it } from "bun:test";
+import { loadBrand } from "./brand/load-brand.server";
 import { createServer } from "./server";
 import { argumentSets } from "./tool-calls";
 
@@ -7,7 +8,7 @@ import { argumentSets } from "./tool-calls";
 it("keeps tools/list and every tools/call output unchanged", async () => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   const client = new Client({ name: "output-pin", version: "1.0.0" });
-  await createServer().connect(serverTransport);
+  await createServer(loadBrand()).connect(serverTransport);
   await client.connect(clientTransport);
 
   const { tools } = await client.listTools();

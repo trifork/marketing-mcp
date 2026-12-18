@@ -1,5 +1,9 @@
 import { describe, expect, it } from "bun:test";
-import { renderMarkdown } from "./render-markdown";
+import { createTestBrand } from "@/create-test-brand";
+import { renderMarkdown as render } from "./render-markdown";
+
+const brand = createTestBrand();
+const renderMarkdown = (markdown: string) => render(markdown, brand);
 
 const fence = (language: string, code: string) => `\`\`\`${language}\n${code}\n\`\`\``;
 const srcdoc = (html: string) =>

@@ -1,6 +1,6 @@
-import { layout, triforkLogo } from "@/brand";
-import { htmlDocument } from "@/brand/html-document";
-import { tokenRules } from "@/brand/tokens-css";
+import type { Brand } from "@/domain/brand";
+import { htmlDocument } from "@/domain/html-document";
+import { tokenRules } from "@/domain/tokens-css";
 import { previewScript } from "./render-markdown";
 import { specimenCss } from "./specimens";
 import { escapeHtml } from "./escape-html";
@@ -14,7 +14,7 @@ export type ToolSummary = {
 export type ToolCard = ToolSummary & { variants: number };
 export type ToolSection = { args: Record<string, string>; html: string };
 
-const css = `${tokenRules}
+const css = (brand: Brand) => `${tokenRules(brand)}
 ${specimenCss}
 * {
   box-sizing: border-box;
@@ -46,7 +46,7 @@ main,
 }
 .hero svg {
   display: block;
-  height: ${layout.slide.logoHeight}px;
+  height: ${brand.layout.slide.logoHeight}px;
   width: auto;
 }
 .back {
@@ -304,10 +304,11 @@ details.source summary {
 
 type Hero = { heading: string; intro: string; size: "tf-h1" | "tf-h2"; back?: boolean };
 
-function page(title: string, hero: Hero, body: string): string {
+function page(brand: Brand, title: string, hero: Hero, body: string): string {
   const back = hero.back ? `<a class="back tf-on-dark" href="/">← All tools</a>` : "";
   return htmlDocument(
-    `<div class="hero"><div><div class="hero-top"><a href="/" aria-label="Trifork Marketing MCP">${triforkLogo.negative}</a>${back}</div>
+    brand,
+    `<div class="hero"><div><div class="hero-top"><a href="/" aria-label="Trifork Marketing MCP">${brand.logos.trifork.negative}</a>${back}</div>
 <div class="tf-label-spaced">Trifork Marketing MCP</div>
 <h1 class="${hero.size} tf-on-dark">${hero.heading}</h1>
 <p class="tf-body tf-on-dark">${hero.intro}</p></div></div>
@@ -315,7 +316,7 @@ function page(title: string, hero: Hero, body: string): string {
 ${body}
 </main>
 ${previewScript}`,
-    css,
+    css(brand),
   ).replace("<head>", `<head>\n<title>${escapeHtml(title)}</title>`);
 }
 
@@ -332,13 +333,13 @@ function toolCard(tool: ToolCard): string {
   return `<li><a href="/tools/${tool.name}">${picture}<div class="card-body"><div class="tf-h3">${escapeHtml(shortTitle(tool.title ?? tool.name))}</div><p>${escapeHtml(tool.description ?? "")}</p><div class="card-meta"><span><code>${escapeHtml(tool.name)}</code>${variants}</span><span>→</span></div></div></a></li>`;
 }
 
-export function indexPage(tools: ToolCard[]): string {
+export function indexPage(brand: Brand, tools: ToolCard[]): string {
   const hero: Hero = {
     heading: "Everything agents get from this server",
     intro: "Brand rules, assets and templates as MCP tools. Connect agents to <code>/mcp</code>.",
     size: "tf-h1",
   };
-  return page("Trifork Marketing MCP", hero, `<ul class="tools">\n${tools.map(toolCard).join("\n")}\n</ul>`);
+  return page(brand, "Trifork Marketing MCP", hero, `<ul class="tools">\n${tools.map(toolCard).join("\n")}\n</ul>`);
 }
 
 const argTags = (args: Record<string, string>) =>
@@ -351,7 +352,7 @@ const headingRoles: Record<string, string> = { "1": "tf-h2", "2": "tf-h3", "3": 
 const withTypeRoles = (html: string) =>
   html.replaceAll(/<h([1-3])>/g, (_, level: string) => `<h${level} class="${headingRoles[level]}">`);
 
-export function toolPage(tool: ToolSummary, sections: ToolSection[]): string {
+export function toolPage(brand: Brand, tool: ToolSummary, sections: ToolSection[]): string {
   const body = sections.map(
     ({ args, html }) =>
       `<section class="section">${Object.keys(args).length ? `<div class="args">${argTags(args)}</div>` : ""}${withTypeRoles(html)}</section>`,
@@ -363,5 +364,5 @@ export function toolPage(tool: ToolSummary, sections: ToolSection[]): string {
     size: "tf-h2",
     back: true,
   };
-  return page(title, hero, body.join("\n"));
+  return page(brand, title, hero, body.join("\n"));
 }

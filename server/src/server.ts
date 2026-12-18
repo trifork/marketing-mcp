@@ -1,18 +1,17 @@
 import { McpServer } from "@modelcontextprotocol/server";
 import pkg from "../package.json";
-import { registerColors } from "./tools/get-trifork-colors";
-import { registerComponents } from "./tools/get-trifork-components";
-import { registerDesignTokens } from "./tools/get-trifork-design-tokens";
-import { registerIcons } from "./tools/get-trifork-icons";
-import { registerImagery } from "./tools/get-trifork-imagery";
-import { registerLayout } from "./tools/get-trifork-layout";
-import { registerLogos } from "./tools/get-trifork-logos";
-import { registerSlideTemplate } from "./tools/get-trifork-slide-template";
-import { registerSocialPostGuidelines } from "./tools/get-trifork-social-post-guidelines";
-import { registerToneOfVoice } from "./tools/get-trifork-tone-of-voice";
-import { registerTypography } from "./tools/get-trifork-typography";
+import type { Brand } from "./domain/brand";
+import { renderTemplate } from "./domain/template";
+import { toolIcons } from "./domain/values";
+import type { ToolOutput } from "./tools/define-tool";
+import { tools } from "./tools/registry";
 
-export function createServer(): McpServer {
+const toResult = ({ text, structuredContent }: ToolOutput) => ({
+  content: [{ type: "text" as const, text }],
+  ...(structuredContent && { structuredContent }),
+});
+
+export function createServer(brand: Brand): McpServer {
   const server = new McpServer(
     {
       name: "trifork-marketing-mcp",
@@ -22,17 +21,24 @@ export function createServer(): McpServer {
     { openTelemetry: true },
   );
 
-  registerToneOfVoice(server);
-  registerColors(server);
-  registerTypography(server);
-  registerLayout(server);
-  registerDesignTokens(server);
-  registerLogos(server);
-  registerIcons(server);
-  registerImagery(server);
-  registerComponents(server);
-  registerSlideTemplate(server);
-  registerSocialPostGuidelines(server);
+  for (const tool of tools) {
+    const text = brand.tools[tool.name];
+    if (!text) throw new Error(`Brand has no title and description for tool: ${tool.name}`);
+    const config = {
+      title: text.title,
+      description: renderTemplate(text.description, brand),
+      outputSchema: tool.outputSchema,
+      icons: toolIcons(brand, tool.icon),
+      annotations: tool.annotations,
+    };
+    if (tool.inputSchema) {
+      server.registerTool(tool.name, { ...config, inputSchema: tool.inputSchema(brand) }, async (args) =>
+        toResult(tool.render(brand, args)),
+      );
+    } else {
+      server.registerTool(tool.name, config, async () => toResult(tool.render(brand, {})));
+    }
+  }
 
   return server;
 }

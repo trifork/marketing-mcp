@@ -1,21 +1,21 @@
-import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
-import { roleColor, toolIcons } from "@/brand";
-import icons from "@/brand/icons.json";
+import type { Brand } from "@/domain/brand";
+import { roleColor } from "@/domain/values";
+import { defineTool } from "@/tools/define-tool";
 
-type Variant = keyof typeof icons;
+type Variant = keyof Brand["icons"];
 
-const variantNotes: Record<Variant, string> = {
-  dark: `Dark icons (${roleColor("text")}), for light backgrounds.`,
+const variantNotes = (brand: Brand): Record<Variant, string> => ({
+  dark: `Dark icons (${roleColor(brand, "text")}), for light backgrounds.`,
   light: "Light icons (white), for dark backgrounds.",
-};
+});
 
-function iconList(variant: Variant): string {
-  const rows = icons[variant].map((icon) => `| ${icon.name} | ${icon.style} | ${icon.url} |`);
-  return `## ${variantNotes[variant]}\n\n| Icon | Style | URL |\n| ---- | ----- | --- |\n${rows.join("\n")}`;
+function iconList(brand: Brand, variant: Variant): string {
+  const rows = brand.icons[variant].map((icon) => `| ${icon.name} | ${icon.style} | ${icon.url} |`);
+  return `## ${variantNotes(brand)[variant]}\n\n| Icon | Style | URL |\n| ---- | ----- | --- |\n${rows.join("\n")}`;
 }
 
-const rules = `# Trifork icons
+const rules = (brand: Brand) => `# Trifork icons
 
 Use the official icons from brand.trifork.com. Link the SVG URL in an \`<img>\`, or fetch it and paste the markup inline.
 
@@ -28,33 +28,25 @@ You may mix icons from both styles in one design.
 
 ## Rules
 
-- ${roleColor("text")} on light backgrounds, ${roleColor("text-on-dark")} on dark backgrounds. Never orange, never another colour.
+- ${roleColor(brand, "text")} on light backgrounds, ${roleColor(brand, "text-on-dark")} on dark backgrounds. Never orange, never another colour.
 - One icon per idea, used to signpost a section. Never as decoration, and never next to emoji.
 - Sizes: 64–96 px on slides, 32 px in tables, 24 px in inline UI. Below 24 px, use text instead.
 - Pair an icon with a short label or a sentence-case title, not both.
 - Don't use icons from other libraries.`;
 
-export function registerIcons(server: McpServer) {
-  server.registerTool(
-    "get_trifork_icons",
-    {
-      title: "Trifork icons",
-      description:
-        "Trifork icon rules and the official dark and light icon SVG URLs on brand.trifork.com. Use when adding icons to Trifork slides, pages or posts.",
-      inputSchema: z.object({
-        variant: z
-          .enum(["dark", "light"])
-          .optional()
-          .describe(
-            "dark: ink 950 icons for light backgrounds; light: white icons for dark backgrounds. Omit for both.",
-          ),
-      }),
-      icons: toolIcons("bulb"),
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async ({ variant }) => {
-      const variants: Variant[] = variant ? [variant] : ["dark", "light"];
-      return { content: [{ type: "text", text: [rules, ...variants.map(iconList)].join("\n\n") }] };
-    },
-  );
-}
+export const icons = defineTool({
+  name: "get_trifork_icons",
+  icon: "bulb",
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  inputSchema: () =>
+    z.object({
+      variant: z
+        .enum(["dark", "light"])
+        .optional()
+        .describe("dark: ink 950 icons for light backgrounds; light: white icons for dark backgrounds. Omit for both."),
+    }),
+  render: (brand, { variant }) => {
+    const variants: Variant[] = variant ? [variant] : ["dark", "light"];
+    return { text: [rules(brand), ...variants.map((v) => iconList(brand, v))].join("\n\n") };
+  },
+});

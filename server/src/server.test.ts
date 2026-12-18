@@ -1,6 +1,7 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import pkg from "../package.json";
+import { loadBrand } from "./brand/load-brand.server";
 import { createServer } from "./server";
 import { argumentSets } from "./tool-calls";
 
@@ -23,7 +24,7 @@ let client: Client;
 beforeAll(async () => {
   const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
   client = new Client({ name: "test-client", version: "1.0.0" });
-  await createServer().connect(serverTransport);
+  await createServer(loadBrand()).connect(serverTransport);
   await client.connect(clientTransport);
 });
 

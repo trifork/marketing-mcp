@@ -1,18 +1,10 @@
-import type { McpServer } from "@modelcontextprotocol/server";
-import { loadTemplate, toolIcons } from "@/brand";
+import { joinSections } from "@/domain/sections";
+import { renderTemplate } from "@/domain/template";
+import { defineTool } from "@/tools/define-tool";
 
-const content = loadTemplate(new URL("./get-trifork-components.md", import.meta.url));
-
-export function registerComponents(server: McpServer) {
-  server.registerTool(
-    "get_trifork_components",
-    {
-      title: "Trifork components",
-      description:
-        "Ready-to-paste HTML snippets for Trifork buttons, tags, labels, callouts, cards, quotes, photo overlays and slide chrome. Use when building Trifork-branded HTML.",
-      icons: toolIcons("browser"),
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => ({ content: [{ type: "text", text: content }] }),
-  );
-}
+export const components = defineTool({
+  name: "get_trifork_components",
+  icon: "browser",
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  render: (brand) => ({ text: renderTemplate(joinSections(brand.content.components), brand) }),
+});

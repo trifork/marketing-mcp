@@ -1,17 +1,9 @@
-import type { McpServer } from "@modelcontextprotocol/server";
-import { toolIcons } from "@/brand";
-import content from "./get-trifork-tone-of-voice.md" with { type: "text" };
+import { renderTemplate } from "@/domain/template";
+import { defineTool } from "@/tools/define-tool";
 
-export function registerToneOfVoice(server: McpServer) {
-  server.registerTool(
-    "get_trifork_tone_of_voice",
-    {
-      title: "Trifork tone of voice",
-      description:
-        "Trifork's tone of voice traits and writing rules. Use before writing or reviewing any text on behalf of Trifork.",
-      icons: toolIcons("talk"),
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => ({ content: [{ type: "text", text: content }] }),
-  );
-}
+export const toneOfVoice = defineTool({
+  name: "get_trifork_tone_of_voice",
+  icon: "talk",
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  render: (brand) => ({ text: renderTemplate(brand.content.toneOfVoice, brand) }),
+});

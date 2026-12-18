@@ -1,9 +1,11 @@
-import type { McpServer } from "@modelcontextprotocol/server";
-import { layout, layoutSchema, slideChrome, socialFormatsTable, toolIcons } from "@/brand";
+import { layoutSchema, type Brand } from "@/domain/brand";
+import { slideChrome, socialFormatsTable } from "@/domain/values";
+import { defineTool } from "@/tools/define-tool";
 
-const { slide, radius, spacing } = layout;
-
-const layoutMarkdown = `# Trifork layout
+function layoutMarkdown(brand: Brand): string {
+  const { slide, radius, spacing, rules } = brand.layout;
+  const chrome = slideChrome(brand);
+  return `# Trifork layout
 
 ## Spacing
 
@@ -21,31 +23,25 @@ ${Object.entries(radius)
 - Margin: ${slide.margin} px on every side.
 - Grid: ${slide.columns} columns, ${slide.gutter} px gutters.
 - At least ${slide.titleGap} px between the title and the next element; most layouts use 48 px or more.
-- Label: ${slideChrome.label}
-- Page number: ${slideChrome.pageNumber}
-- Logo: ${slideChrome.logo}
+- Label: ${chrome.label}
+- Page number: ${chrome.pageNumber}
+- Logo: ${chrome.logo}
 - Closing slides: ${slide.closing}
 
 ## Social post formats
 
-${socialFormatsTable}
+${socialFormatsTable(brand)}
 
 ## Rules
 
-${layout.rules.map((r) => `- ${r}`).join("\n")}
+${rules.map((r) => `- ${r}`).join("\n")}
 `;
-
-export function registerLayout(server: McpServer) {
-  server.registerTool(
-    "get_trifork_layout",
-    {
-      title: "Trifork layout",
-      description:
-        "Trifork's spacing scale, grid, corner radii, slide canvas and social post formats. Use when laying out slides, pages or social posts.",
-      outputSchema: layoutSchema,
-      icons: toolIcons("Comprehensive 2"),
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => ({ content: [{ type: "text", text: layoutMarkdown }], structuredContent: layout }),
-  );
 }
+
+export const layout = defineTool({
+  name: "get_trifork_layout",
+  icon: "Comprehensive 2",
+  annotations: { readOnlyHint: true, openWorldHint: false },
+  outputSchema: layoutSchema,
+  render: (brand) => ({ text: layoutMarkdown(brand), structuredContent: brand.layout }),
+});

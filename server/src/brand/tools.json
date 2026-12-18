@@ -1,0 +1,46 @@
+{
+  "get_trifork_tone_of_voice": {
+    "title": "Trifork tone of voice",
+    "description": "Trifork's tone of voice traits and writing rules. Use before writing or reviewing any text on behalf of Trifork."
+  },
+  "get_trifork_colors": {
+    "title": "Trifork colours",
+    "description": "Trifork's colour palette (blue, orange and ink scales), colour roles and usage rules. Use before choosing any colour for Trifork-branded output."
+  },
+  "get_trifork_typography": {
+    "title": "Trifork typography",
+    "description": "Trifork's typeface (Poppins), allowed weights, type scale and capitalisation rules. Use before setting any text in Trifork-branded output."
+  },
+  "get_trifork_layout": {
+    "title": "Trifork layout",
+    "description": "Trifork's spacing scale, grid, corner radii, slide canvas and social post formats. Use when laying out slides, pages or social posts."
+  },
+  "get_trifork_design_tokens": {
+    "title": "Trifork design tokens",
+    "description": "Copy-paste CSS custom properties and type classes for Trifork colours, type, spacing and radii. Use when generating HTML or CSS for Trifork."
+  },
+  "get_trifork_logos": {
+    "title": "Trifork logos",
+    "description": "Trifork logos as inline SVG with usage rules, plus group company logos. Use when placing a Trifork or group company logo in HTML, slides or documents."
+  },
+  "get_trifork_icons": {
+    "title": "Trifork icons",
+    "description": "Trifork icon rules and the official dark and light icon SVG URLs on brand.trifork.com. Use when adding icons to Trifork slides, pages or posts."
+  },
+  "get_trifork_imagery": {
+    "title": "Trifork imagery",
+    "description": "Trifork photography rules and links to approved photos on brand.trifork.com, by category. Use when choosing photos for Trifork slides, pages or posts."
+  },
+  "get_trifork_components": {
+    "title": "Trifork components",
+    "description": "Ready-to-paste HTML snippets for Trifork buttons, tags, labels, callouts, cards, quotes, photo overlays and slide chrome. Use when building Trifork-branded HTML."
+  },
+  "get_trifork_slide_template": {
+    "title": "Trifork slide template",
+    "description": "Trifork slide layouts as self-contained {{slide.canvas}} HTML. Use when building a Trifork presentation; call without arguments to list the layouts."
+  },
+  "get_trifork_social_post_guidelines": {
+    "title": "Trifork social post guidelines",
+    "description": "Trifork LinkedIn post rules, formats, title sizes and ready-made HTML cards for events, quotes, stats, jobs, news and cases. Use when creating a Trifork social media post."
+  }
+}

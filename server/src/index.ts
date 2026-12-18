@@ -1,4 +1,5 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/server";
+import { loadBrand } from "./brand/load-brand.server";
 import { createGallery } from "./gallery";
 import { createLinkChecker, extractBrandLinks } from "./health/links";
 import { createServer } from "./server";
@@ -8,13 +9,10 @@ const shutdownTelemetry = startTelemetry();
 
 const PORT = 8809;
 
-const contentFiles = new Bun.Glob("{brand,tools}/**/*.{ts,md,json,html,css}");
-const contentTexts = await Promise.all(
-  Array.from(contentFiles.scanSync({ cwd: import.meta.dir, absolute: true }), (path) => Bun.file(path).text()),
-);
-const checkBrandLinks = createLinkChecker(extractBrandLinks(contentTexts));
+const brand = loadBrand();
+const checkBrandLinks = createLinkChecker(extractBrandLinks([JSON.stringify(brand)]));
 
-const gallery = await createGallery();
+const gallery = await createGallery(brand);
 const html = (body: string) => new Response(body, { headers: { "Content-Type": "text/html; charset=utf-8" } });
 
 const server = Bun.serve({
@@ -26,7 +24,7 @@ const server = Bun.serve({
       return page ? html(page) : new Response("Not Found", { status: 404 });
     },
     "/mcp": async (req) => {
-      const mcpServer = createServer();
+      const mcpServer = createServer(brand);
       const transport = new WebStandardStreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       await mcpServer.connect(transport);
       return transport.handleRequest(req);

@@ -2,11 +2,12 @@ import eslint from "@eslint/js";
 import tseslint from "typescript-eslint";
 import eslintConfigPrettier from "eslint-config-prettier";
 import unicorn from "eslint-plugin-unicorn";
+import { builtinModules } from "node:module";
 import path from "node:path";
 
-const registerTool = "CallExpression[callee.property.name='registerTool']";
-const toolName = `${registerTool} > .arguments:first-child`;
-const toolConfig = `${registerTool} > ObjectExpression.arguments:nth-child(2)`;
+const defineTool = "CallExpression[callee.name='defineTool']";
+const toolConfig = `${defineTool} > ObjectExpression.arguments:first-child`;
+const toolName = `${toolConfig} > Property[key.name='name'] > .value`;
 
 const toolRules = [
   {
@@ -18,18 +19,28 @@ const toolRules = [
     message: "Tool names must be inline string literals so their casing can be linted.",
   },
   {
-    selector: `${toolConfig}:not(:has(> Property[key.name='description']))`,
-    message: "Tools must have a description; it is how agents decide to call them.",
+    selector: `${toolConfig}:not(:has(> Property[key.name='name']))`,
+    message: "Tools must have a name.",
   },
   {
-    selector: `${toolConfig}:not(:has(> Property[key.name='icons']))`,
-    message: "Tools must declare icons (toolIcons from src/brand); the gallery card shows them.",
+    selector: `${toolConfig}:not(:has(> Property[key.name='icon']))`,
+    message:
+      "Tools must declare an icon (a name from the brand's icons) as a string literal; the gallery card shows it.",
+  },
+  {
+    selector: `${toolConfig} > Property[key.name='icon'] > .value:not(Literal)`,
+    message: "Tool icons must be inline string literals.",
   },
   {
     selector: `${toolConfig}:not(:has(Property[key.name='annotations'] Property[key.name='readOnlyHint'] > Literal[raw=/^(true|false)$/]))`,
     message: "Tools must set annotations.readOnlyHint to true or false.",
   },
 ];
+
+const parentImports = {
+  regex: String.raw`^\.\./(?!(\.\./)*package\.json$)`,
+  message: "Use the @/ alias instead of parent imports.",
+};
 
 const local = {
   rules: {
@@ -63,27 +74,38 @@ export default tseslint.config(
       "unicorn/filename-case": ["error", { case: "kebabCase" }],
       "local/tool-name-matches-folder": "error",
       "no-restricted-syntax": ["error", ...toolRules],
-      "no-restricted-imports": [
-        "error",
-        {
-          patterns: [
-            {
-              regex: String.raw`^\.\./(?!(\.\./)*package\.json$)`,
-              message: "Use the @/ alias instead of parent imports.",
-            },
-          ],
-        },
-      ],
+      "no-restricted-imports": ["error", { patterns: [parentImports] }],
     },
   },
   {
-    ignores: ["src/tools/**"],
+    ignores: ["src/tools/*/index.ts"],
     rules: {
       "no-restricted-syntax": [
         "error",
         ...toolRules,
-        { selector: registerTool, message: "Register tools in src/tools/<tool-name>/, not here." },
+        { selector: defineTool, message: "Define tools in src/tools/<tool-name>/index.ts, not here." },
       ],
+    },
+  },
+  {
+    files: ["src/domain/**", "src/tools/**"],
+    ignores: ["**/*.test.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: builtinModules.map((name) => ({ name, message: "src/domain and src/tools must stay browser-safe." })),
+          patterns: [
+            parentImports,
+            {
+              regex: String.raw`^(node:|bun$|bun:|@modelcontextprotocol/server|drizzle)|\.server(\.ts)?$|\.json$`,
+              message:
+                "src/domain and src/tools must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
+            },
+          ],
+        },
+      ],
+      "no-restricted-globals": ["error", { name: "Bun", message: "src/domain and src/tools must stay browser-safe." }],
     },
   },
 );

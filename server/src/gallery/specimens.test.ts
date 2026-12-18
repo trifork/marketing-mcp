@@ -1,13 +1,18 @@
 import { describe, expect, it } from "bun:test";
-import { colors, layout, typography } from "@/brand";
+import { createTestBrand } from "@/create-test-brand";
+import { resolvedColors } from "@/domain/values";
 import { renderSpecimen } from "./specimens";
+
+const brand = createTestBrand();
+const colors = resolvedColors(brand);
+const { layout, typography } = brand;
 
 describe("renderSpecimen", () => {
   it("renders a swatch per palette step and role, with light text on dark colours", () => {
     const html = renderSpecimen(colors);
     const steps = Object.values(colors.scales).flatMap((steps) => Object.keys(steps)).length;
     expect(html.match(/class="specimen-swatch/g)).toHaveLength(steps + 1 + colors.roles.length);
-    expect(html).toContain(`<div class="specimen-swatch is-dark" style="background: ${colors.scales.ink["950"]}">`);
+    expect(html).toContain(`<div class="specimen-swatch is-dark" style="background: ${colors.scales.ink["900"]}">`);
     expect(html).toContain(
       `<div class="specimen-swatch is-dark is-translucent" style="background: linear-gradient(${colors.roles.find((r) => r.name === "overlay-slide")?.value}`,
     );

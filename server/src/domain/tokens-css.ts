@@ -1,7 +1,11 @@
-import { colors, layout, paletteEntries, role, typography } from ".";
+import type { Brand } from "./brand";
+import { paletteEntries, resolvedColors, role } from "./values";
 
-function buildTokenRules(): string {
-  const palette = paletteEntries.map(([name, step, value]) => `  --tf-${name}-${step}: ${value};`);
+/** Token rules without the font import, for pages that load Poppins themselves (see `htmlDocument`). */
+export function tokenRules(brand: Brand): string {
+  const { typography, layout } = brand;
+  const colors = resolvedColors(brand);
+  const palette = paletteEntries(colors).map(([name, step, value]) => `  --tf-${name}-${step}: ${value};`);
   const semantic = colors.roles.map((r) => `  --tf-${r.name}: ${r.value};`);
   const type = typography.scale.map((s) => `  --tf-fs-${s.role}: ${s.size}px;`);
   const spacing = layout.spacing.scale.map((value, i) => `  --tf-s-${i + 1}: ${value}px;`);
@@ -41,12 +45,9 @@ body {
 
 ${classes.join("\n\n")}
 .tf-on-dark {
-  color: ${role("text-on-dark")};
+  color: ${role(brand, "text-on-dark")};
 }
 `;
 }
 
-/** Token rules without the font import, for pages that load Poppins themselves (see `htmlDocument`). */
-export const tokenRules = buildTokenRules();
-
-export const tokensCss = `@import url("${typography.googleFontsUrl}");\n\n${tokenRules}`;
+export const tokensCss = (brand: Brand) => `@import url("${brand.typography.googleFontsUrl}");\n\n${tokenRules(brand)}`;

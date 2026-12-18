@@ -1,5 +1,6 @@
-import { htmlDocument } from "@/brand/html-document";
-import { tokenRules } from "@/brand/tokens-css";
+import type { Brand } from "@/domain/brand";
+import { htmlDocument } from "@/domain/html-document";
+import { tokenRules } from "@/domain/tokens-css";
 
 const entities: Record<string, string> = { "&lt;": "<", "&gt;": ">", "&quot;": '"', "&#39;": "'", "&amp;": "&" };
 const decode = (html: string) => html.replaceAll(/&(?:lt|gt|quot|#39|amp);/g, (entity) => entities[entity] ?? entity);
@@ -37,15 +38,15 @@ addEventListener("message", (event) => {
 });
 </script>`;
 
-const snippetCss = `${tokenRules}
+const snippetCss = (brand: Brand) => `${tokenRules(brand)}
 body {
   margin: 0;
 }`;
 
-function htmlPreview(html: string): string {
+function htmlPreview(brand: Brand, html: string): string {
   const isDocument = /^<!doctype html>/i.test(html.trimStart());
   if (!isDocument && html.replaceAll(/<link[^>]*>|<style[\s\S]*?<\/style>/g, "").trim() === "") return "";
-  const doc = isDocument ? html : htmlDocument(html, snippetCss);
+  const doc = isDocument ? html : htmlDocument(brand, html, snippetCss(brand));
   const closing = /<\/body\s*>|<\/html\s*>/i.exec(doc);
   const at = closing?.index ?? doc.length;
   const measured = `${doc.slice(0, at)}${measureScript}\n${doc.slice(at)}`;
@@ -72,10 +73,11 @@ const svgPreview = (svg: string, background: Background) =>
 
 const collapsedLanguages = new Set(["html", "svg", "css"]);
 
-function codeBlock(language: string, escaped: string, background: Background): string {
+function codeBlock(brand: Brand, language: string, escaped: string, background: Background): string {
   const code = `<pre><code class="language-${language}">${escaped}</code></pre>`;
   const source = decode(escaped).trim();
-  const preview = language === "html" ? htmlPreview(source) : language === "svg" ? svgPreview(source, background) : "";
+  const preview =
+    language === "html" ? htmlPreview(brand, source) : language === "svg" ? svgPreview(source, background) : "";
   if (!collapsedLanguages.has(language)) return code;
   // Source collapses under its preview; without one it is the content, so it stays open.
   return `${preview}<details class="source"${preview ? "" : " open"}><summary>${language.toUpperCase()}</summary>${code}</details>`;
@@ -150,20 +152,20 @@ const colorSwatches = (html: string) =>
     (_, color: string) => `<code><span class="swatch" style="background: ${color}"></span>${color}</code>`,
   );
 
-function renderSection(section: string): string {
+function renderSection(brand: Brand, section: string): string {
   const background = backgroundFor(section.match(/^<h[1-6]>([\s\S]*?)<\/h[1-6]>/)?.[1] ?? "");
   const html = section.replaceAll(
     /<pre><code class="language-(\w+)">([\s\S]*?)<\/code><\/pre>/g,
-    (_, language: string, escaped: string) => codeBlock(language, escaped, background),
+    (_, language: string, escaped: string) => codeBlock(brand, language, escaped, background),
   );
   return unbrokenSizes(colorSwatches(imageGrids(thumbnailRows(imageThumbnails(html, background)))));
 }
 
 /** Renders tool Markdown to HTML with live previews of HTML and SVG code, colour swatches and image thumbnails. */
-export function renderMarkdown(markdown: string): string {
+export function renderMarkdown(markdown: string, brand: Brand): string {
   return Bun.markdown
     .html(markdown, { autolinks: true })
     .split(/(?=<h[1-6]>)/)
-    .map(renderSection)
+    .map((section) => renderSection(brand, section))
     .join("");
 }
