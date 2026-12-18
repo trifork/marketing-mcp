@@ -12,48 +12,57 @@ Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextpr
 
 ```
 src/
-├── index.ts         # HTTP entrypoint: /mcp, /health, /health/links, gallery at / and /tools/:name; only wiring
-├── server.ts        # createServer(): server identity + registration of all tools
-├── telemetry.ts     # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
-├── brand/           # brand values and assets (colors, typography, layout, icons, photos, logos JSON + SVGs), renderTemplate(), tokens CSS
-├── gallery/         # browser view of every tool's output, rendered through an in-memory MCP client
-├── health/          # brand.trifork.com link extraction and checking for /health/links
-└── tools/           # one folder per tool
+├── index.ts             # HTTP entrypoint: loads the brand once, serves /mcp, /health, /health/links, gallery at / and /tools/:name
+├── server.ts            # createServer(brand): server identity + registers every tool in the registry
+├── create-test-brand.ts # createTestBrand(): small synthetic brand for unit tests
+├── telemetry.ts         # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
+├── domain/              # browser-safe: Brand zod schema, {{key}} templates, sections, tokens CSS, HTML document, value helpers
+├── brand/               # brand files (JSON, content/*.md, slides/*.html + base.css, logos/*.svg) and loadBrand() in load-brand.server.ts
+├── gallery/             # browser view of every tool's output, rendered through an in-memory MCP client
+├── health/              # brand.trifork.com link extraction and checking for /health/links
+└── tools/               # browser-safe: define-tool.ts, registry.ts (tools + renderTool), one folder per tool
     └── get-trifork-tone-of-voice/
-        ├── index.ts                     # registerToneOfVoice(server)
-        └── get-trifork-tone-of-voice.md # content returned to the agent
+        └── index.ts     # defineTool({ name, icon, annotations, render })
 ```
 
-`server.ts` is the single place that lists the server's capabilities. Each tool exports a `register*(server)` function, and `createServer()` calls it.
+Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `schemaVersion: 1`): `renderTool(name, brand, args)` in `src/tools/registry.ts`. `loadBrand()` is the only code that reads the brand files, and zod validates its result. `index.ts` loads the brand once and passes it to `createServer(brand)` and `createGallery(brand)`. Nothing in `src/domain` or `src/tools` holds brand data at module level, so a different brand (later from the database, or edited in the admin preview) renders without a restart.
 
-Brand values live once in `src/brand/*.json`. Tool content that repeats a value (HTML snippets, slide templates) uses `{{key}}` placeholders, filled by `loadTemplate()` at startup; an unknown key throws. A test fails on literal brand colours in `src/tools`. Tool content is hardcoded with literal brand.trifork.com URLs, which `/health/links` finds by scanning `src/brand` and `src/tools`.
+- **Values** live in `src/brand/*.json`. Tool titles and descriptions are in `tools.json`, slide layout descriptions in `slide-layouts.json`.
+- **Templates** (content Markdown, slide HTML and `base.css`, tool descriptions) use `{{key}}` placeholders. `templateVars(brand)` derives every key from the brand, and `renderTemplate()` throws on an unknown key.
+- **Components and social guidelines** are stored as ordered sections: prose Markdown, or a locked `html` snippet. `parseSections`/`joinSections` round-trip the Markdown byte for byte.
+- `src/brand/brand-literals.test.ts` fails on literal brand colours, tints and fonts in templates and tool code.
+- `/health/links` checks every brand.trifork.com URL in the loaded brand.
+
+`src/domain` and `src/tools` must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle and JSON imports there.
 
 The gallery calls every tool like an agent would (one call per enum value) and renders the Markdown: `html` blocks become live previews, `svg` blocks and image links become thumbnails, colour values get swatches. New tools appear there automatically.
 
 ## Adding a tool
 
-```ts
-import type { McpServer } from "@modelcontextprotocol/server";
-import { toolIcons } from "../../brand";
-import content from "./get-trifork-tone-of-voice.md" with { type: "text" };
+1. Create `src/tools/get-trifork-example/index.ts`:
 
-export function registerToneOfVoice(server: McpServer) {
-  server.registerTool(
-    "get_trifork_tone_of_voice",
-    {
-      title: "Trifork tone of voice",
-      description: "Trifork's tone of voice guidelines. Use before writing or reviewing any text on behalf of Trifork.",
-      icons: toolIcons("talk"), // name from src/brand/icons.json; shown on the gallery card
-      annotations: { readOnlyHint: true, openWorldHint: false },
-    },
-    async () => ({ content: [{ type: "text", text: content }] }),
-  );
-}
-```
+   ```ts
+   import { z } from "zod";
+   import type { Brand } from "@/domain/brand";
+   import { defineTool } from "@/tools/define-tool";
+
+   export const example = defineTool({
+     name: "get_trifork_example", // snake_case of the folder name
+     icon: "talk", // name from the brand's icons; shown on the gallery card
+     annotations: { readOnlyHint: true, openWorldHint: false },
+     inputSchema: (brand: Brand) =>
+       z.object({ kind: z.enum(["a", "b"]).optional().describe("What to return. Omit for both.") }),
+     render: (brand, { kind }) => ({ text: `# Example ${kind ?? ""} in ${brand.typography.family}` }),
+   });
+   ```
+
+2. Add it to the `tools` array in `src/tools/registry.ts`.
+3. Add its `title` and `description` to `src/brand/tools.json`.
 
 - **The description is how the agent decides to call the tool.** Say _when_ to use it, not only what it returns.
-- Define inputs with `inputSchema: z.object({...})` (zod ≥ 4.2) and `.describe()` each field.
-- Keep content in Markdown files next to the tool, and load them with Bun's text import. Swap in a real data source later without changing the tool's contract.
+- Lint enforces the snake_case name matching the folder, the icon and `annotations.readOnlyHint`; zod rejects empty titles and descriptions; `createServer` throws if `tools.json` lacks the tool.
+- Derive input enums from the brand (`inputSchema: (brand) => ...`) when they list brand data. `.describe()` each field.
+- Put content that admins should edit into the brand (with a schema field and `loadBrand()`), not into the tool.
 
 ## Tools vs. resources vs. prompts
 
@@ -65,7 +74,7 @@ Expose content as a tool first. Add a resource or prompt only if a client needs 
 
 ## Testing
 
-Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`, both from `@modelcontextprotocol/client` (see `src/server.test.ts`). Test the logic behind a tool directly. Don't test the HTTP wiring.
+Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`, both from `@modelcontextprotocol/client` (see `src/server.test.ts`). Test tool output directly with `renderTool(name, createTestBrand(), args)` (see `src/tools/registry.test.ts`). Don't test the HTTP wiring.
 
 ## Not yet done
 

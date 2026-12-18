@@ -58,7 +58,7 @@ bun run db:up         # from P2: SQL Server in Docker (compose.yaml in the app f
 ## Tool conventions (lint-enforced in `eslint.config.js`)
 
 - There is one folder per tool, `src/tools/<kebab-name>/`, and the tool name is the folder name in snake_case. Filenames are kebab-case.
-- Today, `registerTool` outside `src/tools/` is a lint error. The config must have `description`, `icons` and `annotations.readOnlyHint`. P0 replaces `registerTool` with `defineTool` and a registry, and must keep equivalent lint or type checks.
+- Tools are `defineTool({ name, icon, annotations, render })` in `src/tools/<kebab-name>/index.ts` (lint error elsewhere), listed in `src/tools/registry.ts`. Lint requires `icon` and `annotations.readOnlyHint`; the title and description live in `src/brand/tools.json`.
 
 ## Definition of Done
 
