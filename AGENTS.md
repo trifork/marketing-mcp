@@ -4,7 +4,7 @@ MCP server that gives AI agents Trifork marketing context (brand, tone of voice)
 
 ## Layout
 
-- `server/` is the app and the only code CI builds and tests. In P1 it moves to `apps/marketing-mcp/`. Convention: applications go in `apps/`, and shared libraries would go in `packages/`. There are no Bun workspaces while there is only one app. Read the app's `ARCHITECTURE.md` before changing tools.
+- `apps/marketing-mcp/` is the app (TanStack Start + Nitro) and the only code CI builds and tests. Convention: applications go in `apps/`, and shared libraries would go in `packages/`. There are no Bun workspaces while there is only one app. Read the app's `ARCHITECTURE.md` before changing tools.
 - `infrastructure/` holds the Terraform for Azure Container Apps. See `infrastructure/AGENTS.md`.
 - `claude-design-reference-project/` is an imported Trifork design system. It is reference material only and is not built, linted or deployed.
 - `docs/ambiguities.md` records brand decisions where the sources conflict. Check it before changing brand values or tool content.
@@ -18,11 +18,11 @@ MCP server that gives AI agents Trifork marketing context (brand, tone of voice)
 
 ## Commands
 
-Run these from the app folder (`server/` until P1, then `apps/marketing-mcp/`). Use Bun, never npm or node.
+Run these from the app folder, `apps/marketing-mcp/`. Use Bun, never npm or node.
 
 ```sh
 bun install --frozen-lockfile
-bun run verify        # the CI gate: typecheck, lint, format:check, bun test (+ build from P1)
+bun run verify        # the CI gate: typecheck, lint, format:check, bun test, build
 bun test src/x.test.ts
 bun run format        # fixes format:check failures
 bun run dev           # http://localhost:8809/mcp; the repo opencode.json connects to it
@@ -78,6 +78,6 @@ A step or phase is done only when:
 
 ## Release
 
-- Every push to `main` that touches the app builds `ghcr.io/trifork/marketing-mcp:<version>` and `:latest`, tags `v<version>`, and has CI commit a patch bump to the app's `package.json` (`.github/workflows/release.yml`; P1 points its paths, context and version file at `apps/marketing-mcp/`).
+- Every push to `main` that touches the app builds `ghcr.io/trifork/marketing-mcp:<version>` and `:latest`, tags `v<version>`, and has CI commit a patch bump to the app's `package.json` (`.github/workflows/release.yml`).
 - PRs push `:<branch>-snapshot` images.
 - Prod doesn't pull `latest`. It runs the version pinned in `infrastructure/environments/prod/tf_locals.tf` (`local.version`), which is changed by hand at deploy time. Deploying is a manual Terraform step; see `infrastructure/AGENTS.md`.

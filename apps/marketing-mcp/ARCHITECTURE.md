@@ -1,31 +1,48 @@
 # Architecture
 
-Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextprotocol.io) server. It gives AI agents Trifork marketing context, such as tone of voice. It runs on Bun and is deployed as an HTTP server on Azure Container Apps (see `../infrastructure`).
+Trifork Marketing MCP is a small [Model Context Protocol](https://modelcontextprotocol.io) server. It gives AI agents Trifork marketing context, such as tone of voice. It is a [TanStack Start](https://tanstack.com/start) app (React, SPA mode) built by Vite with the Nitro `bun` preset, and is deployed on Azure Container Apps (see `../../infrastructure`).
 
 ## Transport
 
-- **Streamable HTTP, stateless.** `src/index.ts` serves `POST /mcp` on port `8809` with `Bun.serve`. Each request gets a fresh `McpServer` and `WebStandardStreamableHTTPServerTransport` (`sessionIdGenerator: undefined`).
-- No sessions means no state shared between requests. Replicas can scale freely, and a restart loses nothing.
-- There is no HTTP framework. Bun already handles web-standard `Request`/`Response`, which is what the SDK transport expects.
+- **Streamable HTTP, stateless.** The `/mcp` server route (`src/routes/mcp.ts`) gives each request a fresh `McpServer` and `WebStandardStreamableHTTPServerTransport` (`sessionIdGenerator: undefined`) and passes every method to the transport.
+- No sessions means no state shared between requests, and a restart loses nothing.
+- The server listens on port `8809` in dev (`vite.config.ts`) and prod (`src/server-options.server.ts`; `PORT` overrides it).
+
+## Routes
+
+| Path               | What                                                         |
+| ------------------ | ------------------------------------------------------------ |
+| `/mcp`             | MCP endpoint, any method                                     |
+| `/health`          | `{"status":"ok"}`                                            |
+| `/health/links`    | brand.trifork.com link check, 200 or 503 JSON, cached 30 min |
+| `/admin`           | SPA shell (placeholder page)                                 |
+| `/`, anything else | 404                                                          |
 
 ## Layout
 
 ```
+vite.config.ts               # TanStack Start (SPA, shell at /admin) + Nitro (bun preset) + React
+bunfig.toml, test/           # bun test preload that resolves Vite `?raw` imports
 src/
-├── index.ts             # HTTP entrypoint: loads the brand once, serves /mcp, /health, /health/links, gallery at / and /tools/:name
-├── server.ts            # createServer(brand): server identity + registers every tool in the registry
-├── create-test-brand.ts # createTestBrand(): small synthetic brand for unit tests
-├── telemetry.ts         # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
-├── domain/              # browser-safe: Brand zod schema, {{key}} templates, sections, tokens CSS, HTML document, value helpers
-├── brand/               # brand files (JSON, content/*.md, slides/*.html + base.css, logos/*.svg) and loadBrand() in load-brand.server.ts
-├── gallery/             # browser view of every tool's output, rendered through an in-memory MCP client
-├── health/              # brand.trifork.com link extraction and checking for /health/links
-└── tools/               # browser-safe: define-tool.ts, registry.ts (tools + renderTool), one folder per tool
+├── router.tsx               # getRouter() over the generated routeTree.gen.ts
+├── routes/                  # __root.tsx shell, admin.tsx (UI); mcp.ts, health/, index.ts, $.ts (server routes)
+├── runtime.server.ts        # the loaded brand and the cached link checker, created once per process
+├── server.server.ts         # createServer(brand): server identity + registers every tool in the registry
+├── server-options.server.ts # Nitro listener options: port 8809, 90 s idle timeout for /health/links
+├── telemetry.server.ts      # OpenTelemetry → Application Insights, on when APPLICATIONINSIGHTS_CONNECTION_STRING is set
+├── telemetry-plugin.server.ts # Nitro plugin: starts telemetry once, flushes it on shutdown
+├── not-found.server.ts      # the 404 response for / and unknown paths
+├── create-test-brand.ts     # createTestBrand(): small synthetic brand for unit tests
+├── tool-calls.ts            # argumentSets(): every enum argument set of a tool, for the server and output-pin tests
+├── domain/                  # browser-safe: Brand zod schema, {{key}} templates, sections, tokens CSS, HTML document, value helpers
+├── brand/                   # brand files (JSON, content/*.md, slides/*.html + base.css, logos/*.svg) and loadBrand() in load-brand.server.ts
+├── health/                  # brand.trifork.com link extraction and checking (links.server.ts)
+└── tools/                   # browser-safe: define-tool.ts, registry.ts (tools + renderTool), one folder per tool
     └── get-trifork-tone-of-voice/
-        └── index.ts     # defineTool({ name, icon, annotations, render })
+        └── index.ts         # defineTool({ name, icon, annotations, render })
 ```
 
-Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `schemaVersion: 1`): `renderTool(name, brand, args)` in `src/tools/registry.ts`. `loadBrand()` is the only code that reads the brand files, and zod validates its result. `index.ts` loads the brand once and passes it to `createServer(brand)` and `createGallery(brand)`. Nothing in `src/domain` or `src/tools` holds brand data at module level, so a different brand (later from the database, or edited in the admin preview) renders without a restart.
+Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `schemaVersion: 1`): `renderTool(name, brand, args)` in `src/tools/registry.ts`. `loadBrand()` is the only code that reads the brand files, and zod validates its result. It imports the text files with Vite `?raw` imports so they are bundled into the Nitro output (no runtime file reads); `test/raw-imports.ts` gives `bun test` the same imports. `runtime.server.ts` loads the brand once and `/mcp` passes it to `createServer(brand)`. Nothing in `src/domain` or `src/tools` holds brand data at module level, so a different brand (later from the database, or edited in the admin preview) renders without a restart.
 
 - **Values** live in `src/brand/*.json`. Tool titles and descriptions are in `tools.json`, slide layout descriptions in `slide-layouts.json`.
 - **Templates** (content Markdown, slide HTML and `base.css`, tool descriptions) use `{{key}}` placeholders. `templateVars(brand)` derives every key from the brand, and `renderTemplate()` throws on an unknown key.
@@ -33,9 +50,7 @@ Every tool is a pure render over one `Brand` object (`src/domain/brand.ts`, `sch
 - `src/brand/brand-literals.test.ts` fails on literal brand colours, tints and fonts in templates and tool code.
 - `/health/links` checks every brand.trifork.com URL in the loaded brand.
 
-`src/domain` and `src/tools` must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle and JSON imports there.
-
-The gallery calls every tool like an agent would (one call per enum value) and renders the Markdown: `html` blocks become live previews, `svg` blocks and image links become thumbnails, colour values get swatches. New tools appear there automatically.
+`src/domain`, `src/tools` and UI routes (`src/routes/**/*.tsx`) must stay browser-safe: lint rejects Node built-ins, `bun`, `Bun.*`, `*.server.ts`, the MCP server SDK, Drizzle and JSON imports there. Server-only code lives in `*.server.ts` and in server routes (`src/routes/**/*.ts`), whose handlers Start strips from the client bundle.
 
 ## Adding a tool
 
@@ -48,7 +63,7 @@ The gallery calls every tool like an agent would (one call per enum value) and r
 
    export const example = defineTool({
      name: "get_trifork_example", // snake_case of the folder name
-     icon: "talk", // name from the brand's icons; shown on the gallery card
+     icon: "talk", // name from the brand's icons
      annotations: { readOnlyHint: true, openWorldHint: false },
      inputSchema: (brand: Brand) =>
        z.object({ kind: z.enum(["a", "b"]).optional().describe("What to return. Omit for both.") }),
@@ -78,6 +93,6 @@ Unit-test the server with `InMemoryTransport.createLinkedPair()` and a `Client`,
 
 ## Not yet done
 
-- **Auth**: add a check in `index.ts` before the transport, with the secret coming from Key Vault through `secrets_from_keyvault`.
+- **Auth**: add a check in `src/routes/mcp.ts` before the transport, with the secret coming from Key Vault through `secrets_from_keyvault`.
 - **Host/origin validation**: `hostHeaderValidationResponse` / `originValidationResponse` from the SDK, once the public hostname is fixed.
 - **Structured logging.**
