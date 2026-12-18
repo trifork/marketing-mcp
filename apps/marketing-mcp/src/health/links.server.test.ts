@@ -1,5 +1,5 @@
 import { describe, expect, it } from "bun:test";
-import { checkLinks, createLinkChecker, extractBrandLinks } from "./links";
+import { checkLinks, createLinkChecker, extractBrandLinks } from "./links.server";
 
 const base = "https://brand.trifork.com/wp-content/uploads";
 

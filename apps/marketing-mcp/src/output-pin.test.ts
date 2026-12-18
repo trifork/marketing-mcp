@@ -1,7 +1,7 @@
 import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { expect, it } from "bun:test";
 import { loadBrand } from "./brand/load-brand.server";
-import { createServer } from "./server";
+import { createServer } from "./server.server";
 import { argumentSets } from "./tool-calls";
 
 // Pins every tool's metadata and output during the data-driven refactor; deleted in P2 once the DB seed matches.

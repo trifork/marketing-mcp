@@ -1,18 +1,18 @@
 {
   "name": "trifork-marketing-mcp",
   "version": "0.2.5",
-  "module": "src/index.ts",
   "type": "module",
   "private": true,
   "scripts": {
-    "start": "bun run src/index.ts",
-    "dev": "bun --watch run src/index.ts",
+    "dev": "bun --bun vite dev",
+    "build": "bun --bun vite build",
+    "start": "bun run .output/server/index.mjs",
     "test": "bun test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "tsc --noEmit",
-    "verify": "bun run typecheck && bun run lint && bun run format:check && bun test"
+    "verify": "bun run typecheck && bun run lint && bun run format:check && bun test && bun run build"
   },
   "dependencies": {
     "@azure/monitor-opentelemetry-exporter": "1.0.0-beta.32",
@@ -23,16 +23,25 @@
     "@opentelemetry/core": "^2",
     "@opentelemetry/resources": "^2",
     "@opentelemetry/sdk-trace-base": "^2",
+    "@tanstack/react-router": "^1.171.0",
+    "@tanstack/react-start": "^1.170.1",
+    "nitro": "^3.0.261211-rc",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@types/bun": "^1.4.5",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
     "eslint": "^10.17.0",
     "eslint-config-prettier": "^10.2.0",
     "eslint-plugin-unicorn": "^81",
     "prettier": "^3.10.3",
     "typescript": "~6.0",
-    "typescript-eslint": "^8.76.0"
+    "typescript-eslint": "^8.76.0",
+    "vite": "^8.4.4"
   }
 }

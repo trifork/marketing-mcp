@@ -2,7 +2,7 @@ import { Client, InMemoryTransport } from "@modelcontextprotocol/client";
 import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import pkg from "../package.json";
 import { loadBrand } from "./brand/load-brand.server";
-import { createServer } from "./server";
+import { createServer } from "./server.server";
 import { argumentSets } from "./tool-calls";
 
 const expectedTools = [

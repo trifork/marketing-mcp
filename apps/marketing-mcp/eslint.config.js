@@ -24,8 +24,7 @@ const toolRules = [
   },
   {
     selector: `${toolConfig}:not(:has(> Property[key.name='icon']))`,
-    message:
-      "Tools must declare an icon (a name from the brand's icons) as a string literal; the gallery card shows it.",
+    message: "Tools must declare an icon (a name from the brand's icons) as a string literal.",
   },
   {
     selector: `${toolConfig} > Property[key.name='icon'] > .value:not(Literal)`,
@@ -64,6 +63,7 @@ const local = {
 };
 
 export default tseslint.config(
+  { ignores: [".output/**", ".tanstack/**", "src/routeTree.gen.ts"] },
   eslint.configs.recommended,
   ...tseslint.configs.recommended,
   eslintConfigPrettier,
@@ -71,7 +71,10 @@ export default tseslint.config(
     ignores: ["node_modules/**"],
     plugins: { unicorn, local },
     rules: {
-      "unicorn/filename-case": ["error", { case: "kebabCase" }],
+      "unicorn/filename-case": [
+        "error",
+        { case: "kebabCase", ignore: [String.raw`^__root\.tsx$`, String.raw`^\$\.ts$`] },
+      ],
       "local/tool-name-matches-folder": "error",
       "no-restricted-syntax": ["error", ...toolRules],
       "no-restricted-imports": ["error", { patterns: [parentImports] }],
@@ -88,24 +91,31 @@ export default tseslint.config(
     },
   },
   {
-    files: ["src/domain/**", "src/tools/**"],
+    // UI routes (*.tsx) ship to the browser; server routes (*.ts with server handlers) are stripped from the client bundle.
+    files: ["src/domain/**", "src/tools/**", "src/routes/**/*.tsx"],
     ignores: ["**/*.test.ts"],
     rules: {
       "no-restricted-imports": [
         "error",
         {
-          paths: builtinModules.map((name) => ({ name, message: "src/domain and src/tools must stay browser-safe." })),
+          paths: builtinModules.map((name) => ({
+            name,
+            message: "src/domain, src/tools and UI routes must stay browser-safe.",
+          })),
           patterns: [
             parentImports,
             {
               regex: String.raw`^(node:|bun$|bun:|@modelcontextprotocol/server|drizzle)|\.server(\.ts)?$|\.json$`,
               message:
-                "src/domain and src/tools must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
+                "src/domain, src/tools and UI routes must stay browser-safe: no Node, Bun, MCP server, Drizzle, *.server.ts or brand JSON imports.",
             },
           ],
         },
       ],
-      "no-restricted-globals": ["error", { name: "Bun", message: "src/domain and src/tools must stay browser-safe." }],
+      "no-restricted-globals": [
+        "error",
+        { name: "Bun", message: "src/domain, src/tools and UI routes must stay browser-safe." },
+      ],
     },
   },
 );

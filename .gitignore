@@ -38,3 +38,8 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 *.tfstate
 *.tfstate.backup
 .terraform.lock.hcl
+
+# build output
+.output
+.nitro
+.tanstack

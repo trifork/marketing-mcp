@@ -3,13 +3,13 @@ name: CI and Release
 on:
   pull_request:
     paths:
-      - "server/**"
+      - "apps/marketing-mcp/**"
       - ".github/workflows/release.yml"
       - ".github/actions/**"
   push:
     branches: [main]
     paths:
-      - "server/**"
+      - "apps/marketing-mcp/**"
       - ".github/workflows/release.yml"
       - ".github/actions/**"
 
@@ -25,7 +25,7 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: server
+        working-directory: apps/marketing-mcp
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -47,6 +47,9 @@ jobs:
 
       - name: Test
         run: bun test
+
+      - name: Build
+        run: bun run build
 
   build-pr:
     needs: [ci]
@@ -79,7 +82,7 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
-          context: ./server
+          context: ./apps/marketing-mcp
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ steps.sanitize_branch.outputs.sanitized }}-snapshot
@@ -116,9 +119,9 @@ jobs:
 
       - name: Determine release version
         run: |
-          CURRENT_VERSION=$(jq -r .version server/package.json)
+          CURRENT_VERSION=$(jq -r .version apps/marketing-mcp/package.json)
           if [ -z "$CURRENT_VERSION" ] || [ "$CURRENT_VERSION" = "null" ]; then
-            echo "Unable to determine version from server/package.json" >&2
+            echo "Unable to determine version from apps/marketing-mcp/package.json" >&2
             exit 1
           fi
           echo "Current version: $CURRENT_VERSION"
@@ -133,7 +136,7 @@ jobs:
       - name: Build and push Docker image
         uses: docker/build-push-action@v6
         with:
-          context: ./server
+          context: ./apps/marketing-mcp
           push: true
           tags: |
             ghcr.io/${{ github.repository_owner }}/${{ env.IMAGE_NAME }}:${{ env.RELEASE_VERSION }}
@@ -141,8 +144,8 @@ jobs:
 
       - name: Bump package version for next release
         run: |
-          jq --arg v "${NEXT_DEV_VERSION}" '.version = $v' server/package.json > server/package.tmp && mv server/package.tmp server/package.json
-          git add server/package.json
+          jq --arg v "${NEXT_DEV_VERSION}" '.version = $v' apps/marketing-mcp/package.json > apps/marketing-mcp/package.tmp && mv apps/marketing-mcp/package.tmp apps/marketing-mcp/package.json
+          git add apps/marketing-mcp/package.json
 
       - name: Tag and create release
         uses: ./.github/actions/create-release-with-tag
