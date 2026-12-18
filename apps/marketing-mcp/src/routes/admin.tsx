@@ -28,7 +28,7 @@ const activeNavLink = {
 function Admin() {
   return (
     <div className="flex h-dvh overflow-hidden">
-      <nav aria-label="Brand sections" className="w-56 shrink-0 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground">
+      <nav aria-label="Brand sections" className="relative w-56 shrink-0 overflow-y-auto bg-sidebar p-4 text-sidebar-foreground">
         <p className="text-xs font-medium tracking-[0.16em] text-sidebar-primary uppercase">Trifork</p>
         <p className="mb-6 text-lg">Brand admin</p>
         <ul className="grid gap-1">
@@ -46,7 +46,7 @@ function Admin() {
           ))}
         </ul>
       </nav>
-      <main className="min-w-0 flex-1 overflow-y-auto">
+      <main className="relative min-w-0 flex-1 overflow-y-auto">
         <Outlet />
       </main>
     </div>

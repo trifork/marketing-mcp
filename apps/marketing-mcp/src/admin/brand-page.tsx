@@ -91,7 +91,7 @@ export function BrandPage({ section, brand }: { section: AdminSection; brand: Br
         void form.handleSubmit();
       }}
     >
-      <div className="px-6 pb-12 xl:overflow-y-auto">
+      <div className="relative px-6 pb-12 xl:overflow-y-auto">
         <div className="grid gap-4">
           <div className="sticky top-0 z-10 flex items-center justify-between gap-4 border-b bg-background py-3">
             <div>
@@ -118,7 +118,7 @@ export function BrandPage({ section, brand }: { section: AdminSection; brand: Br
           <ProseEditors form={form} brand={values} paths={section.prose} />
         </div>
       </div>
-      <aside className="bg-muted px-6 pb-12 xl:overflow-y-auto">
+      <aside className="relative bg-muted px-6 pb-12 xl:overflow-y-auto">
         <div className="grid gap-3">
           <div className="pt-3">
             <h2 className="text-lg">Preview</h2>
