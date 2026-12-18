@@ -2,24 +2,62 @@
   "project": "Data-driven Trifork brand: DB-backed MCP + /admin editor",
   "decisions": "docs/data-driven-brand.md",
   "loop": "docs/harness/phase-loop.md",
-  "statusValues": ["not-started", "in-progress", "in-review", "blocked", "done"],
+  "statusValues": [
+    "not-started",
+    "in-progress",
+    "in-review",
+    "blocked",
+    "done"
+  ],
   "features": [
     {
       "id": "P0",
       "name": "Brand as input",
       "description": "Every tool becomes a pure render(brand, args) over one zod Brand object (values, content and templates), registered through defineTool + a registry. Brand still loads from today's files. No behaviour change.",
       "dependencies": [],
-      "status": "not-started",
+      "status": "done",
       "appDir": "server",
       "steps": [
-        { "id": "P0.0", "do": "Install the harness: copy the harness files into the repo, add a `verify` script to server/package.json (typecheck && lint && format:check && test), run ./init.sh, commit `chore(harness): add phase harness`.", "status": "not-started" },
-        { "id": "P0.1", "do": "Pin today's output BEFORE any refactor: one bun snapshot test that records tools/list metadata and every tools/call result (argumentSets) through the in-memory client. Commit it on its own, and record the SHA in progress.md as P0_PIN.", "status": "not-started" },
-        { "id": "P0.2", "do": "Brand zod schema in src/domain with schemaVersion: 1. It covers palette, roles, type scale/weights, spacing, radii, slide + social sizes, rules + use texts, tone-of-voice prose, components and social guidelines as ordered sections (prose Markdown with {{key}} | locked HTML snippet), icons, photos (fixed category keys), logos (SVG text), slide layouts + base.css templates, and tool titles + descriptions.", "status": "not-started" },
-        { "id": "P0.3", "do": "One server-only loader that builds the Brand from today's files. It is the only place that touches fs/Bun, and its result is validated by the schema.", "status": "not-started" },
-        { "id": "P0.4", "do": "Pure renderers renderTool(name, brand, args), plus strict {{key}} rendering. Template vars are derived from the brand, so there is one vocabulary. Move the tokens CSS and HTML document helpers into src/domain.", "status": "not-started" },
-        { "id": "P0.5", "do": "defineTool + a registry array. createServer(brand) loops over the registry, and tool titles/descriptions come from brand. The gallery keeps working through the same path.", "status": "not-started" },
-        { "id": "P0.6", "do": "Guardrails: port the tool lint rules to defineTool, and add a lint rule that keeps src/domain browser-safe. Add createTestBrand() (small, obviously synthetic) and unit tests for the renderers and template rendering.", "status": "not-started" },
-        { "id": "P0.7", "do": "Update ARCHITECTURE.md (Adding a tool, Layout).", "status": "not-started" }
+        {
+          "id": "P0.0",
+          "do": "Install the harness: copy the harness files into the repo, add a `verify` script to server/package.json (typecheck && lint && format:check && test), run ./init.sh, commit `chore(harness): add phase harness`.",
+          "status": "done"
+        },
+        {
+          "id": "P0.1",
+          "do": "Pin today's output BEFORE any refactor: one bun snapshot test that records tools/list metadata and every tools/call result (argumentSets) through the in-memory client. Commit it on its own, and record the SHA in progress.md as P0_PIN.",
+          "status": "done"
+        },
+        {
+          "id": "P0.2",
+          "do": "Brand zod schema in src/domain with schemaVersion: 1. It covers palette, roles, type scale/weights, spacing, radii, slide + social sizes, rules + use texts, tone-of-voice prose, components and social guidelines as ordered sections (prose Markdown with {{key}} | locked HTML snippet), icons, photos (fixed category keys), logos (SVG text), slide layouts + base.css templates, and tool titles + descriptions.",
+          "status": "done"
+        },
+        {
+          "id": "P0.3",
+          "do": "One server-only loader that builds the Brand from today's files. It is the only place that touches fs/Bun, and its result is validated by the schema.",
+          "status": "done"
+        },
+        {
+          "id": "P0.4",
+          "do": "Pure renderers renderTool(name, brand, args), plus strict {{key}} rendering. Template vars are derived from the brand, so there is one vocabulary. Move the tokens CSS and HTML document helpers into src/domain.",
+          "status": "done"
+        },
+        {
+          "id": "P0.5",
+          "do": "defineTool + a registry array. createServer(brand) loops over the registry, and tool titles/descriptions come from brand. The gallery keeps working through the same path.",
+          "status": "done"
+        },
+        {
+          "id": "P0.6",
+          "do": "Guardrails: port the tool lint rules to defineTool, and add a lint rule that keeps src/domain browser-safe. Add createTestBrand() (small, obviously synthetic) and unit tests for the renderers and template rendering.",
+          "status": "done"
+        },
+        {
+          "id": "P0.7",
+          "do": "Update ARCHITECTURE.md (Adding a tool, Layout).",
+          "status": "done"
+        }
       ],
       "acceptance": [
         "`git diff $P0_PIN -- 'server/src/**/__snapshots__/**'` is empty: tool output and tools/list metadata are byte-identical.",
@@ -32,8 +70,18 @@
         "Gallery, /mcp, /health and /health/links behave as before.",
         "`bun run verify` is green."
       ],
-      "outOfScope": ["TanStack Start", "any DB code", "deleting brand files or the gallery", "changing any tool output text", "editing HTML/CSS template content", "new tools"],
-      "verification": ["cd server && bun run verify", "git diff $P0_PIN -- 'server/src/**/__snapshots__/**'"],
+      "outOfScope": [
+        "TanStack Start",
+        "any DB code",
+        "deleting brand files or the gallery",
+        "changing any tool output text",
+        "editing HTML/CSS template content",
+        "new tools"
+      ],
+      "verification": [
+        "cd server && bun run verify",
+        "git diff $P0_PIN -- 'server/src/**/__snapshots__/**'"
+      ],
       "reviewFocus": [
         "Renderers are really pure and browser-safe. No hidden module state.",
         "The schema shape suits structured admin editing: fixed keys where admins must not add/remove; prose vs locked snippet split.",
@@ -46,27 +94,76 @@
         "GET / and /tools/<each tool> render as before (agent-browser screenshot of / and one /tools page into /tmp/opencode/e2e-P0/).",
         "GET /health returns 200 {status:\"ok\"}. GET /health/links returns JSON {checked, broken}."
       ],
-      "reviews": { "general": { "status": "pending", "rounds": 0 }, "e2e": { "status": "pending", "rounds": 0 } },
-      "commits": [],
+      "reviews": {
+        "general": {
+          "status": "satisfied",
+          "rounds": 1
+        },
+        "e2e": {
+          "status": "satisfied",
+          "rounds": 1
+        }
+      },
+      "commits": [
+        "1fac12c",
+        "ed645dc",
+        "5227f5e",
+        "ac00a06",
+        "a6f0e38"
+      ],
       "harnessReview": "pending",
-      "evidence": ""
+      "evidence": "Pin unchanged, HTTP dumps + gallery identical to ed645dc, verify green (96 tests). See progress.md."
     },
     {
       "id": "P1",
       "name": "TanStack Start migration",
       "description": "Replace the Bun.serve host with one TanStack Start app (React, SPA mode, Nitro bun preset) in apps/marketing-mcp/ (moved from server/). /mcp, /health and /health/links become server routes; / returns 404; the gallery is deleted. The tool output doesn't change.",
-      "dependencies": ["P0"],
+      "dependencies": [
+        "P0"
+      ],
       "status": "not-started",
       "appDir": "apps/marketing-mcp",
       "steps": [
-        { "id": "P1.1", "do": "`git mv server apps/marketing-mcp` (history-preserving; no workspaces). Add TanStack Start (React, spa.enabled) and the nitro/vite plugin with preset 'bun', serving on port 8809 in both dev and prod. Adapt tsconfig, eslint and prettier (generated route tree ignored). Keep `bun test`, and add build to `verify`.", "status": "not-started" },
-        { "id": "P1.2", "do": "Move code into the target layout: src/domain (schema, renderers), *.server.ts (MCP server factory, brand file loader, link checker, telemetry), src/routes.", "status": "not-started" },
-        { "id": "P1.3", "do": "Server routes: /mcp (stateless, a fresh McpServer + transport per request, every method today's route handles), /health, /health/links (long check still allowed to finish), / and unknown paths return 404. /admin serves the SPA shell (a placeholder page).", "status": "not-started" },
-        { "id": "P1.4", "do": "Make sure the brand files are part of the server build (no runtime paths relative to source files) until P2 deletes them.", "status": "not-started" },
-        { "id": "P1.5", "do": "Start telemetry once in the server runtime and flush it on shutdown.", "status": "not-started" },
-        { "id": "P1.6", "do": "Delete src/gallery, its tests and /tools/:name. Record in progress.md the last commit SHA that contains gallery/render-markdown.ts as GALLERY_SHA (P4 ports it).", "status": "not-started" },
-        { "id": "P1.7", "do": "Dockerfile (vite build, run the Nitro output with bun as non-root on 8809) and release.yml (trigger paths apps/marketing-mcp/**, ci working-directory apps/marketing-mcp, docker context ./apps/marketing-mcp, version read/bump in apps/marketing-mcp/package.json instead of server/package.json). This was moved here from P5 so main keeps releasing.", "status": "not-started" },
-        { "id": "P1.8", "do": "Update README.md and ARCHITECTURE.md.", "status": "not-started" }
+        {
+          "id": "P1.1",
+          "do": "`git mv server apps/marketing-mcp` (history-preserving; no workspaces). Add TanStack Start (React, spa.enabled) and the nitro/vite plugin with preset 'bun', serving on port 8809 in both dev and prod. Adapt tsconfig, eslint and prettier (generated route tree ignored). Keep `bun test`, and add build to `verify`.",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.2",
+          "do": "Move code into the target layout: src/domain (schema, renderers), *.server.ts (MCP server factory, brand file loader, link checker, telemetry), src/routes.",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.3",
+          "do": "Server routes: /mcp (stateless, a fresh McpServer + transport per request, every method today's route handles), /health, /health/links (long check still allowed to finish), / and unknown paths return 404. /admin serves the SPA shell (a placeholder page).",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.4",
+          "do": "Make sure the brand files are part of the server build (no runtime paths relative to source files) until P2 deletes them.",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.5",
+          "do": "Start telemetry once in the server runtime and flush it on shutdown.",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.6",
+          "do": "Delete src/gallery, its tests and /tools/:name. Record in progress.md the last commit SHA that contains gallery/render-markdown.ts as GALLERY_SHA (P4 ports it).",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.7",
+          "do": "Dockerfile (vite build, run the Nitro output with bun as non-root on 8809) and release.yml (trigger paths apps/marketing-mcp/**, ci working-directory apps/marketing-mcp, docker context ./apps/marketing-mcp, version read/bump in apps/marketing-mcp/package.json instead of server/package.json). This was moved here from P5 so main keeps releasing.",
+          "status": "not-started"
+        },
+        {
+          "id": "P1.8",
+          "do": "Update README.md and ARCHITECTURE.md.",
+          "status": "not-started"
+        }
       ],
       "acceptance": [
         "`cd apps/marketing-mcp && bun run verify` (including build) is green, and `git diff -M $P0_PIN -- '*/__snapshots__/*'` shows only the rename (content unchanged).",
@@ -77,8 +174,18 @@
         "No server-only code in the client bundle: `grep -rlE \"@modelcontextprotocol/server|readFileSync\" apps/marketing-mcp/.output/public` is empty.",
         "The release.yml paths, context and jq path all point at apps/marketing-mcp/, and `git grep -n 'server/' -- .github README.md AGENTS.md apps` finds no stale path. The version in package.json is unchanged."
       ],
-      "outOfScope": ["DB", "admin UI beyond the placeholder", "auth", "Terraform", "changing tool output"],
-      "verification": ["cd apps/marketing-mcp && bun run verify", "cd apps/marketing-mcp && bun run build", "docker build -t marketing-mcp:local apps/marketing-mcp"],
+      "outOfScope": [
+        "DB",
+        "admin UI beyond the placeholder",
+        "auth",
+        "Terraform",
+        "changing tool output"
+      ],
+      "verification": [
+        "cd apps/marketing-mcp && bun run verify",
+        "cd apps/marketing-mcp && bun run build",
+        "docker build -t marketing-mcp:local apps/marketing-mcp"
+      ],
       "reviewFocus": [
         "Server/client boundary: only *.server.ts and server routes import the MCP SDK, fs or telemetry.",
         "MCP route parity with the old Bun.serve handler (methods, headers, status codes, stateless).",
@@ -91,8 +198,19 @@
         "Build and run the Docker image. Do initialize + tools/list against it.",
         "Check that the repo opencode.json local MCP (http://localhost:8809/mcp) still works with `bun run dev`."
       ],
-      "notes": ["Bun text imports (`with { type: \"text\" }`) and readFileSync(new URL(..., import.meta.url)) don't survive a Vite/Nitro bundle. Check P1.4 on the built output, not only in dev."],
-      "reviews": { "general": { "status": "pending", "rounds": 0 }, "e2e": { "status": "pending", "rounds": 0 } },
+      "notes": [
+        "Bun text imports (`with { type: \"text\" }`) and readFileSync(new URL(..., import.meta.url)) don't survive a Vite/Nitro bundle. Check P1.4 on the built output, not only in dev."
+      ],
+      "reviews": {
+        "general": {
+          "status": "pending",
+          "rounds": 0
+        },
+        "e2e": {
+          "status": "pending",
+          "rounds": 0
+        }
+      },
       "commits": [],
       "harnessReview": "pending",
       "evidence": ""
@@ -101,20 +219,62 @@
       "id": "P2",
       "name": "Persistence",
       "description": "The brand lives in one JSON row in SQL Server (Azure SQL in prod, Docker locally). Migrations + one seed INSERT run on boot. Repository → service with business rules → in-memory cache of rendered outputs that the MCP serves. Old brand files are deleted.",
-      "dependencies": ["P1"],
+      "dependencies": [
+        "P1"
+      ],
       "status": "not-started",
       "appDir": "apps/marketing-mcp",
       "steps": [
-        { "id": "P2.1", "do": "SPIKE (time-boxed to half a day, throwaway in /tmp/opencode/spike-db, NOT committed). Prove: drizzle-orm v1 RC mssql-core + mssql/tedious on Bun; nvarchar max json round-trip; migrate() from the Nitro bun-preset BUILT output against Docker SQL Server, with SQL password auth. Managed identity is NOT part of the spike; it is first proven at the P5 deploy. Record the result and the chosen ORM under Decisions in progress.md. If it fails, use Prisma 7 + the SQL Server driver adapter (pre-approved) and tell the user.", "status": "not-started" },
-        { "id": "P2.2", "do": "compose.yaml (SQL Server 2022) in apps/marketing-mcp/, scripts db:up (waits until healthy) / db:down. Local DB settings live inline in the dev/start scripts; no .env files.", "status": "not-started" },
-        { "id": "P2.3", "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed).", "status": "not-started" },
-        { "id": "P2.4", "do": "Repository: the only module that imports the ORM. get() and save(brand, user).", "status": "not-started" },
-        { "id": "P2.5", "do": "schemaVersion upgrade functions (ordered, n → n+1) and a runner that runs after migrate() and before zod validation. If an upgrade changed the brand, write it back to the DB once, with an audit event by user 'system' (the P3 audit sink; until then, the port's dev sink). Unit tests for the runner and every upgrade.", "status": "not-started" },
-        { "id": "P2.6", "do": "BrandService (framework-free). Errors with field paths: zod shape, role → existing palette step, social title-size refine, unknown {{placeholder}}, empty tool description. Warning: literal brand values in text. save = validate → persist (last write wins, no staleness check) → swap cache. The cache is unchanged if persisting fails. Tested with an in-memory repository + createTestBrand().", "status": "not-started" },
-        { "id": "P2.7", "do": "Boot: migrate → load → upgrade → validate → render all → fill cache. Retry connection errors (including 40613) with backoff for about 2 min, then exit the process non-zero (Container Apps restarts it). /mcp and /health return 503 until the brand is loaded. Never fall back to files.", "status": "not-started" },
-        { "id": "P2.8", "do": "MCP tools/list + tools/call are served from the rendered-output cache. The swap is atomic, and no DB is touched per request.", "status": "not-started" },
-        { "id": "P2.9", "do": "Prove parity (DB-backed HTTP dump == P1 dump), THEN delete the snapshot pin test, the file loader and every brand JSON/MD/HTML/CSS/SVG file. /health/links extracts URLs from the live brand. brand-literals.test.ts is replaced by service rule tests. Add a note at the top of docs/ambiguities.md: it is frozen as a historical record of how the seeded values were chosen; the live values are in the DB, edited via /admin.", "status": "not-started" },
-        { "id": "P2.10", "do": "Update ARCHITECTURE.md (data flow, boot, local DB) and README.md (local dev with Docker).", "status": "not-started" }
+        {
+          "id": "P2.1",
+          "do": "SPIKE (time-boxed to half a day, throwaway in /tmp/opencode/spike-db, NOT committed). Prove: drizzle-orm v1 RC mssql-core + mssql/tedious on Bun; nvarchar max json round-trip; migrate() from the Nitro bun-preset BUILT output against Docker SQL Server, with SQL password auth. Managed identity is NOT part of the spike; it is first proven at the P5 deploy. Record the result and the chosen ORM under Decisions in progress.md. If it fails, use Prisma 7 + the SQL Server driver adapter (pre-approved) and tell the user.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.2",
+          "do": "compose.yaml (SQL Server 2022) in apps/marketing-mcp/, scripts db:up (waits until healthy) / db:down. Local DB settings live inline in the dev/start scripts; no .env files.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.3",
+          "do": "Table schema + a drizzle-kit generated CREATE TABLE migration + a custom SQL migration with ONE INSERT of today's brand (produced by a throwaway script from the P0 loader, not committed).",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.4",
+          "do": "Repository: the only module that imports the ORM. get() and save(brand, user).",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.5",
+          "do": "schemaVersion upgrade functions (ordered, n → n+1) and a runner that runs after migrate() and before zod validation. If an upgrade changed the brand, write it back to the DB once, with an audit event by user 'system' (the P3 audit sink; until then, the port's dev sink). Unit tests for the runner and every upgrade.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.6",
+          "do": "BrandService (framework-free). Errors with field paths: zod shape, role → existing palette step, social title-size refine, unknown {{placeholder}}, empty tool description. Warning: literal brand values in text. save = validate → persist (last write wins, no staleness check) → swap cache. The cache is unchanged if persisting fails. Tested with an in-memory repository + createTestBrand().",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.7",
+          "do": "Boot: migrate → load → upgrade → validate → render all → fill cache. Retry connection errors (including 40613) with backoff for about 2 min, then exit the process non-zero (Container Apps restarts it). /mcp and /health return 503 until the brand is loaded. Never fall back to files.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.8",
+          "do": "MCP tools/list + tools/call are served from the rendered-output cache. The swap is atomic, and no DB is touched per request.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.9",
+          "do": "Prove parity (DB-backed HTTP dump == P1 dump), THEN delete the snapshot pin test, the file loader and every brand JSON/MD/HTML/CSS/SVG file. /health/links extracts URLs from the live brand. brand-literals.test.ts is replaced by service rule tests. Add a note at the top of docs/ambiguities.md: it is frozen as a historical record of how the seeded values were chosen; the live values are in the DB, edited via /admin.",
+          "status": "not-started"
+        },
+        {
+          "id": "P2.10",
+          "do": "Update ARCHITECTURE.md (data flow, boot, local DB) and README.md (local dev with Docker).",
+          "status": "not-started"
+        }
       ],
       "acceptance": [
         "The spike result and ORM choice are recorded in progress.md before P2.3 started.",
@@ -131,8 +291,17 @@
         "The Docker image still builds and runs against the compose DB.",
         "`bun run verify` is green."
       ],
-      "outOfScope": ["server functions, auth, audit, link warnings (P3)", "admin UI (P4)", "Terraform (P5)", "history, drafts, undo"],
-      "verification": ["cd apps/marketing-mcp && bun run db:up && bun run verify", "cd apps/marketing-mcp && bun run build", "git ls-files apps/marketing-mcp/src | grep -E '\\.(json|md|html|css|svg)$'"],
+      "outOfScope": [
+        "server functions, auth, audit, link warnings (P3)",
+        "admin UI (P4)",
+        "Terraform (P5)",
+        "history, drafts, undo"
+      ],
+      "verification": [
+        "cd apps/marketing-mcp && bun run db:up && bun run verify",
+        "cd apps/marketing-mcp && bun run build",
+        "git ls-files apps/marketing-mcp/src | grep -E '\\.(json|md|html|css|svg)$'"
+      ],
       "reviewFocus": [
         "Layering: repository has persistence only, service has rules only, no ORM types leak upward.",
         "Boot: retry classification (only transient errors retried), timeout, non-zero exit after the window, no stale fallback.",
@@ -146,7 +315,16 @@
         "Change the brand row by hand with sqlcmd (e.g. orange 500), restart the app: the MCP returns the new value. Restore it afterwards.",
         "Run the built Docker image against the compose DB (same network)."
       ],
-      "reviews": { "general": { "status": "pending", "rounds": 0 }, "e2e": { "status": "pending", "rounds": 0 } },
+      "reviews": {
+        "general": {
+          "status": "pending",
+          "rounds": 0
+        },
+        "e2e": {
+          "status": "pending",
+          "rounds": 0
+        }
+      },
       "commits": [],
       "harnessReview": "pending",
       "evidence": ""
@@ -155,15 +333,37 @@
       "id": "P3",
       "name": "Server functions, auth, audit, link warnings",
       "description": "One-liner TanStack Start server functions over BrandService, protected by an auth middleware that reads X-MS-CLIENT-PRINCIPAL. Every save emits one structured audit event to Application Insights. Changed brand.trifork.com URLs are link-checked and reported as warnings.",
-      "dependencies": ["P2"],
+      "dependencies": [
+        "P2"
+      ],
       "status": "not-started",
       "appDir": "apps/marketing-mcp",
       "steps": [
-        { "id": "P3.1", "do": "Auth middleware: decode the X-MS-CLIENT-PRINCIPAL (base64 JSON) into the user {id, name}. A fake principal only in the dev server, never in a production build. Missing or invalid principal in production returns 401.", "status": "not-started" },
-        { "id": "P3.2", "do": "Server functions getBrand and saveBrand (+ any read helper the UI needs), each `createServerFn({ method }).validator(schema).middleware([auth]).handler(({ data, context }) => service.x(...))`. Save returns the saved brand + warnings, or field-path errors.", "status": "not-started" },
-        { "id": "P3.3", "do": "Audit: pure diff(old, new) → changed paths with old → new; an audit sink port in the service. The App Insights sink logs a structured event (user, timestamp, changes); the dev sink logs to the console.", "status": "not-started" },
-        { "id": "P3.4", "do": "Link warnings: check only URLs that the save added or changed, reusing checkLinks, time-bounded. Failures become warnings, never errors. Literal-value warnings are also available as a pure domain function for live UI hints.", "status": "not-started" },
-        { "id": "P3.5", "do": "Update ARCHITECTURE.md (endpoints, auth, audit).", "status": "not-started" }
+        {
+          "id": "P3.1",
+          "do": "Auth middleware: decode the X-MS-CLIENT-PRINCIPAL (base64 JSON) into the user {id, name}. A fake principal only in the dev server, never in a production build. Missing or invalid principal in production returns 401.",
+          "status": "not-started"
+        },
+        {
+          "id": "P3.2",
+          "do": "Server functions getBrand and saveBrand (+ any read helper the UI needs), each `createServerFn({ method }).validator(schema).middleware([auth]).handler(({ data, context }) => service.x(...))`. Save returns the saved brand + warnings, or field-path errors.",
+          "status": "not-started"
+        },
+        {
+          "id": "P3.3",
+          "do": "Audit: pure diff(old, new) → changed paths with old → new; an audit sink port in the service. The App Insights sink logs a structured event (user, timestamp, changes); the dev sink logs to the console.",
+          "status": "not-started"
+        },
+        {
+          "id": "P3.4",
+          "do": "Link warnings: check only URLs that the save added or changed, reusing checkLinks, time-bounded. Failures become warnings, never errors. Literal-value warnings are also available as a pure domain function for live UI hints.",
+          "status": "not-started"
+        },
+        {
+          "id": "P3.5",
+          "do": "Update ARCHITECTURE.md (endpoints, auth, audit).",
+          "status": "not-started"
+        }
       ],
       "acceptance": [
         "Every server function handler body is a single service call. Input is validated by its zod validator, and the auth middleware is attached to all of them.",
@@ -173,8 +373,14 @@
         "The server-function URL prefix isn't under /mcp or /health, so Easy Auth will protect it.",
         "`bun run verify` is green."
       ],
-      "outOfScope": ["admin pages and editors (P4)", "Terraform/Easy Auth config (P5)", "history, undo"],
-      "verification": ["cd apps/marketing-mcp && bun run db:up && bun run verify"],
+      "outOfScope": [
+        "admin pages and editors (P4)",
+        "Terraform/Easy Auth config (P5)",
+        "history, undo"
+      ],
+      "verification": [
+        "cd apps/marketing-mcp && bun run db:up && bun run verify"
+      ],
       "reviewFocus": [
         "Security: the fake principal can't be enabled in production; the principal header is never trusted on excluded paths; errors don't leak internals.",
         "Thin endpoints: no business rules in handlers or middleware.",
@@ -185,7 +391,16 @@
         "Production build + compose DB: curl the server-function endpoint without a header → 401; with a hand-made base64 principal → accepted.",
         "Save a brand with a broken changed brand.trifork.com URL: the save succeeds and the warning names the URL."
       ],
-      "reviews": { "general": { "status": "pending", "rounds": 0 }, "e2e": { "status": "pending", "rounds": 0 } },
+      "reviews": {
+        "general": {
+          "status": "pending",
+          "rounds": 0
+        },
+        "e2e": {
+          "status": "pending",
+          "rounds": 0
+        }
+      },
       "commits": [],
       "harnessReview": "pending",
       "evidence": ""
@@ -194,18 +409,52 @@
       "id": "P4",
       "name": "Admin UI",
       "description": "/admin editors (shadcn/ui + TanStack Form + zod) for everything in scope, value chips in prose, and a live in-browser preview of the affected tools using the same renderers as the MCP. Save = live.",
-      "dependencies": ["P3"],
+      "dependencies": [
+        "P3"
+      ],
       "status": "not-started",
       "appDir": "apps/marketing-mcp",
       "steps": [
-        { "id": "P4.1", "do": "TipTap spike (time-boxed, throwaway): @tiptap/markdown + a custom inline atom node for {{key}} chips + a locked atom block node for generated blocks (e.g. {{social.formats}}), each with its own Markdown tokenizer/renderer. Load every real prose field from the DB and serialise it back unchanged. Record the result in progress.md Decisions. If the round-trip isn't byte-identical (list markers, tables, escaping), show the diff to the user and ask whether a one-time normalisation is acceptable. Don't switch editors without the user.", "status": "not-started" },
-        { "id": "P4.2", "do": "Admin shell: shadcn/ui, navigation per brand section, data via TanStack Query over the P3 server functions, forms via TanStack Form + subsets of the Brand zod schema.", "status": "not-started" },
-        { "id": "P4.3", "do": "Value editors: palette (colour pickers), roles (pick a palette step), type scale/weights, spacing, radii, slide + social sizes (sliders/number inputs), switches.", "status": "not-started" },
-        { "id": "P4.4", "do": "List editors: rules + use texts, icons by URL, photos (fixed categories; editable titles and photo lists).", "status": "not-started" },
-        { "id": "P4.5", "do": "TipTap prose editors (built on the P4.1 spike nodes): tone of voice, and the component/social prose sections, with a value-chip picker, literal-value warnings and locked block cards. HTML snippet fields are shown read-only.", "status": "not-started" },
-        { "id": "P4.6", "do": "Tool title + description editor.", "status": "not-started" },
-        { "id": "P4.7", "do": "Live preview on each page: the real output of the affected tools via the shared renderers. Markdown, sandboxed iframes for HTML, colour swatches, image/SVG thumbnails. Port the logic from `git show $GALLERY_SHA:server/src/gallery/render-markdown.ts`.", "status": "not-started" },
-        { "id": "P4.8", "do": "Save UX: errors shown at their fields, warnings listed, clear success state. No history or undo.", "status": "not-started" }
+        {
+          "id": "P4.1",
+          "do": "TipTap spike (time-boxed, throwaway): @tiptap/markdown + a custom inline atom node for {{key}} chips + a locked atom block node for generated blocks (e.g. {{social.formats}}), each with its own Markdown tokenizer/renderer. Load every real prose field from the DB and serialise it back unchanged. Record the result in progress.md Decisions. If the round-trip isn't byte-identical (list markers, tables, escaping), show the diff to the user and ask whether a one-time normalisation is acceptable. Don't switch editors without the user.",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.2",
+          "do": "Admin shell: shadcn/ui, navigation per brand section, data via TanStack Query over the P3 server functions, forms via TanStack Form + subsets of the Brand zod schema.",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.3",
+          "do": "Value editors: palette (colour pickers), roles (pick a palette step), type scale/weights, spacing, radii, slide + social sizes (sliders/number inputs), switches.",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.4",
+          "do": "List editors: rules + use texts, icons by URL, photos (fixed categories; editable titles and photo lists).",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.5",
+          "do": "TipTap prose editors (built on the P4.1 spike nodes): tone of voice, and the component/social prose sections, with a value-chip picker, literal-value warnings and locked block cards. HTML snippet fields are shown read-only.",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.6",
+          "do": "Tool title + description editor.",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.7",
+          "do": "Live preview on each page: the real output of the affected tools via the shared renderers. Markdown, sandboxed iframes for HTML, colour swatches, image/SVG thumbnails. Port the logic from `git show $GALLERY_SHA:server/src/gallery/render-markdown.ts`.",
+          "status": "not-started"
+        },
+        {
+          "id": "P4.8",
+          "do": "Save UX: errors shown at their fields, warnings listed, clear success state. No history or undo.",
+          "status": "not-started"
+        }
       ],
       "acceptance": [
         "Every item listed as editable in docs/data-driven-brand.md can be edited. There is no UI path to add, remove or rename keys, edit HTML/CSS, upload logos or rename slide layouts.",
@@ -216,8 +465,16 @@
         "Non-component logic added here (Markdown ↔ editor document conversion, chip/literal detection, section → affected tools map) has unit tests. There are no component tests.",
         "`bun run verify` is green."
       ],
-      "outOfScope": ["Terraform (P5)", "history, drafts, undo", "HTML/CSS editing", "LLM-assisted editing", "logo upload"],
-      "verification": ["cd apps/marketing-mcp && bun run db:up && bun run verify"],
+      "outOfScope": [
+        "Terraform (P5)",
+        "history, drafts, undo",
+        "HTML/CSS editing",
+        "LLM-assisted editing",
+        "logo upload"
+      ],
+      "verification": [
+        "cd apps/marketing-mcp && bun run db:up && bun run verify"
+      ],
       "reviewFocus": [
         "Components stay thin; logic lives in domain/pure modules with unit tests.",
         "No HTML/CSS editability anywhere (including devtools-free paths like paste into the rich-text editor).",
@@ -233,7 +490,16 @@
         "Tool description emptied: save is blocked with a field error.",
         "No-op save on every page: the stored JSON is unchanged (compare with sqlcmd before and after)."
       ],
-      "reviews": { "general": { "status": "pending", "rounds": 0 }, "e2e": { "status": "pending", "rounds": 0 } },
+      "reviews": {
+        "general": {
+          "status": "pending",
+          "rounds": 0
+        },
+        "e2e": {
+          "status": "pending",
+          "rounds": 0
+        }
+      },
       "commits": [],
       "harnessReview": "pending",
       "evidence": ""
@@ -242,16 +508,42 @@
       "id": "P5",
       "name": "Infrastructure",
       "description": "Terraform for the Azure SQL free-offer DB with Entra-only auth, the managed identity as DB user, Easy Auth via azapi authConfigs, a free-amount alert and the Container App wiring. Dockerfile/CI are final. Nothing is applied by the agent.",
-      "dependencies": ["P4"],
+      "dependencies": [
+        "P4"
+      ],
       "status": "not-started",
       "appDir": "apps/marketing-mcp",
       "steps": [
-        { "id": "P5.1", "do": "Azure SQL server with Entra-only authentication and Entra admin = group marketing-mcp-admins (object ID 45bf3ea2-c4f2-4af2-90a7-75f11fc7c2e5, tenant local.azure.tenant_id), declared as locals in tf_locals.tf. Plus a free-offer serverless database (auto-pause, BillOverUsage). Network: public endpoint, 'Allow Azure services', and firewall rules for developer IPs (from a variable/local); no private endpoint.", "status": "not-started" },
-        { "id": "P5.2", "do": "Managed identity id-marketing-mcp-prod as a DB user with db_owner, created by a one-time SQL step that a marketing-mcp-admins member runs after the first apply (recommended over the mssql provider, see the harness README). Written into the deploy runbook.", "status": "not-started" },
-        { "id": "P5.3", "do": "Container App: DB env vars (server, database, MI client id), and a readiness probe on /health (503 until the brand is loaded; extend modules/container_app). No liveness probe on /health/links.", "status": "not-started" },
-        { "id": "P5.4", "do": "Entra app registration + Easy Auth via azapi_resource Microsoft.App/containerApps/authConfigs: RedirectToLoginPage, excluded paths covering /mcp, /health and /health/links, assignment required. Any client secret goes into Key Vault the way ghcr-token does. Assign the /admin editors from the P5 input (individual users, or an editor group if the tenant has Entra ID P1/P2), or add it as a runbook step if the input isn't there yet.", "status": "not-started" },
-        { "id": "P5.5", "do": "Alert on the database's free amount remaining → the existing action group.", "status": "not-started" },
-        { "id": "P5.6", "do": "Final Dockerfile/CI review. Deploy runbook in infrastructure/AGENTS.md (apply order, one-time SQL, secrets to set, tf_locals version).", "status": "not-started" }
+        {
+          "id": "P5.1",
+          "do": "Azure SQL server with Entra-only authentication and Entra admin = group marketing-mcp-admins (object ID 45bf3ea2-c4f2-4af2-90a7-75f11fc7c2e5, tenant local.azure.tenant_id), declared as locals in tf_locals.tf. Plus a free-offer serverless database (auto-pause, BillOverUsage). Network: public endpoint, 'Allow Azure services', and firewall rules for developer IPs (from a variable/local); no private endpoint.",
+          "status": "not-started"
+        },
+        {
+          "id": "P5.2",
+          "do": "Managed identity id-marketing-mcp-prod as a DB user with db_owner, created by a one-time SQL step that a marketing-mcp-admins member runs after the first apply (recommended over the mssql provider, see the harness README). Written into the deploy runbook.",
+          "status": "not-started"
+        },
+        {
+          "id": "P5.3",
+          "do": "Container App: DB env vars (server, database, MI client id), and a readiness probe on /health (503 until the brand is loaded; extend modules/container_app). No liveness probe on /health/links.",
+          "status": "not-started"
+        },
+        {
+          "id": "P5.4",
+          "do": "Entra app registration + Easy Auth via azapi_resource Microsoft.App/containerApps/authConfigs: RedirectToLoginPage, excluded paths covering /mcp, /health and /health/links, assignment required. Any client secret goes into Key Vault the way ghcr-token does. Assign the /admin editors from the P5 input (individual users, or an editor group if the tenant has Entra ID P1/P2), or add it as a runbook step if the input isn't there yet.",
+          "status": "not-started"
+        },
+        {
+          "id": "P5.5",
+          "do": "Alert on the database's free amount remaining → the existing action group.",
+          "status": "not-started"
+        },
+        {
+          "id": "P5.6",
+          "do": "Final Dockerfile/CI review. Deploy runbook in infrastructure/AGENTS.md (apply order, one-time SQL, secrets to set, tf_locals version).",
+          "status": "not-started"
+        }
       ],
       "acceptance": [
         "`terraform fmt -check -recursive infrastructure` and `validate` are green. The plan has been reviewed with the user; the agent didn't apply it.",
@@ -266,9 +558,21 @@
         "The prod Docker image runs locally against the compose DB with production settings: no fake principal, server functions return 401 without a header.",
         "The deploy runbook exists and lists every manual step."
       ],
-      "inputs": ["/admin editors: Entra group \"marketing-mcp-editors\" on tenant 71fc5d3e-dd2d-4818-bd3a-f1b1ac3b7bbf (provided). Object ID still to look up or ask for at the start of P5; never block on it."],
-      "outOfScope": ["terraform apply", "git push", "private endpoints / VNet", "scaling beyond one replica"],
-      "verification": ["terraform fmt -check -recursive infrastructure", "terraform -chdir=infrastructure/environments/prod init -backend=false", "terraform -chdir=infrastructure/environments/prod validate", "docker build -t marketing-mcp:local apps/marketing-mcp"],
+      "inputs": [
+        "/admin editors: Entra group \"marketing-mcp-editors\" on tenant 71fc5d3e-dd2d-4818-bd3a-f1b1ac3b7bbf (provided). Object ID still to look up or ask for at the start of P5; never block on it."
+      ],
+      "outOfScope": [
+        "terraform apply",
+        "git push",
+        "private endpoints / VNet",
+        "scaling beyond one replica"
+      ],
+      "verification": [
+        "terraform fmt -check -recursive infrastructure",
+        "terraform -chdir=infrastructure/environments/prod init -backend=false",
+        "terraform -chdir=infrastructure/environments/prod validate",
+        "docker build -t marketing-mcp:local apps/marketing-mcp"
+      ],
       "reviewFocus": [
         "Least privilege: MI is db_owner on one DB only; marketing-mcp-admins is the only Entra admin and isn't reused for /admin access.",
         "Easy Auth exclusions are exact (path-prefix semantics checked against current docs).",
@@ -280,7 +584,16 @@
         "Run the prod image + compose DB with production env: /health, /mcp, /admin shell; server functions return 401 without a principal and work with a hand-made one.",
         "Walk through the runbook against the Terraform code and check that every referenced resource/output exists. Ask the user before running `terraform plan`."
       ],
-      "reviews": { "general": { "status": "pending", "rounds": 0 }, "e2e": { "status": "pending", "rounds": 0 } },
+      "reviews": {
+        "general": {
+          "status": "pending",
+          "rounds": 0
+        },
+        "e2e": {
+          "status": "pending",
+          "rounds": 0
+        }
+      },
       "commits": [],
       "harnessReview": "pending",
       "evidence": ""
