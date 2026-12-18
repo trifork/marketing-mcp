@@ -1,7 +1,19 @@
 import type { BrandForm } from "@/admin/use-brand-form";
 import { type BrandField, Group } from "@/admin/value-editors";
-import { ProseField, TemplateTextField } from "@/admin/prose-field";
+import { lazy, Suspense } from "react";
+import { TemplateTextField } from "@/admin/template-text";
 import { Button } from "@/components/ui/button";
+
+const LazyProseField = lazy(() => import("@/admin/prose-field"));
+
+/** The rich-text editor (TipTap) is loaded on demand, so pages without prose don't download it. */
+function ProseField(props: { label: string; brand: Brand }) {
+  return (
+    <Suspense fallback={<p className="text-sm text-muted-foreground">Loading editor…</p>}>
+      <LazyProseField {...props} />
+    </Suspense>
+  );
+}
 import type { Brand, PhotoCategory } from "@/domain/brand";
 
 export function IconsEditor({ form, brand }: { form: BrandForm; brand: Brand }) {

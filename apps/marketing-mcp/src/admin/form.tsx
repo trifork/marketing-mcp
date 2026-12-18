@@ -7,7 +7,7 @@ import { Textarea } from "@/components/ui/textarea";
 export const { fieldContext, formContext, useFieldContext } = createFormHookContexts();
 
 /** Field errors can be strings (server, custom) or Standard Schema issues (zod). */
-const messages = (errors: unknown[]) =>
+export const fieldErrors = (errors: unknown[]) =>
   [
     ...new Set(
       errors.flatMap((e) =>
@@ -16,7 +16,7 @@ const messages = (errors: unknown[]) =>
     ),
   ].join(" ");
 
-const fieldId = (name: string) => `field-${name.replaceAll(/[^\w-]/g, "-")}`;
+export const fieldId = (name: string) => `field-${name.replaceAll(/[^\w-]/g, "-")}`;
 
 /** Label, control and error message, wired up for screen readers. */
 export function FieldShell({
@@ -30,10 +30,12 @@ export function FieldShell({
 }) {
   const field = useFieldContext<unknown>();
   const id = fieldId(field.name);
-  const error = messages(field.state.meta.errors);
+  const error = fieldErrors(field.state.meta.errors);
   return (
     <div className="grid gap-1.5">
-      <Label htmlFor={id}>{label}</Label>
+      <Label id={`${id}-label`} htmlFor={id}>
+        {label}
+      </Label>
       {children({ id, "aria-invalid": !!error, "aria-describedby": error ? `${id}-error` : undefined })}
       {hint && <div className="text-xs text-muted-foreground">{hint}</div>}
       {error && (
