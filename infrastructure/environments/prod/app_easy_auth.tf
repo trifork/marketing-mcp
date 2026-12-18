@@ -35,15 +35,30 @@ resource "azuread_service_principal" "admin" {
   app_role_assignment_required = true
 }
 
+locals {
+  editor_assignments = length(local.editor_user_object_ids) > 0 ? toset(local.editor_user_object_ids) : toset([local.editors_group.object_id])
+}
+
 resource "azuread_app_role_assignment" "editors" {
+  for_each            = local.editor_assignments
   app_role_id         = "00000000-0000-0000-0000-000000000000" # Default access
-  principal_object_id = local.editors_group.object_id
+  principal_object_id = each.value
   resource_object_id  = azuread_service_principal.admin.object_id
+}
+
+# Re-applying after 23 months replaces the secret before its 2-year expiry
+resource "time_rotating" "easy_auth_secret" {
+  rotation_months = 23
 }
 
 resource "azuread_application_password" "admin" {
   application_id = azuread_application.admin.id
   display_name   = "easy-auth"
+  end_date       = timeadd(time_rotating.easy_auth_secret.rfc3339, "17520h") # 2 years, stable between applies
+
+  rotate_when_changed = {
+    rotation = time_rotating.easy_auth_secret.id
+  }
 }
 
 resource "azurerm_key_vault_secret" "easy_auth_client_secret" {
@@ -74,6 +89,11 @@ resource "azapi_resource" "easy_auth" {
       }
       httpSettings = {
         requireHttps = true
+      }
+      login = {
+        tokenStore = {
+          enabled = false
+        }
       }
       identityProviders = {
         azureActiveDirectory = {

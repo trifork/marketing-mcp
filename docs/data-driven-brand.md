@@ -78,7 +78,7 @@ Admins only get structured inputs: colour pickers, sliders, switches, list edito
 - **Preview:** runs in the browser using the same pure renderers. Each admin page shows the real output of the tools its section affects: Markdown, HTML in sandboxed iframes, colour swatches, and image and SVG thumbnails. This ports the logic of the deleted gallery's `render-markdown.ts`.
 - **Auth:**
   - Azure Container Apps Easy Auth (Entra), configured with azapi `Microsoft.App/containerApps/authConfigs` because azurerm has no block for it
-  - `RedirectToLoginPage`, with `/mcp` and `/health` as excluded paths
+  - `RedirectToLoginPage`, with `/mcp`, `/health` and `/health/links` as excluded paths
   - Access is restricted through the Easy Auth enterprise app's "assignment required" setting. The editors are assigned there in P5, either as individual users or as an editor group (group assignment needs Entra ID P1/P2). This is a separate set of people from the `marketing-mcp-admins` SQL group. The editor group is `marketing-mcp-editors` (tenant `71fc5d3e-dd2d-4818-bd3a-f1b1ac3b7bbf`); its object ID is `f643a48c-5277-420a-80c7-728d0d95e72b`.
   - a Start middleware reads `X-MS-CLIENT-PRINCIPAL` to get the audit user
   - local dev uses a fake principal

@@ -49,11 +49,14 @@ locals {
     ]
   }
 
-  # Assigned to the Easy Auth enterprise app: the people who may use /admin
+  # Assigned to the Easy Auth enterprise app: the people who may use /admin.
+  # Group assignment needs Entra ID P1/P2. Without it, list the editors' user object IDs
+  # in editor_user_object_ids; that replaces the group assignment with per-user ones.
   editors_group = {
     name      = "marketing-mcp-editors"
     object_id = "f643a48c-5277-420a-80c7-728d0d95e72b"
   }
+  editor_user_object_ids = []
 
   version = "0.2.4"
   image   = "${local.registry.server}/trifork/marketing-mcp:${local.version}"
